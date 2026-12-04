@@ -44,7 +44,7 @@ done
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 git -C "$REPO" archive HEAD backend scripts/install-wazuh.sh scripts/uninstall-wazuh.sh \
-  scripts/wazuh-lib.sh ':(exclude)backend/tests' | tar -x -C "$STAGE"
+  scripts/plugin-uninstall.sh scripts/wazuh-lib.sh ':(exclude)backend/tests' | tar -x -C "$STAGE"
 python3 -m pip download --quiet --only-binary=:all: --platform any --implementation py \
   --abi none --python-version 3.10 -r "$STAGE/backend/requirements.txt" -d "$STAGE/wheels"
 tar -C "$STAGE" --owner=0 --group=0 -czf "$DIST/ntm-$TAG.tar.gz" backend scripts wheels

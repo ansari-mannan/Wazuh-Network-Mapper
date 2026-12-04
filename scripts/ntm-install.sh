@@ -26,8 +26,8 @@ Usage: sudo bash ntm-install.sh -i|-u [options]
 
   -i, --install           install, or upgrade what is installed
   -u, --uninstall         remove it; data and credentials stay unless --purge
-      --purge             with -u: also remove the data and credentials
-      --version TAG       this release (default: the latest)
+      --purge             with -u: also delete the data and credentials
+      --version TAG       use this release (default: the latest)
       --offline DIR       take the bundle, zip and SHA256SUMS from DIR, no network
       --env-from FILE     use this env file instead of asking for credentials
       --import-data DIR   copy an existing data folder in
@@ -36,17 +36,32 @@ Usage: sudo bash ntm-install.sh -i|-u [options]
       --prefix DIR        treat DIR as / (for tests)
   -y                      no prompts; stop if a required value is missing
   -v                      show package manager output as well
-  -h, --help              this text
+  -h, --help, -help       this text
 
 Credentials, used when there is no env file yet or its WAZUH_PASS or INDEXER_PASS
 is empty (an env file with both is kept untouched):
-      --wazuh-host H --wazuh-port P --wazuh-user U --wazuh-pass S
-      --indexer-host H --indexer-port P --indexer-user U --indexer-pass S
-      --snmp-community S  optional
-      --verify-tls        verify TLS certificates (default: off)
+      --wazuh-host HOST   Wazuh API host (default: 127.0.0.1)
+      --wazuh-port PORT   Wazuh API port (default: 55000)
+      --wazuh-user USER   Wazuh API user (default: the one in wazuh.yml, else wazuh-wui)
+      --wazuh-pass PASS   Wazuh API password (default: asked, or the one in wazuh.yml)
+      --indexer-host HOST Indexer host (default: 127.0.0.1)
+      --indexer-port PORT Indexer port (default: 9200)
+      --indexer-user USER Indexer user (default: admin)
+      --indexer-pass PASS Indexer password (default: asked)
+      --snmp-community S  SNMP community for scheduled scans and liveness (optional)
+      --verify-tls        verify TLS certificates in the login test and the scanner
 
 Passwords given as flags show up in the process list; leave them out to be
 asked instead.
+
+Examples:
+  sudo bash ntm-install.sh -i                          install or upgrade
+  sudo bash ntm-install.sh -i --offline ~/ntm-release  from downloaded release files
+  sudo bash ntm-install.sh -u --purge                  remove it with its data
+
+plugin-uninstall.sh removes it without a release or network:
+  curl -sO https://raw.githubusercontent.com/ansari-mannan/Wazuh-Network-Mapper/main/scripts/plugin-uninstall.sh
+  sudo bash plugin-uninstall.sh
 EOF
 }
 
@@ -79,7 +94,7 @@ parse_args() {
       --verify-tls) VERIFY_TLS=1; CRED_FLAGS=1; shift ;;
       -y) YES=1; shift ;;
       -v) VERBOSE=1; shift ;;
-      -h|--help) usage; exit 0 ;;
+      -h|--help|-help) usage; exit 0 ;;
       --version) need_value "$@"; TAG="$2"; shift 2 ;;
       --offline) need_value "$@"; OFFLINE="$2"; shift 2 ;;
       --env-from) need_value "$@"; ENV_FROM="$2"; shift 2 ;;
@@ -95,7 +110,7 @@ parse_args() {
       --indexer-user) need_value "$@"; INDEXER_USER="$2"; CRED_FLAGS=1; shift 2 ;;
       --indexer-pass) need_value "$@"; INDEXER_PASS="$2"; CRED_FLAGS=1; shift 2 ;;
       --snmp-community) need_value "$@"; SNMP_COMMUNITY="$2"; CRED_FLAGS=1; shift 2 ;;
-      *) usage >&2; die "Unknown option $1" ;;
+      *) printf 'Unknown option %s\n\n' "$1" >&2; usage >&2; exit 2 ;;
     esac
   done
   [ -n "$ACTION" ] || { usage >&2; die "Say -i to install or -u to uninstall"; }
@@ -539,7 +554,8 @@ run_uninstall() {
   [ "$PURGE" = 0 ] || opts+=(--purge)
   [ "$DRY_RUN" = 0 ] || opts+=(--dry-run)
   [ -z "$ROOT" ] || opts+=(--prefix "$ROOT")
-  bash "$WORK/bundle/scripts/uninstall-wazuh.sh" "${opts[@]}" 2>&1 | tee -a "$LOG"
+  # it writes the same log itself
+  bash "$WORK/bundle/scripts/uninstall-wazuh.sh" "${opts[@]}"
 }
 
 main() {
@@ -558,6 +574,8 @@ main() {
     # last, so nothing is installed on a machine one of the steps above rejects
     install_packages
     run_install
+    log INFO "To remove it later: sudo bash ntm-install.sh -u, or with no release or network:"
+    log INFO "  curl -sO https://raw.githubusercontent.com/$REPO_SLUG/main/scripts/plugin-uninstall.sh && sudo bash plugin-uninstall.sh"
   else
     resolve_release
     fetch_release

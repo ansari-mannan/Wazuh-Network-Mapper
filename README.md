@@ -138,7 +138,14 @@ script asks for what is missing, tests the logins and rewrites the file, keeping
 its other settings.
 
 **Uninstall:** `sudo bash ntm-install.sh -u` keeps the data and credentials;
-`-u --purge` removes them too.
+`-u --purge` removes them too. Without a release or network, the standalone
+uninstaller does the same (it asks first; `-y` skips that, `--purge` deletes the
+data and credentials):
+
+```
+curl -sO https://raw.githubusercontent.com/ansari-mannan/Wazuh-Network-Mapper/main/scripts/plugin-uninstall.sh
+sudo bash plugin-uninstall.sh
+```
 
 **Offline:** copy the release's `ntm-<tag>.tar.gz`, `vulnmapper-<version>.zip`
 and `SHA256SUMS` into a folder on the server, then:
@@ -197,8 +204,9 @@ SECURITY"`), or edit `vulnmapper.wazuhCard.section` in the block and restart;
 `vulnmapper.wazuhCard.enabled: false` hides it.
 
 To remove it: `sudo scripts/uninstall-wazuh.sh` takes out the plugin, the block
-and the drop-in and keeps `/var/lib/vulnmapper` and `/etc/vulnmapper`;
-`--purge` removes those too. `scripts/test-wazuh-install.sh` checks both
+and the drop-in, restarts the dashboard and waits for it, and keeps
+`/var/lib/vulnmapper` and `/etc/vulnmapper`; `--purge` removes those too. It runs
+`scripts/plugin-uninstall.sh` without the confirmation question. `scripts/test-wazuh-install.sh` checks both
 scripts against a fake server, without root.
 
 ## Documentation

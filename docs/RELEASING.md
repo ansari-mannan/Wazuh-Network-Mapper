@@ -7,7 +7,7 @@ is built on the development machine and uploaded by hand.
 
 | File | |
 | --- | --- |
-| `ntm-<tag>.tar.gz` | `backend/` without its tests, `scripts/install-wazuh.sh`, `uninstall-wazuh.sh`, `wazuh-lib.sh`, and `wheels/` (the scanner's Python packages, for `--offline`) |
+| `ntm-<tag>.tar.gz` | `backend/` without its tests, `scripts/install-wazuh.sh`, `uninstall-wazuh.sh`, `plugin-uninstall.sh`, `wazuh-lib.sh`, and `wheels/` (the scanner's Python packages, for `--offline`) |
 | `vulnmapper-<osd>.zip` | the plugin, one per dashboard version; it installs only into that exact version |
 | `SHA256SUMS` | checksums of the above |
 
@@ -53,6 +53,6 @@ When Wazuh moves to a new OpenSearch Dashboards version, build a zip for it and
 release again; the version is in `/usr/share/wazuh-dashboard/package.json` on the
 server. Update the supported versions in the README.
 
-`scripts/ntm-install.sh` itself is not in the release: users fetch it from `main`,
-so a change to it reaches them on merge and must keep working with the releases
-already out.
+`scripts/ntm-install.sh` and `scripts/plugin-uninstall.sh` are also fetched from
+`main` on their own, so a change to them reaches users on merge; `ntm-install.sh`
+must keep working with the releases already out.

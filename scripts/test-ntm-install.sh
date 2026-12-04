@@ -35,7 +35,7 @@ EOF
 R="$T/release"
 mkdir -p "$R"
 tar -C "$HERE/.." -czf "$R/ntm-v9.9.9.tar.gz" backend/.env.example backend/requirements.txt \
-  scripts/install-wazuh.sh scripts/uninstall-wazuh.sh scripts/wazuh-lib.sh
+  scripts/install-wazuh.sh scripts/uninstall-wazuh.sh scripts/plugin-uninstall.sh scripts/wazuh-lib.sh
 zip_for "$R/vulnmapper-2.19.6.zip" 2.19.6
 zip_for "$R/vulnmapper-2.19.3.zip" 2.19.3
 (cd "$R" && sha256sum ./*.tar.gz ./*.zip | sed 's| \./| |' > SHA256SUMS)
@@ -57,6 +57,7 @@ check "packages come after the checks, before the installer" 'grep -E "INFO: (Fe
 check "the dry run changes nothing" '[ "$(listing)" = "$before" ]'
 check "the temp folder is gone" '[ -z "$(ls -A "$TMPDIR")" ]'
 check "a first dry run asks for nothing" 'grep -q "Would ask for the credentials" "$T/ok.out"'
+check "the summary points to plugin-uninstall.sh" 'grep -q "curl -sO https://raw.githubusercontent.com/.*/scripts/plugin-uninstall.sh && sudo bash plugin-uninstall.sh" "$T/ok.out"'
 "$HERE/install-wazuh.sh" --dry-run --prefix "$F" "$R/vulnmapper-2.19.6.zip" > "$T/direct.out" 2>&1
 check "run directly it still names itself" 'grep -q "To move the card: sudo .*install-wazuh.sh --section \"ENDPOINT SECURITY\" <zip>" "$T/direct.out" && grep -q "managed by scripts/install-wazuh.sh" "$T/direct.out"'
 
@@ -107,12 +108,17 @@ boot -i --offline "$R" > "$T/blank.out" 2>&1
 check "a blank env file is not kept" '[ $? -eq 0 ] && grep -q "empty WAZUH_PASS or INDEXER_PASS" "$T/blank.out" && grep -q "Would ask for the credentials" "$T/blank.out" && ! grep -q "Keeping the existing" "$T/blank.out"'
 rm -r "$F/etc/vulnmapper"
 
-# uninstall
+# uninstall, of an installed plugin and its data
+mkdir -p "$F/opt/vulnmapper" "$F/var/lib/vulnmapper"
 boot -u --offline "$R" > "$T/un.out" 2>&1
 check "uninstall succeeds" '[ $? -eq 0 ] || { cat "$T/un.out"; false; }'
 check "uninstall keeps data and credentials" 'grep -q "would run: rm -rf .*/opt/vulnmapper" "$T/un.out" && ! grep -q "rm -rf .*/var/lib/vulnmapper" "$T/un.out"'
 boot -u --purge --offline "$R" > "$T/purge.out" 2>&1
 check "--purge is passed on" 'grep -q "would run: rm -rf .*/var/lib/vulnmapper .*/etc/vulnmapper" "$T/purge.out"'
+check "uninstall does not ask through ntm-install.sh" '! grep -q "Continue?" "$T/purge.out"'
+rmdir "$F/opt/vulnmapper" "$F/opt" "$F/var/lib/vulnmapper" "$F/var/lib" "$F/var"
+boot -u --offline "$R" > "$T/un-none.out" 2>&1
+check "uninstall with nothing installed says so" '[ $? -eq 0 ] && grep -q "not installed here" "$T/un-none.out"'
 rm "$F/usr/share/wazuh-dashboard/package.json"
 boot -u --offline "$R" > "$T/nodash.out" 2>&1
 check "uninstall needs no dashboard version" '[ $? -eq 0 ]'
@@ -129,6 +135,17 @@ boot -i --offline "$T/two" --version v9.9.9 > "$T/two.out" 2>&1
 check "--version picks one" '[ $? -eq 0 ]'
 bash "$BOOT" --dry-run > /dev/null 2>&1
 check "no -i or -u is refused" '[ $? -ne 0 ]'
+for h in -h --help -help; do
+  bash "$BOOT" "$h" > "$T/help.out" 2>&1
+  check "$h prints the help" '[ $? -eq 0 ] && grep -q "^Usage: sudo bash ntm-install.sh" "$T/help.out" && grep -q "^Examples:" "$T/help.out" && grep -q "sudo bash plugin-uninstall.sh" "$T/help.out"'
+done
+missing=""
+for f in $(grep -oE "^ +(-[a-z]|--?[a-z-]+)(\|--?[a-z-]+)*\)" "$BOOT" | tr -d " )" | tr "|" " "); do
+  grep -qE -- "(^| )$f( |,|$)" "$T/help.out" || missing="$missing $f"
+done
+check "the help names every flag it takes" '[ -z "$missing" ] || { echo "missing:$missing"; false; }'
+bash "$BOOT" --bogus > "$T/bogus.out" 2>&1
+check "an unknown flag prints the usage and exits 2" '[ $? -eq 2 ] && grep -q "Unknown option --bogus" "$T/bogus.out" && grep -q "^Usage:" "$T/bogus.out"'
 boot -i --purge --offline "$R" > /dev/null 2>&1
 check "--purge without -u is refused" '[ $? -ne 0 ]'
 boot -i -u --offline "$R" > /dev/null 2>&1

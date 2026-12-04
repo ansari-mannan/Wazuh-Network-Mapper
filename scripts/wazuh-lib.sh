@@ -1,5 +1,6 @@
-# Shared by install-wazuh.sh and uninstall-wazuh.sh: where things live on the
-# Wazuh server, and the helpers that print instead of act under --dry-run.
+# Used by install-wazuh.sh: where things live on the Wazuh server, and the
+# helpers that print instead of act under --dry-run. plugin-uninstall.sh must
+# stand alone, so it carries copies; test-plugin-uninstall.sh compares them.
 # ROOT (--prefix) puts every system path under a test folder; the paths written
 # into the dashboard's config stay the real ones.
 # shellcheck shell=bash
