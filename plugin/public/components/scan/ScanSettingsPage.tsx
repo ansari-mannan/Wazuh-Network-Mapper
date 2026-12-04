@@ -18,6 +18,7 @@ import {
 } from '@elastic/eui';
 import { ActiveChecks } from '../../../common';
 import { backgroundScanText, useScan } from '../../lib/scan';
+import { useGraph } from '../../lib/graph';
 import { GraphSource } from './GraphSource';
 import { ScanStatus } from './ScanStatus';
 import { ScheduledScans } from './ScheduledScans';
@@ -54,6 +55,7 @@ const ACTIVE_CHECKS: Array<{ key: keyof ActiveChecks; label: string; help: strin
 
 export function ScanSettingsPage() {
   const { scan, start } = useScan();
+  const { graph } = useGraph();
   // The community string lives only in this component's state: it is never
   // written to browser storage and is sent once, with the scan request.
   const [community, setCommunity] = useState('');
@@ -195,7 +197,7 @@ export function ScanSettingsPage() {
             </EuiButton>
           </EuiForm>
           <EuiSpacer size="m" />
-          <ScanStatus scan={scan} />
+          <ScanStatus scan={scan} hasGraph={!!graph} />
         </EuiPanel>
         <EuiSpacer size="m" />
         <ScheduledScans />

@@ -102,6 +102,13 @@ backup_yml() {
 
 plugin_installed() { [ -d "$OSD/plugins/vulnmapper" ]; }
 
+# dashboard_port: the "server.port: N" line of the dashboard config, else 443
+dashboard_port() {
+  local port
+  port="$(sed -n 's/^server\.port:[[:space:]]*\([0-9]\{1,5\}\)[[:space:]]*\(#.*\)\{0,1\}$/\1/p' "$YML" 2>/dev/null | tail -n 1)"
+  printf '%s\n' "${port:-443}"
+}
+
 remove_plugin() {
   if plugin_installed; then
     run sudo -u "$SVC" "$PLUGIN_TOOL" remove vulnmapper
@@ -164,14 +171,15 @@ confirm() {
 
 # up when the service runs and the API answers (401 when a sign-in is needed)
 wait_healthy() {
+  local code url
+  url="https://127.0.0.1:$(dashboard_port)/api/status"
   if [ "$DRY_RUN" = 1 ]; then
-    log INFO "Would wait up to 5 minutes for $SVC to answer on https://127.0.0.1:443/api/status"
+    log INFO "Would wait up to 5 minutes for $SVC to answer on $url"
     return 0
   fi
-  local code
   for _ in $(seq 1 60); do
     if systemctl is-active --quiet "$SVC"; then
-      code="$(curl -sk -o /dev/null -m 10 -w '%{http_code}' https://127.0.0.1:443/api/status)"
+      code="$(curl -sk -o /dev/null -m 10 -w '%{http_code}' "$url")"
       case "$code" in 200|401) return 0 ;; esac
     fi
     sleep 5
@@ -235,6 +243,12 @@ main() {
 # the test sources this file to compare the helpers with wazuh-lib.sh
 if [ "${BASH_SOURCE[0]:-$0}" = "$0" ]; then
   parse_args "$@"
+  # curl ... | bash: stdin is the script, so the question could never be answered
+  if [ "$YES" = 0 ] && [ ! -t 0 ]; then
+    say "There is no terminal to ask on (curl | bash?). Download the script and run it with" >&2
+    say "sudo bash plugin-uninstall.sh, or pass -y to remove without asking." >&2
+    exit 1
+  fi
   need_root
   # a dry run by a normal user cannot write there, and that is no reason to stop
   if { touch "$MAIN_LOG" && chmod 600 "$MAIN_LOG"; } 2>/dev/null; then

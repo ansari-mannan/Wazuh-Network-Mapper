@@ -7,7 +7,8 @@ import { graphWarnings } from '../../lib/graphWarnings';
 export const formatTime = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString() : '—';
 
-export function ScanStatus({ scan }: { scan: ScanState | null }) {
+// hasGraph: a graph from an earlier scan exists, so a failed scan left it in place
+export function ScanStatus({ scan, hasGraph }: { scan: ScanState | null; hasGraph: boolean }) {
   if (!scan) return null;
   if (scan.status === 'running') {
     return (
@@ -35,7 +36,8 @@ export function ScanStatus({ scan }: { scan: ScanState | null }) {
       <EuiCallOut color="danger" iconType="alert" title="Scan failed" data-test-subj="vmScanStatus-failed">
         <p>{scan.message}</p>
         <p>
-          Finished {formatTime(scan.finishedAt)}. The previous graph was kept and is still shown.
+          Finished {formatTime(scan.finishedAt)}.{' '}
+          {hasGraph ? 'The previous graph was kept and is still shown.' : 'No graph was saved.'}
         </p>
       </EuiCallOut>
     );

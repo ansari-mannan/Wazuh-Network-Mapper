@@ -113,9 +113,16 @@ sudo bash ntm-install.sh -i
 It finds the latest release and the plugin zip for this dashboard's version (and
 stops, listing the versions it has, if there is none), checks the download against
 `SHA256SUMS`, asks for the Wazuh API and Indexer passwords and an optional SNMP
-community, tests the two logins, installs `python3-venv` and `nmap` if they are
-missing, then runs the installer described below. Progress is also written to
-`/var/log/ntm-install.log`.
+community, and whether to install `nmap` (optional, for the service scan of
+unmanaged hosts; default No, and not asked when it is already there). Then it
+tests the two logins, installs `python3-venv` if it is missing (and `nmap` if
+chosen), and runs the installer described below. Progress is also written to
+`/var/log/ntm-install.log`. It needs a terminal for the questions, so `curl ... |
+bash` stops at once; download the script as above, or pass `-y`.
+
+Without an SNMP credential, scheduled scans and the liveness check find no
+network devices; the install says so and how to add one. `nmap` can be installed
+later (`sudo apt install nmap`) without reinstalling.
 
 | Option | |
 | --- | --- |
@@ -125,7 +132,8 @@ missing, then runs the installer described below. Progress is also written to
 | `--indexer-host`, `--indexer-port`, `--indexer-user`, `--indexer-pass` | the same for the Indexer |
 | `--snmp-community S`, `--verify-tls` | the SNMP community; verify TLS certificates |
 | `--import-data DIR`, `--section NAME` | copy a data folder in; the Overview section for the card |
-| `-y` | no prompts; stops if a required value is missing |
+| `--with-nmap`, `--no-nmap` | install `nmap`, or do not, without asking |
+| `-y` | no prompts; stops if a required value is missing; no `nmap` unless `--with-nmap` |
 | `--dry-run` | print what would be done, change nothing |
 
 `-h` lists them all. Passwords given as flags show up in the process list, so
@@ -138,7 +146,8 @@ script asks for what is missing, tests the logins and rewrites the file, keeping
 its other settings.
 
 **Uninstall:** `sudo bash ntm-install.sh -u` keeps the data and credentials;
-`-u --purge` removes them too. Without a release or network, the standalone
+`-u --purge` removes them too. It shows what goes and asks first (`-y` skips
+that); `nmap` and `python3-venv` stay. Without a release or network, the standalone
 uninstaller does the same (it asks first; `-y` skips that, `--purge` deletes the
 data and credentials):
 

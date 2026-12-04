@@ -28,6 +28,7 @@ import { graphColors } from '../../lib/theme';
 import { DeviceDetail } from './DeviceDetail';
 import { MapLegend } from './MapLegend';
 import { hiddenKeyOf, offlineHosts, visibleSelection } from './inactive';
+import { NoScanYet } from '../layout/NoScanYet';
 
 // Counts line, all from the loaded graph. "Unparented" = endpoints the scanner
 // could not attach to a switch port (parent_id null).
@@ -113,7 +114,7 @@ function InactivePanel({ hosts, liveness, onSelect }: {
 }
 
 export function TopologyPage() {
-  const { graph, loading, error, reload } = useGraph();
+  const { graph, loading, error, noGraph, reload } = useGraph();
   const { liveness } = useLiveness();
   const { history } = useServices();
   const location = useLocation();
@@ -246,6 +247,8 @@ export function TopologyPage() {
               </EuiFlexItem>
             )}
           </EuiFlexGroup>
+        ) : noGraph ? (
+          <NoScanYet />
         ) : (
           loading && <EuiLoadingSpinner size="xl" />
         )}

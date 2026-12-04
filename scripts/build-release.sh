@@ -23,6 +23,14 @@ done
 [[ "$TAG" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Not a release tag: $TAG" >&2; exit 2; }
 [ "${#VERSIONS[@]}" -gt 0 ] || VERSIONS=(2.19.6)
 
+# the zips are built in PLUGIN_DIR, which must be this checkout's plugin/ (a
+# symlink or, as on the dev machine, a bind mount); -ef covers both
+if [ ! "$PLUGIN_DIR" -ef "$REPO/plugin" ]; then
+  echo "The plugin is built in $(readlink -f "$PLUGIN_DIR"), which is not this checkout's $(readlink -f "$REPO/plugin")." >&2
+  echo "Point $PLUGIN_DIR at $REPO/plugin (a symlink or bind mount) first." >&2
+  exit 1
+fi
+
 # the bundle comes from the commit, so the zips must come from the same code
 if [ -n "$(git -C "$REPO" status --porcelain)" ]; then
   echo "The working tree has changes; commit them first." >&2

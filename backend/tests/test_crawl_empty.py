@@ -99,5 +99,21 @@ class TestPipelineCarriesIt(unittest.TestCase):
         self.assertEqual(doc["bulk_fallback"], [])
 
 
+class TestNoCredential(unittest.TestCase):
+    def test_a_live_scan_without_any_credential_stops_first_with_a_plain_line(self):
+        from vulnmapper import pipeline
+
+        env = {k: v for k, v in os.environ.items()
+               if not k.startswith(("SNMP_", "VULNMAPPER_SNMP"))}
+        with mock.patch.dict(os.environ, env, clear=True), \
+                mock.patch.object(pipeline, "_read_endpoints") as endpoints, \
+                self.assertRaises(SystemExit) as stop:
+            Pipeline().run(["-o", os.devnull])
+        self.assertEqual(str(stop.exception), crawl.NO_CREDENTIAL)
+        self.assertTrue(crawl.NO_CREDENTIAL.startswith("vulnmapper: no SNMP credential set"))
+        # nothing ran, so no thread logs after the reason
+        endpoints.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

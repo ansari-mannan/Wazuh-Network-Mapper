@@ -97,11 +97,20 @@ interface ScanOptions {
 }
 
 // The scanner logs to stderr and ends a failed run with one plain message line
-// (e.g. "vulnmapper: WAZUH_PASS is not set; ..."), so the last non-empty line is
-// the useful one to show. The community string is redacted in case it appears.
+// (e.g. "vulnmapper: WAZUH_PASS is not set; ..."). Threads still fetching CVE
+// records can log after it, so the reason is the last such line, else the last
+// ERROR, CRITICAL or Python exception line; WARNING and INFO lines never are.
+// The community string is redacted in case it appears.
+const REASON = /^vulnmapper:/;
+// log lines are "<date> <time> LEVEL logger: message"
+const SERIOUS = /^\S+ \S+ (ERROR|CRITICAL) |^[A-Za-z_][\w.]*(Error|Exception|Exit|Interrupt)\b/;
+const CHATTER = /^\S+ \S+ (WARNING|INFO|DEBUG) /;
 export function failureMessage(stderr: string, code: number | null, community?: string): string {
   const lines = stderr.split('\n').map((l) => l.trim()).filter(Boolean);
-  let msg = lines.length ? lines[lines.length - 1] : `scanner exited with code ${code}`;
+  const last = (re: RegExp) => [...lines].reverse().find((l) => re.test(l));
+  const other = [...lines].reverse().find((l) => !CHATTER.test(l));
+  let msg =
+    last(REASON) ?? last(SERIOUS) ?? `scanner exited with code ${code}` + (other ? `: ${other}` : '');
   if (community) msg = msg.split(community).join('***');
   return msg;
 }

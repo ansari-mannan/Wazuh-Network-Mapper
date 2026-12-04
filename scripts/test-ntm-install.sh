@@ -4,7 +4,7 @@
 # the credential step with a fake curl on PATH (--dry-run skips that step, so the
 # test sources the script to reach it). No root, no Wazuh, no network needed:
 #   scripts/test-ntm-install.sh
-# shellcheck disable=SC2016,SC2034,SC1090,SC1091 # the checks are single-quoted on purpose: check() evals them
+# shellcheck disable=SC2016,SC2034,SC1090,SC1091,SC2329 # the checks are single-quoted on purpose: check() evals them
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BOOT="$HERE/ntm-install.sh"
@@ -45,6 +45,14 @@ before="$(listing)"
 export TMPDIR="$T/tmp"
 mkdir -p "$TMPDIR"
 boot() { bash "$BOOT" "$@" --prefix "$F" --dry-run -y; }
+# tty INPUT ARGS...: the bootstrap on a pseudo-terminal (script), typing INPUT, without -y
+tty() {
+  local rc
+  printf '%b' "$1" | script -qec "$(printf '%q ' bash "$BOOT" "${@:2}" --prefix "$F" --dry-run)" /dev/null > "$T/tty.raw" 2>&1
+  rc=$?
+  tr -d '\r' < "$T/tty.raw"
+  return "$rc"
+}
 
 # a matching zip goes to install-wazuh.sh
 boot -i --offline "$R" > "$T/ok.out" 2>&1
@@ -103,6 +111,10 @@ check "a re-run succeeds" '[ $? -eq 0 ] || { cat "$T/keep.out"; false; }'
 check "a filled env file is kept, same hash" 'grep -q "Keeping the existing" "$T/keep.out" && [ "$(sha256sum "$ENVF")" = "$sum_before" ]'
 check "nothing is copied over it" '! grep -q "would run: cp .*vulnmapper.env\|Copying .* to $ENVF" "$T/keep.out"'
 check "ignored credential flags are mentioned" 'grep -q "credential flags are ignored" "$T/keep.out"'
+check "a kept env file without SNMP credential is warned about, with the fix" 'grep -q "WARN: No SNMP credential is set: scheduled scans and the liveness check will find no network devices" "$T/keep.out" && grep -q "WARN:   sudoedit /etc/vulnmapper/vulnmapper.env" "$T/keep.out" && grep -q "WARN:   sudo systemctl restart wazuh-dashboard" "$T/keep.out"'
+printf 'SNMP_V3_USER=u\n' >> "$ENVF"
+boot -i --offline "$R" > "$T/keep3.out" 2>&1
+check "an SNMPv3 user is enough" '[ $? -eq 0 ] && ! grep -q "No SNMP credential" "$T/keep3.out"'
 cp "$HERE/../backend/.env.example" "$ENVF"
 boot -i --offline "$R" > "$T/blank.out" 2>&1
 check "a blank env file is not kept" '[ $? -eq 0 ] && grep -q "empty WAZUH_PASS or INDEXER_PASS" "$T/blank.out" && grep -q "Would ask for the credentials" "$T/blank.out" && ! grep -q "Keeping the existing" "$T/blank.out"'
@@ -115,7 +127,13 @@ check "uninstall succeeds" '[ $? -eq 0 ] || { cat "$T/un.out"; false; }'
 check "uninstall keeps data and credentials" 'grep -q "would run: rm -rf .*/opt/vulnmapper" "$T/un.out" && ! grep -q "rm -rf .*/var/lib/vulnmapper" "$T/un.out"'
 boot -u --purge --offline "$R" > "$T/purge.out" 2>&1
 check "--purge is passed on" 'grep -q "would run: rm -rf .*/var/lib/vulnmapper .*/etc/vulnmapper" "$T/purge.out"'
-check "uninstall does not ask through ntm-install.sh" '! grep -q "Continue?" "$T/purge.out"'
+check "with -y uninstall does not ask" '! grep -q "Continue?" "$T/purge.out"'
+before="$(listing)"
+tty 'n\n' -u --purge --offline "$R" > "$T/ask.out"
+check "-u --purge without -y shows the plan and asks" '[ $? -ne 0 ] && grep -q "Continue? \[y/N\]" "$T/ask.out" && grep -q "DELETED as well. This cannot be undone." "$T/ask.out"'
+check "answering n changes nothing" 'grep -q "Cancelled. Nothing was changed." "$T/ask.out" && ! grep -q "would run" "$T/ask.out" && [ "$(listing)" = "$before" ]'
+tty 'y\n' -u --purge --offline "$R" > "$T/ask.out"
+check "answering y goes ahead" '[ $? -eq 0 ] && grep -q "would run: rm -rf .*/var/lib/vulnmapper .*/etc/vulnmapper" "$T/ask.out"'
 rmdir "$F/opt/vulnmapper" "$F/opt" "$F/var/lib/vulnmapper" "$F/var/lib" "$F/var"
 boot -u --offline "$R" > "$T/un-none.out" 2>&1
 check "uninstall with nothing installed says so" '[ $? -eq 0 ] && grep -q "not installed here" "$T/un-none.out"'
@@ -144,6 +162,12 @@ for f in $(grep -oE "^ +(-[a-z]|--?[a-z-]+)(\|--?[a-z-]+)*\)" "$BOOT" | tr -d " 
   grep -qE -- "(^| )$f( |,|$)" "$T/help.out" || missing="$missing $f"
 done
 check "the help names every flag it takes" '[ -z "$missing" ] || { echo "missing:$missing"; false; }'
+bash "$BOOT" -i --offline "$R" --prefix "$F" --dry-run < /dev/null > "$T/notty.out" 2>&1
+check "without a terminal or -y it stops at once" '[ $? -ne 0 ] && grep -q "no terminal to ask on (curl | bash?). Download the script and run it with sudo bash ntm-install.sh" "$T/notty.out" && grep -q "or pass -y" "$T/notty.out" && ! grep -q "Checking this system" "$T/notty.out"'
+bash -s -- -i --offline "$R" --prefix "$F" --dry-run < "$BOOT" > "$T/pipe.out" 2>&1
+check "curl | bash stops cleanly" '[ $? -ne 0 ] && grep -q "Download the script" "$T/pipe.out" && ! grep -q "Finding the release" "$T/pipe.out"'
+boot -i --with-nmap --no-nmap --offline "$R" > "$T/both.out" 2>&1
+check "--with-nmap and --no-nmap exclude each other" '[ $? -ne 0 ] && grep -q "exclude each other" "$T/both.out"'
 bash "$BOOT" --bogus > "$T/bogus.out" 2>&1
 check "an unknown flag prints the usage and exits 2" '[ $? -eq 2 ] && grep -q "Unknown option --bogus" "$T/bogus.out" && grep -q "^Usage:" "$T/bogus.out"'
 boot -i --purge --offline "$R" > /dev/null 2>&1
@@ -300,6 +324,41 @@ printf 'WRONG\nindexer\n\n\n\n\nright\n' | creds '' > "$T/retry.out" 2>&1
 check "a refused login is asked again" '[ $? -eq 0 ] && grep -q "refused the user or password" "$T/retry.out" && [ "$(got WAZUH_PASS)" = right ] && [ "$(got WAZUH_HOST)" = 127.0.0.1 ]'
 : | creds '' > "$T/notty.out" 2>&1
 check "without a terminal it says so instead of hanging" '[ $? -ne 0 ] && grep -q "no terminal to ask on" "$T/notty.out"'
+
+# nmap: only installed when asked for. has_nmap is replaced, since this machine may have it.
+printf '#!/bin/bash\necho "$*" >> "$FAKE/apt"\n' > "$T/bin/apt-get"
+chmod +x "$T/bin/apt-get"
+nm() {
+  rm -f "$FAKE/apt"
+  ( . "$BOOT"; has_nmap() { [ "$HAVE" = 1 ]; }; LOG=/dev/null; eval "$1"; choose_nmap; install_packages; echo "NMAP=$NMAP" )
+}
+HAVE=1 nm 'YES=0' < /dev/null > "$T/nm.out" 2>&1
+check "nmap already there: no question, nothing installed" '[ $? -eq 0 ] && grep -qx "NMAP=have" "$T/nm.out" && [ ! -e "$FAKE/apt" ]'
+HAVE=0 nm 'YES=1 NMAP=yes' > "$T/nm.out" 2>&1
+check "--with-nmap installs it" '[ $? -eq 0 ] && grep -q "install -y nmap" "$FAKE/apt"'
+HAVE=0 nm 'YES=0 NMAP=no' < /dev/null > "$T/nm.out" 2>&1
+check "--no-nmap skips it without asking" '[ $? -eq 0 ] && grep -qx "NMAP=no" "$T/nm.out" && [ ! -e "$FAKE/apt" ]'
+HAVE=0 nm 'YES=1' > "$T/nm.out" 2>&1
+check "-y alone skips it" '[ $? -eq 0 ] && grep -qx "NMAP=no" "$T/nm.out" && [ ! -e "$FAKE/apt" ]'
+printf '\n' | HAVE=0 nm 'YES=0' > "$T/nm.out" 2>&1
+check "asked, Enter means No" '[ $? -eq 0 ] && grep -qx "NMAP=no" "$T/nm.out" && [ ! -e "$FAKE/apt" ]'
+printf 'y\n' | HAVE=0 nm 'YES=0' > "$T/nm.out" 2>&1
+check "asked, y installs it" '[ $? -eq 0 ] && grep -q "install -y nmap" "$FAKE/apt"'
+HAVE=0 nm 'YES=0 DRY_RUN=1' < /dev/null > "$T/nm.out" 2>&1
+check "--dry-run says it would ask, and installs nothing" '[ $? -eq 0 ] && grep -q "Would ask whether to install nmap (default No)" "$T/nm.out" && [ ! -e "$FAKE/apt" ]'
+HAVE=0 nm 'YES=1 DRY_RUN=1 NMAP=yes' > "$T/nm.out" 2>&1
+check "--dry-run --with-nmap says it would install it" '[ $? -eq 0 ] && grep -q "INFO: Would install nmap" "$T/nm.out" && [ ! -e "$FAKE/apt" ]'
+mkdir -p "$F/etc/vulnmapper"
+printf 'WAZUH_PASS=x\nINDEXER_PASS=y\n' > "$F/etc/vulnmapper/vulnmapper.env"
+printf 'y\n' | ( . "$BOOT"; has_nmap() { false; }; WORK="$W" ROOT="$F"; collect_credentials; choose_nmap; echo "NMAP=$NMAP" ) > "$T/nm.out" 2>&1
+check "a kept env file still gets the nmap question" 'grep -q "Keeping the existing" "$T/nm.out" && grep -qx "NMAP=yes" "$T/nm.out"'
+rm -r "$F/etc/vulnmapper"
+( . "$BOOT"; has_nmap() { false; }; main -i --offline "$R" --prefix "$F" --dry-run -y ) > "$T/nm.out" 2>&1
+check "skipped: one line after the install says how to add it" '[ $? -eq 0 ] && [ "$(grep -c "nmap is not installed. The service scan of unmanaged hosts needs it; install it whenever you want with sudo apt install nmap (or sudo dnf install nmap), no reinstall needed." "$T/nm.out")" = 1 ]'
+( . "$BOOT"; has_nmap() { false; }; main -i --offline "$R" --prefix "$F" --dry-run -y --with-nmap ) > "$T/nm.out" 2>&1
+check "chosen: no such line" '[ $? -eq 0 ] && ! grep -q "nmap is not installed. The service" "$T/nm.out"'
+( . "$BOOT"; has_nmap() { false; }; main -u --offline "$R" --prefix "$F" --dry-run -y ) > "$T/nm.out" 2>&1
+check "uninstall never touches nmap" '[ $? -eq 0 ] && ! grep -qw "nmap" "$T/nm.out"'
 
 if command -v shellcheck > /dev/null; then
   check "shellcheck" 'shellcheck -x "$BOOT" "$HERE/build-release.sh" "$0"'

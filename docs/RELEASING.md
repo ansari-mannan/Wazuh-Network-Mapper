@@ -17,12 +17,14 @@ GitHub for the tag and then looks for `ntm-<tag>.tar.gz`.
 ## Cutting one
 
 You need what `scripts/send-plugin.sh` needs (nvm with node 18.19.0, the plugin
-in `~/dev/OpenSearch-Dashboards/plugins/vulnmapper`), internet for the wheels, and
-the GitHub CLI or a browser. Run the checks first:
+in `~/dev/OpenSearch-Dashboards/plugins/vulnmapper`, which must be this
+checkout's `plugin/` through a symlink or bind mount; the script stops otherwise),
+internet for the wheels, and the GitHub CLI or a browser. Run the checks first:
 
 ```
 scripts/test-wazuh-install.sh
 scripts/test-ntm-install.sh
+scripts/test-plugin-uninstall.sh
 ```
 
 From a clean checkout of the commit to release (the script refuses a tree with

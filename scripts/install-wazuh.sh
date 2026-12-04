@@ -78,6 +78,7 @@ dry_or_die() { if [ "$DRY_RUN" = 1 ]; then warn "$*"; else die "$*"; fi; }
 systemctl is-active --quiet "$SVC" 2>/dev/null || dry_or_die "$SVC is not active; start it first (systemctl status $SVC)"
 id "$SVC" >/dev/null 2>&1 || dry_or_die "no $SVC user"
 [ -f "$YML" ] || die "no dashboard config at $YML"
+PORT="$(dashboard_port)"
 [ -z "$ENV_FROM" ] || [ -f "$ENV_FROM" ] || die "no env file at $ENV_FROM"
 [ -z "$IMPORT_DATA" ] || [ -d "$IMPORT_DATA" ] || die "no data folder at $IMPORT_DATA"
 # a vulnmapper.* setting outside our block would be a duplicate key, which stops the dashboard
@@ -179,9 +180,9 @@ run sudo -u "$SVC" "$PLUGIN_TOOL" install "file://$OPT_REAL/vulnmapper-$ZIP_VERS
 # --- f) restart and check -----------------------------------------------------
 say "Restarting $SVC (the first start after an install can take a few minutes)"
 run systemctl restart "$SVC" || rollback
-code() { curl -sk -o /dev/null -m 10 -w '%{http_code}' "https://127.0.0.1:443$1"; }
+code() { curl -sk -o /dev/null -m 10 -w '%{http_code}' "https://127.0.0.1:$PORT$1"; }
 if [ "$DRY_RUN" = 1 ]; then
-  say "would wait up to 5 minutes for https://127.0.0.1:443/api/status (200 or 401), then check /app/vulnmapper"
+  say "would wait up to 5 minutes for https://127.0.0.1:$PORT/api/status (200 or 401), then check /app/vulnmapper"
 else
   up=0
   for _ in $(seq 1 60); do
@@ -217,7 +218,7 @@ fi
 cat <<EOF
 
 Open it from the "Network Topology Mapper" card in the $SECTION section of
-Wazuh's Overview page, from the menu (Security), or at https://<server>/app/vulnmapper.
+Wazuh's Overview page, from the menu (Security), or at https://<server>$([ "$PORT" = 443 ] || printf ':%s' "$PORT")/app/vulnmapper.
 To move the card: $MOVE_CMD
 (or edit vulnmapper.wazuhCard.section in the block and restart $SVC).
 Refresh the threat feeds by hand with:

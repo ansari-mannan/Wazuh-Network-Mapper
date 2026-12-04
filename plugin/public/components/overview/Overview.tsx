@@ -21,6 +21,7 @@ import { PAGE_GROUPS, PAGES } from '../../pages';
 import { useGraph } from '../../lib/graph';
 import { useServices } from '../../lib/services';
 import { ThemeToggle } from '../layout/ThemeToggle';
+import { NoScanYet } from '../layout/NoScanYet';
 import { SummaryPanels } from './SummaryPanels';
 import { SinceLastScan } from './SinceLastScan';
 import { threatFeedWarning } from '../../lib/ovssText';
@@ -91,7 +92,7 @@ function PageCards() {
 }
 
 export function Overview() {
-  const { graph, loading, error, reload } = useGraph();
+  const { graph, loading, error, noGraph, reload } = useGraph();
   return (
     <EuiPage>
       <EuiPageBody component="main">
@@ -128,6 +129,7 @@ export function Overview() {
           </>
         )}
         <SinceLastScan />
+        {noGraph && <NoScanYet />}
         {graph ? (
           <SummaryPanels graph={graph} />
         ) : (

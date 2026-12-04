@@ -44,6 +44,15 @@ check "the block is added once" '[ "$(grep -c "^# BEGIN vulnmapper" "$T/installe
 check "the original lines are untouched" '[ "$(head -n 5 "$T/installed.yml")" = "$(cat "$T/original.yml")" ]'
 check "the block has the settings" 'grep -qx "vulnmapper.graphPath: /var/lib/vulnmapper/graph.json" "$T/installed.yml" && grep -qx "vulnmapper.liveness.autoRescan: false" "$T/installed.yml" && grep -qx "vulnmapper.wazuhCard.section: \"THREAT INTELLIGENCE\"" "$T/installed.yml"'
 check "nothing secret in the block" '! grep -Eqi "pass|community|key" "$T/installed.yml"'
+check "the health check uses server.port" 'grep -q "https://127.0.0.1:443/api/status" "$T/install.out" && grep -q "https://<server>/app/vulnmapper" "$T/install.out"'
+cp "$YML" "$T/keep.yml"
+printf '#server.port: 1\nserver.port: 8443\n' > "$YML"
+"$HERE/install-wazuh.sh" --dry-run --prefix "$F" "$T/vulnmapper-2.19.6.zip" > "$T/port.out" 2>/dev/null
+check "another server.port is used, a commented one is not" 'grep -q "https://127.0.0.1:8443/api/status" "$T/port.out" && grep -q "https://<server>:8443/app/vulnmapper" "$T/port.out"'
+printf 'server.host: 0.0.0.0\n' > "$YML"
+"$HERE/install-wazuh.sh" --dry-run --prefix "$F" "$T/vulnmapper-2.19.6.zip" > "$T/port.out" 2>/dev/null
+check "no server.port means 443" 'grep -q "https://127.0.0.1:443/api/status" "$T/port.out"'
+cp "$T/keep.yml" "$YML"
 
 # re-run on the installed config: still one block, and the chosen section is kept
 cp "$T/installed.yml" "$YML"

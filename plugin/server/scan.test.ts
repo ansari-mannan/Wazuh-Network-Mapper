@@ -121,6 +121,29 @@ describe('failureMessage', () => {
       'vulnmapper: the Wazuh Manager API at wazuh.example:55000 rejected the login (HTTP 401); check WAZUH_USER and WAZUH_PASS.'
     );
   });
+  it('skips the warnings of threads that went on after the reason (the first lab scan)', () => {
+    const stderr =
+      'vulnmapper: no SNMP credential set; enter a community in Scan settings or set one in /etc/vulnmapper/vulnmapper.env.\n' +
+      '2026-12-03 10:00:30,000 WARNING vulnmapper.scoring: cve.org did not answer (ReadTimeout); 12 record(s) not fetched\n';
+    expect(failureMessage(stderr, 1)).toMatch(/^vulnmapper: no SNMP credential set/);
+  });
+  it('takes the last ERROR or exception line when there is no vulnmapper: line', () => {
+    const stderr =
+      '2026-12-03 10:00:00,000 ERROR vulnmapper.pipeline: crawl failed\n' +
+      'Traceback (most recent call last):\n  File "x.py", line 1, in <module>\n' +
+      'ValueError: bad seed\n' +
+      '2026-12-03 10:00:01,000 WARNING vulnmapper.scoring: cve.org did not answer (ReadTimeout)\n';
+    expect(failureMessage(stderr, 1)).toBe('ValueError: bad seed');
+  });
+  it('otherwise names the exit code and the last line that is not a warning', () => {
+    const stderr = 'something odd\n2026-12-03 10:00:01,000 INFO vulnmapper.pipeline: stage: x\n';
+    expect(failureMessage(stderr, 3)).toBe('scanner exited with code 3: something odd');
+    expect(failureMessage('2026-12-03 10:00:01,000 WARNING x: y\n', 3)).toBe('scanner exited with code 3');
+    expect(failureMessage('', null)).toBe('scanner exited with code null');
+  });
+  it('redacts the community', () => {
+    expect(failureMessage('vulnmapper: s3cret refused\n', 1, 's3cret')).toBe('vulnmapper: *** refused');
+  });
 });
 
 describe('latestStage', () => {

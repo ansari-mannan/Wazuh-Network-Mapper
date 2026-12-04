@@ -473,6 +473,12 @@ class Pipeline:
     def run(self, argv: Optional[list[str]] = None) -> int:
         setup_logging()
         args = build_parser().parse_args(argv)
+        # before any thread starts, so the reason is the last line the plugin reads
+        if not (args.no_network or args.network):
+            from .network.config import load_credentials
+            from .network.crawl import NO_CREDENTIAL
+            if not load_credentials(args.community):
+                raise SystemExit(NO_CREDENTIAL)
         scan = ScanContext(args, **self._services)
         started = time.monotonic()
         scan.timing["started_at"] = datetime.now(timezone.utc).isoformat()

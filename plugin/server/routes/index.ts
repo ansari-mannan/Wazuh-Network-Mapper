@@ -51,7 +51,12 @@ export function defineRoutes(
           fs.stat(graphPath),
         ]);
       } catch (err) {
-        return response.notFound({
+        // 404 only for "no scan yet"; the page shows an empty state for it
+        if ((err as NodeJS.ErrnoException).code === 'ENOENT') {
+          return response.notFound({ body: { message: `No graph yet: ${graphPath} does not exist` } });
+        }
+        return response.customError({
+          statusCode: 500,
           body: { message: `Could not read graph at ${graphPath}: ${(err as Error).message}` },
         });
       }

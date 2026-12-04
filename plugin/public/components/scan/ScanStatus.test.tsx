@@ -20,7 +20,7 @@ const done = (extra: Partial<ScanState>): ScanState => ({
 function render(scan: ScanState) {
   const root = document.createElement('div');
   act(() => {
-    ReactDOM.render(<ScanStatus scan={scan} />, root);
+    ReactDOM.render(<ScanStatus scan={scan} hasGraph />, root);
   });
   const box = root.querySelector('[data-test-subj="vmScanStatus-done"]')!;
   const out = { className: box.className, title: box.querySelector('.euiCallOutHeader__title')?.textContent, text: box.textContent || '' };
@@ -51,4 +51,20 @@ it('is amber for an empty crawl, a failed stage or invalid targets', () => {
   for (const w of [{ type: 'crawl_empty', reason: 'no seed' }, { type: 'stage_failed', stage: 'x', error: 'E' }, { type: 'targets_invalid' }]) {
     expect(render(done({ warnings: [w] })).title).toBe('Scan completed with a warning');
   }
+});
+
+it('says a failed scan kept the previous graph only when there is one', () => {
+  const failed = done({ status: 'failed', message: 'vulnmapper: no SNMP credential set' });
+  const text = (hasGraph: boolean) => {
+    const root = document.createElement('div');
+    act(() => {
+      ReactDOM.render(<ScanStatus scan={failed} hasGraph={hasGraph} />, root);
+    });
+    const out = root.querySelector('[data-test-subj="vmScanStatus-failed"]')?.textContent || '';
+    ReactDOM.unmountComponentAtNode(root);
+    return out;
+  };
+  expect(text(true)).toContain('The previous graph was kept and is still shown.');
+  expect(text(false)).toContain('No graph was saved.');
+  expect(text(false)).not.toContain('previous graph');
 });

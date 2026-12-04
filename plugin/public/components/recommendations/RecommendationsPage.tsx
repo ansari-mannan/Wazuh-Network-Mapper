@@ -25,6 +25,7 @@ import { RISK_META, TIER_META } from '../../lib/risk';
 import { TierReasonLine, TierTip } from '../layout/TierReason';
 import { Severity } from '../../lib/report';
 import { useGraph } from '../../lib/graph';
+import { NoScanYet } from '../layout/NoScanYet';
 import { useVulnerabilities } from '../../lib/vulnerabilities';
 import { useAttackPaths } from '../../lib/attackPathsData';
 import { useRecommendations } from '../../lib/recommendationsData';
@@ -115,7 +116,7 @@ function RecPanel({ rec, onStatus }: { rec: Recommendation; onStatus: (s: Recomm
 }
 
 export function RecommendationsPage() {
-  const { graph, loading: gLoading, error: gError } = useGraph();
+  const { graph, loading: gLoading, error: gError, noGraph } = useGraph();
   const { doc: vulns, loading: vLoading, error: vError } = useVulnerabilities();
   const { doc: attackPaths } = useAttackPaths();
   const { file, setStatus } = useRecommendations();
@@ -157,6 +158,7 @@ export function RecommendationsPage() {
   };
 
   if ((gLoading && !graph) || (vLoading && !vulns)) return <EuiLoadingSpinner size="xl" />;
+  if (noGraph) return <NoScanYet />;
   if (gError) return <EuiCallOut color="danger" iconType="alert" title={gError} />;
   if (vError) return <EuiCallOut color="danger" iconType="alert" title={vError} />;
 

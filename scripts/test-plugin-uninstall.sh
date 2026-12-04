@@ -5,7 +5,7 @@
 # wazuh-lib.sh helpers still match. A real run (not --dry-run) goes against a fake
 # root with fake sudo, systemctl, curl and journalctl on PATH.
 # No root, no Wazuh needed:  scripts/test-plugin-uninstall.sh
-# shellcheck disable=SC2016,SC2034,SC1090,SC1091,SC2329 # the checks are single-quoted on purpose: check() evals them
+# shellcheck disable=SC2016,SC2034,SC1090,SC1091,SC2329,SC2031 # the checks are single-quoted on purpose: check() evals them
 set -u
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PU="$HERE/plugin-uninstall.sh"
@@ -49,6 +49,15 @@ fake() {
 }
 listing() { (cd "$F" && find . -printf '%p %s %m\n' | sort); }
 pu() { bash "$PU" --dry-run --prefix "$F" "$@"; }
+# tty INPUT ARGS...: pu on a pseudo-terminal (script), typing INPUT; without -y
+# the script stops early when stdin is not a terminal
+tty() {
+  local rc
+  printf '%b' "$1" | script -qec "$(printf '%q ' bash "$PU" --dry-run --prefix "$F" "${@:2}")" /dev/null > "$T/tty.raw" 2>&1
+  rc=$?
+  tr -d '\r' < "$T/tty.raw"
+  return "$rc"
+}
 
 # installed: everything goes, data and credentials stay
 fake full
@@ -95,12 +104,12 @@ check "partly installed: uninstall-wazuh.sh matches" '[ "$(same "$T/a.out")" = "
 
 # not installed
 fake none
-pu > "$T/none.out" 2>&1 < /dev/null
+tty '' > "$T/none.out"
 check "not installed: says so and exits 0 without asking" '[ $? -eq 0 ] && grep -q "not installed here; nothing to do" "$T/none.out" && ! grep -q "would run\|Continue" "$T/none.out"'
-pu --purge > "$T/none.out" 2>&1 < /dev/null
+tty '' --purge > "$T/none.out"
 check "not installed, --purge, nothing left: exits 0" '[ $? -eq 0 ] && grep -q "not installed here" "$T/none.out"'
 bash "$HERE/uninstall-wazuh.sh" --dry-run --prefix "$F" > "$T/a.out" 2>&1
-pu > "$T/b.out" 2>&1 < /dev/null
+pu -y > "$T/b.out" 2>&1
 check "not installed: uninstall-wazuh.sh matches" '[ "$(same "$T/a.out")" = "$(same "$T/b.out")" ]'
 fake leftovers
 pu -y > "$T/left.out" 2>&1
@@ -111,15 +120,19 @@ check "leftovers with --purge: only they go, no restart" '[ $? -eq 0 ] && grep -
 # the question
 fake full
 before="$(listing)"
-printf 'n\n' | pu > "$T/no.out" 2>&1
+tty 'n\n' > "$T/no.out"
 check "answering no stops before any change" '[ $? -ne 0 ] && grep -q "Cancelled. Nothing was changed." "$T/no.out" && ! grep -q "would run" "$T/no.out"'
 check "the plan names what goes and what stays" 'grep -q "the vulnmapper plugin" "$T/no.out" && grep -q "BEGIN vulnmapper\" block" "$T/no.out" && grep -q "drop-in" "$T/no.out" && grep -q "scanner in .*/opt/vulnmapper" "$T/no.out" && grep -q "credentials in .*/etc/vulnmapper stay" "$T/no.out"'
-printf 'y\n' | pu > "$T/yes.out" 2>&1
+tty 'y\n' > "$T/yes.out"
 check "answering y goes ahead" '[ $? -eq 0 ] && grep -q "opensearch-dashboards-plugin remove" "$T/yes.out"'
-printf 'n\n' | pu --purge > "$T/pq.out" 2>&1
+tty 'n\n' --purge > "$T/pq.out"
 check "--purge says plainly that data and credentials are deleted" 'grep -q "DELETED as well. This cannot be undone." "$T/pq.out" && grep -q "scan data in .*/var/lib/vulnmapper" "$T/pq.out"'
 pu < /dev/null > "$T/eof.out" 2>&1
-check "with no terminal it stops and points to -y" '[ $? -ne 0 ] && grep -q "pass -y" "$T/eof.out" && ! grep -q "would run" "$T/eof.out"'
+check "with no terminal it stops at once and points to -y" '[ $? -ne 0 ] && grep -q "Download the script and run it with" "$T/eof.out" && grep -q "pass -y" "$T/eof.out" && ! grep -q "would run\|This will remove" "$T/eof.out"'
+bash -s -- --dry-run --prefix "$F" < "$PU" > "$T/pipe.out" 2>&1
+check "curl | bash stops cleanly" '[ $? -ne 0 ] && grep -q "no terminal to ask on (curl | bash?)" "$T/pipe.out" && ! grep -q "would run" "$T/pipe.out"'
+pu -y < /dev/null > "$T/eofy.out" 2>&1
+check "with -y no terminal is needed" '[ $? -eq 0 ] && grep -q "opensearch-dashboards-plugin remove" "$T/eofy.out"'
 check "nothing changed through all that" '[ "$(listing)" = "$before" ]'
 
 # help and flags
@@ -140,13 +153,22 @@ if [ "$(id -u)" != 0 ]; then
 fi
 
 # the copies of wazuh-lib.sh's helpers and settings have not drifted
-NAMES="set_paths say run yml_without_block write_yml backup_yml plugin_installed remove_plugin need_root"
+NAMES="set_paths say run yml_without_block write_yml backup_yml plugin_installed dashboard_port remove_plugin need_root"
 VARS="SVC BEGIN_MARK END_MARK OPT_REAL DATA_REAL ENV_REAL"
 # shellcheck disable=SC2086
 lib="$(. "$HERE/wazuh-lib.sh"; declare -f $NAMES; declare -p $VARS)"
 # shellcheck disable=SC2086
 ours="$(. "$PU"; declare -f $NAMES; declare -p $VARS)"
 check "the helpers match wazuh-lib.sh" '[ "$lib" = "$ours" ] || { diff <(echo "$lib") <(echo "$ours"); false; }'
+
+# the health check uses the dashboard's own port
+fake full
+sed -i 's/^server.port: 443$/# server.port: 9999\nserver.port: 8443  # moved/' "$YML"
+pu -y > "$T/port.out" 2>&1
+check "the health check reads server.port, not a comment" 'grep -q "answer on https://127.0.0.1:8443/api/status" "$T/port.out"'
+sed -i '/server.port/d' "$YML"
+pu -y > "$T/port.out" 2>&1
+check "with no server.port it uses 443" 'grep -q "answer on https://127.0.0.1:443/api/status" "$T/port.out"'
 
 # a real run against a fake root: fake tools, sleep skipped by the sourced copy
 mkdir "$T/bin"
@@ -157,7 +179,7 @@ case "$(basename "$0") $*" in
   "sudo -u wazuh-dashboard "*" remove vulnmapper") rm -r "$FAKE_ROOT/usr/share/wazuh-dashboard/plugins/vulnmapper" ;;
   "systemctl is-active"*) [ "${FAKE_UP:-1}" = 1 ] ;;
   "systemctl "*) echo "$*" >> "$FAKE_ROOT/systemctl.log" ;;
-  "curl "*) printf 401 ;;
+  "curl "*) echo "$*" >> "$FAKE_ROOT/curl.log"; printf 401 ;;
   "journalctl "*) echo "journal: dashboard failed to start" ;;
 esac
 EOF
@@ -172,6 +194,10 @@ check "real run: a backup of the config is kept" 'ls "$YML".vulnmapper-*.bak > /
 check "real run: plugin, drop-in folder and /opt are gone" '[ ! -e "$F/usr/share/wazuh-dashboard/plugins/vulnmapper" ] && [ ! -e "$DROPIN_DIR" ] && [ ! -e "$F/opt/vulnmapper" ]'
 check "real run: Wazuh's own plugin, data and credentials stay" '[ -d "$F/usr/share/wazuh-dashboard/plugins/wazuh" ] && [ -f "$F/var/lib/vulnmapper/graph.json" ] && [ -f "$F/etc/vulnmapper/vulnmapper.env" ]'
 check "real run: reloaded and restarted" '[ "$(cat "$F/systemctl.log")" = "$(printf "daemon-reload\nrestart wazuh-dashboard")" ]'
+fake full
+sed -i 's/^server.port: 443$/server.port: 5601/' "$YML"
+real 1 > /dev/null 2>&1
+check "real run: asks the dashboard on its own port" 'grep -q "https://127.0.0.1:5601/api/status" "$F/curl.log" && ! grep -q ":443/" "$F/curl.log"'
 fake full
 real 0 > "$T/down.out" 2>&1
 check "real run: a dashboard that stays down fails with the journal" '[ $? -ne 0 ] && grep -q "did not come back within 5 minutes" "$T/down.out" && grep -q "nothing to roll back" "$T/down.out" && grep -q "journal: dashboard failed to start" "$T/down.out"'

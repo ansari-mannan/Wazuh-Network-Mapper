@@ -68,6 +68,13 @@ backup_yml() {
 
 plugin_installed() { [ -d "$OSD/plugins/vulnmapper" ]; }
 
+# dashboard_port: the "server.port: N" line of the dashboard config, else 443
+dashboard_port() {
+  local port
+  port="$(sed -n 's/^server\.port:[[:space:]]*\([0-9]\{1,5\}\)[[:space:]]*\(#.*\)\{0,1\}$/\1/p' "$YML" 2>/dev/null | tail -n 1)"
+  printf '%s\n' "${port:-443}"
+}
+
 remove_plugin() {
   if plugin_installed; then
     run sudo -u "$SVC" "$PLUGIN_TOOL" remove vulnmapper

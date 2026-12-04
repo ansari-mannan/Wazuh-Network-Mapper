@@ -2,7 +2,7 @@
 # One-command install of the Network Topology Mapper on a running Wazuh server.
 # This is the only file the user has, so it sources nothing: it fetches a
 # release, checks it against SHA256SUMS and hands over to the release's own
-# install-wazuh.sh or uninstall-wazuh.sh.
+# install-wazuh.sh or plugin-uninstall.sh.
 #
 #   curl -sO https://raw.githubusercontent.com/ansari-mannan/Wazuh-Network-Mapper/main/scripts/ntm-install.sh
 #   sudo bash ntm-install.sh -i
@@ -13,7 +13,7 @@ ENV_PATH=/etc/vulnmapper/vulnmapper.env
 WAZUH_YML=/usr/share/wazuh-dashboard/data/wazuh/config/wazuh.yml
 MAIN_LOG=/var/log/ntm-install.log
 
-ACTION="" TAG="" OFFLINE="" ENV_FROM="" IMPORT_DATA="" SECTION="" ROOT=""
+ACTION="" TAG="" OFFLINE="" ENV_FROM="" IMPORT_DATA="" SECTION="" ROOT="" NMAP="" ENV_USED=""
 DRY_RUN=0 PURGE=0 YES=0 VERBOSE=0 VERIFY_TLS=0 CRED_FLAGS=0
 WAZUH_HOST="" WAZUH_PORT="" WAZUH_USER="" WAZUH_PASS=""
 INDEXER_HOST="" INDEXER_PORT="" INDEXER_USER="" INDEXER_PASS="" SNMP_COMMUNITY=""
@@ -32,9 +32,12 @@ Usage: sudo bash ntm-install.sh -i|-u [options]
       --env-from FILE     use this env file instead of asking for credentials
       --import-data DIR   copy an existing data folder in
       --section NAME      the Wazuh Overview section for the card
+      --with-nmap         install nmap if missing (optional service scan of unmanaged hosts)
+      --no-nmap           do not install nmap and do not ask
       --dry-run           print what would be done, change nothing
       --prefix DIR        treat DIR as / (for tests)
-  -y                      no prompts; stop if a required value is missing
+  -y                      no prompts; stop if a required value is missing; no nmap
+                          unless --with-nmap. Without -y a terminal is needed.
   -v                      show package manager output as well
   -h, --help, -help       this text
 
@@ -57,6 +60,8 @@ asked instead.
 Examples:
   sudo bash ntm-install.sh -i                          install or upgrade
   sudo bash ntm-install.sh -i --offline ~/ntm-release  from downloaded release files
+  sudo bash ntm-install.sh -i -y --with-nmap --wazuh-pass W --indexer-pass I
+                                                       no questions, with nmap
   sudo bash ntm-install.sh -u --purge                  remove it with its data
 
 plugin-uninstall.sh removes it without a release or network:
@@ -95,6 +100,8 @@ parse_args() {
       -y) YES=1; shift ;;
       -v) VERBOSE=1; shift ;;
       -h|--help|-help) usage; exit 0 ;;
+      --with-nmap) [ "$NMAP" != no ] || die "--with-nmap and --no-nmap exclude each other"; NMAP=yes; shift ;;
+      --no-nmap) [ "$NMAP" != yes ] || die "--with-nmap and --no-nmap exclude each other"; NMAP=no; shift ;;
       --version) need_value "$@"; TAG="$2"; shift 2 ;;
       --offline) need_value "$@"; OFFLINE="$2"; shift 2 ;;
       --env-from) need_value "$@"; ENV_FROM="$2"; shift 2 ;;
@@ -149,31 +156,52 @@ pkg_install() {
   fi
 }
 
+has_nmap() { command -v nmap >/dev/null; }
+
+# NMAP becomes yes or no (have when it is already there). nmap is optional, so
+# it is only installed when asked for, and the question defaults to No.
+choose_nmap() {
+  if has_nmap; then
+    NMAP=have
+  elif [ -z "$NMAP" ] && [ "$YES" = 1 ]; then
+    NMAP=no
+  elif [ -z "$NMAP" ] && [ "$DRY_RUN" = 1 ]; then
+    log INFO "Would ask whether to install nmap (default No)"
+    NMAP=no
+  elif [ -z "$NMAP" ]; then
+    local reply
+    read -r -p "Install nmap for the optional service scan of unmanaged hosts? [y/N] " reply \
+      || die "no terminal to ask on; pass -y, with --with-nmap if you want it"
+    case "$reply" in y|Y|yes|Yes|YES) NMAP=yes ;; *) NMAP=no ;; esac
+  fi
+}
+
 install_packages() {
   step "Checking required packages"
-  local venv_ok=1 nmap_ok=1 venv_pkg=python3-venv
+  local venv_ok=1 venv_pkg=python3-venv
   python3 -c 'import venv, ensurepip' 2>/dev/null || venv_ok=0
-  command -v nmap >/dev/null || nmap_ok=0
   # dnf's python3 has venv built in; what it can lack is the pip that ensurepip needs
   command -v apt-get >/dev/null || venv_pkg=python3-pip
 
-  if [ "$venv_ok" = 1 ] && [ "$nmap_ok" = 1 ]; then
-    return
-  fi
   if [ "$DRY_RUN" = 1 ] || [ -n "$OFFLINE" ]; then
     local why="--dry-run"
     [ "$DRY_RUN" = 1 ] || why="--offline"
     [ "$venv_ok" = 1 ] || log WARN "$venv_pkg is missing and $why installs no packages; without it the install stops at its checks"
-    [ "$nmap_ok" = 1 ] || log WARN "nmap is missing and $why installs no packages; the optional service scan of unmanaged hosts will not work"
+    if [ "$NMAP" = yes ] && [ "$DRY_RUN" = 1 ]; then
+      log INFO "Would install nmap"
+    elif [ "$NMAP" = yes ]; then
+      log WARN "nmap was asked for, but --offline installs no packages"
+      NMAP=no
+    fi
     return
   fi
   if [ "$venv_ok" = 0 ]; then
     log INFO "Installing $venv_pkg"
     pkg_install "$venv_pkg" || die "could not install $venv_pkg; install it by hand and run this again"
   fi
-  if [ "$nmap_ok" = 0 ]; then
+  if [ "$NMAP" = yes ]; then
     log INFO "Installing nmap"
-    pkg_install nmap || log WARN "could not install nmap; the optional service scan of unmanaged hosts will not work"
+    pkg_install nmap || { log WARN "could not install nmap"; NMAP=no; }
   fi
 }
 
@@ -450,6 +478,7 @@ collect_credentials() {
   local -A old=() blank=()
   if [ -n "$ENV_FROM" ]; then
     log INFO "Using $ENV_FROM"
+    ENV_USED="$ENV_FROM"
     PASS_ON+=(--env-from "$ENV_FROM")
     return
   fi
@@ -459,6 +488,7 @@ collect_credentials() {
   fi
   if [ -f "$existing" ] && { [ ! -r "$existing" ] || { [ -n "${old[WAZUH_PASS]:-}" ] && [ -n "${old[INDEXER_PASS]:-}" ]; }; }; then
     log INFO "Keeping the existing $existing"
+    ENV_USED="$existing"
     [ "$CRED_FLAGS" = 0 ] || log WARN "The credential flags are ignored while that file exists; edit it, or pass --env-from"
     return
   fi
@@ -530,7 +560,23 @@ EOF
 
   install -m 600 /dev/null "$WORK/vulnmapper.env"
   write_env "$template" > "$WORK/vulnmapper.env"
+  ENV_USED="$WORK/vulnmapper.env"
   PASS_ON+=(--env-from "$WORK/vulnmapper.env")
+}
+
+# scheduled scans and the liveness check have only the env file's SNMP
+# credential; the scan form's community is for one scan
+warn_no_snmp() {
+  local var
+  local -A have=()
+  [ -n "$ENV_USED" ] && [ -r "$ENV_USED" ] || return 0
+  load_env "$ENV_USED" have
+  for var in VULNMAPPER_SNMP_COMMUNITY SNMP_COMMUNITIES SNMP_COMMUNITY SNMP_V3_USER; do
+    [ -z "${have[$var]:-}" ] || return 0
+  done
+  log WARN "No SNMP credential is set: scheduled scans and the liveness check will find no network devices until one is. Add VULNMAPPER_SNMP_COMMUNITY (or SNMP_V3_USER and its keys), then restart the dashboard:"
+  log WARN "  sudoedit $ENV_PATH"
+  log WARN "  sudo systemctl restart wazuh-dashboard"
 }
 
 run_install() {
@@ -554,8 +600,9 @@ run_uninstall() {
   [ "$PURGE" = 0 ] || opts+=(--purge)
   [ "$DRY_RUN" = 0 ] || opts+=(--dry-run)
   [ -z "$ROOT" ] || opts+=(--prefix "$ROOT")
-  # it writes the same log itself
-  bash "$WORK/bundle/scripts/uninstall-wazuh.sh" "${opts[@]}"
+  # without -y it shows what goes and asks; it writes the same log itself
+  [ "$YES" = 0 ] || opts+=(-y)
+  bash "$WORK/bundle/scripts/plugin-uninstall.sh" "${opts[@]}"
 }
 
 main() {
@@ -563,6 +610,10 @@ main() {
   # the temp folder can hold a password file, so it must also go on Ctrl-C
   trap 'exit 130' INT TERM HUP
   parse_args "$@"
+  # curl ... | bash: stdin is the script itself, so no question could be answered
+  if [ "$YES" = 0 ] && [ ! -t 0 ]; then
+    die "There is no terminal to ask on (curl | bash?). Download the script and run it with sudo bash ntm-install.sh -i (or -u), or pass -y."
+  fi
   check_system
   WORK="$(mktemp -d)"
   trap 'rm -rf "$WORK"' EXIT
@@ -571,9 +622,14 @@ main() {
     resolve_release
     fetch_release
     collect_credentials
+    choose_nmap
     # last, so nothing is installed on a machine one of the steps above rejects
     install_packages
     run_install
+    if [ "$NMAP" = no ]; then
+      log INFO "nmap is not installed. The service scan of unmanaged hosts needs it; install it whenever you want with sudo apt install nmap (or sudo dnf install nmap), no reinstall needed."
+    fi
+    warn_no_snmp
     log INFO "To remove it later: sudo bash ntm-install.sh -u, or with no release or network:"
     log INFO "  curl -sO https://raw.githubusercontent.com/$REPO_SLUG/main/scripts/plugin-uninstall.sh && sudo bash plugin-uninstall.sh"
   else

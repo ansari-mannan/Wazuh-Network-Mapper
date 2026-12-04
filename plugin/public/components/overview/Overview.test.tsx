@@ -13,7 +13,8 @@ const graph = {
     snmp: { entered: ['device:a'], server: ['device:b', 'device:c'] },
   },
 };
-jest.mock('../../lib/graph', () => ({ useGraph: () => ({ graph, loading: false, error: null, reload: async () => {} }) }));
+let mockState: any = { graph, loading: false, error: null, noGraph: false, reload: async () => {} };
+jest.mock('../../lib/graph', () => ({ useGraph: () => mockState }));
 jest.mock('../../lib/services', () => ({ useServices: () => ({ history: { push: () => {} } }) }));
 jest.mock('./SinceLastScan', () => ({ SinceLastScan: () => null }));
 jest.mock('./SummaryPanels', () => ({ SummaryPanels: () => null }));
@@ -31,5 +32,19 @@ it('lists an SNMP fallback in the warnings callout, without a dismiss button', (
     "The community you entered didn't work on CYFOR-HP-Switch, L2-Switch; the server's SNMP settings were used for them."
   );
   expect(callout?.querySelector('button')).toBeNull();
+  ReactDOM.unmountComponentAtNode(root);
+});
+
+it('shows a neutral empty state, not an error, before the first scan', () => {
+  mockState = { graph: null, loading: false, error: null, noGraph: true, reload: async () => {} };
+  const root = document.createElement('div');
+  act(() => {
+    ReactDOM.render(<Overview />, root);
+  });
+  const empty = root.querySelector('[data-test-subj="vmNoScanYet"]');
+  expect(empty?.textContent).toContain('No scan yet');
+  expect(empty?.textContent).toContain('Run one from Scan settings.');
+  expect(empty?.querySelector('button')?.textContent).toBe('Scan settings');
+  expect(root.textContent).not.toContain('Could not load the graph');
   ReactDOM.unmountComponentAtNode(root);
 });

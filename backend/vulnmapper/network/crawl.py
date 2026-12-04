@@ -604,11 +604,15 @@ async def crawl_more(client, seeds: list[str], known: dict, **crawler_kw) -> dic
     return build_document(devices, links)
 
 
+NO_CREDENTIAL = ("vulnmapper: no SNMP credential set; enter a community in Scan settings (or pass "
+                 "--community), or set VULNMAPPER_SNMP_COMMUNITY, SNMP_COMMUNITIES or the SNMP_V3_* "
+                 "variables in /etc/vulnmapper/vulnmapper.env and restart wazuh-dashboard.")
+
+
 def crawl_document(cfg: Config) -> dict:
     """Run the crawl and always return a valid document (empty if it fails)."""
     if not cfg.credentials:
-        raise SystemExit("vulnmapper: no SNMP credentials; pass --community or set "
-                         "SNMP_COMMUNITIES (or the SNMP_V3_* variables).")
+        raise SystemExit(NO_CREDENTIAL)
     try:
         return asyncio.run(run(cfg))
     except Exception:
