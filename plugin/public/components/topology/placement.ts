@@ -4,6 +4,7 @@
 // only moves things aside (place), so it never runs the engine again.
 import { GraphEdge, GraphNode, GraphResponse } from '../../../common';
 import { vlanOf } from '../../lib/mapFilters';
+import { TIERS } from '../../lib/riskRule';
 import { isWireless } from '../../lib/wireless';
 import {
   BOX_PAD, confirmedLinks, CORE_BOX, inferLinks, LayoutEdge, layoutGraph, layoutVlan, NODE_H, NODE_W, Rect, subnet24,
@@ -13,6 +14,28 @@ export type MapMode = 'tree' | 'vlan';
 
 /** Crowded switch (or access point) node_id -> the hosts its bubble stands for. */
 export type Crowded = Map<string, GraphNode[]>;
+
+/** A switch or access point with more hosts attached than this shows them as one bubble. */
+export const MAX_HOSTS = 12;
+
+export function crowdedSwitches(graph: GraphResponse): Crowded {
+  const byId = new Map(graph.nodes.map((n) => [n.node_id, n]));
+  const hosts: Crowded = new Map();
+  for (const e of graph.edges) {
+    const host = byId.get(e.source);
+    if (e.type !== 'endpoint_link' || host?.kind !== 'endpoint' || byId.get(e.target)?.kind !== 'device') continue;
+    if (!hosts.has(e.target)) hosts.set(e.target, []);
+    hosts.get(e.target)!.push(host);
+  }
+  return new Map([...hosts].filter(([, h]) => h.length > MAX_HOSTS));
+}
+
+/** "3 P1 · 2 offline": what a bubble's hosts hold, the worst first. */
+export function breakdown(hosts: GraphNode[], offline: Set<string>): string {
+  const tiers = TIERS.map((t) => [hosts.filter((h) => h.node_tier === t).length, t] as const);
+  const off = hosts.filter((h) => offline.has(h.node_id)).length;
+  return [...tiers, [off, 'offline'] as const].filter(([n]) => n > 0).map(([n, what]) => `${n} ${what}`).join(' · ');
+}
 
 export type VlanBox = { id: string; title: string; hosts: GraphNode[] };
 

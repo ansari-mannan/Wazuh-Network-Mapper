@@ -14,18 +14,19 @@ import {
   EuiSwitch,
   EuiText,
 } from '@elastic/eui';
-import { GraphResponse } from '../../../common';
+import { GraphNode, GraphResponse } from '../../../common';
 import { useGraph } from '../../lib/graph';
 import { useLiveness } from '../../lib/liveness';
 import { useServices } from '../../lib/services';
 import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
-import { filterGroups, MapFilters, readFilters, shownNodes, uplinks, writeFilters } from '../../lib/mapFilters';
+import { plural } from '../../lib/deviceCveText';
+import { DEFAULT_STATUS, filterGroups, MapFilters, readFilters, shownNodes, uplinks, writeFilters } from '../../lib/mapFilters';
 import { ROUTE_DASH, TopologyView, TopologyViewHandle } from './TopologyView';
 import { RouteEntry } from './highlight';
 import { graphColors } from '../../lib/theme';
 import { DeviceDetail } from './DeviceDetail';
 import { MapLegend } from './MapLegend';
-import { MapMode } from './placement';
+import { crowdedSwitches, MapMode } from './placement';
 import { recall, remember } from '../../lib/mapStorage';
 import { hiddenKeyOf, offlineHosts } from './inactive';
 import { activeFilters, FilterChips, FilterPanel } from './FilterPanel';
@@ -146,9 +147,35 @@ export function TopologyPage() {
   useEffect(() => {
     if (selectedId && !shown.has(selectedId)) setSelectedId(null);
   }, [selectedId, shown]);
-  /** Select a node, bringing it back when a filter leaves it out. */
+
+  // A crowded switch's hosts are one bubble until something in it is asked for:
+  // the route, a host the filters choose (not one a wider Status merely lets
+  // in), or a click. Folding it by hand holds until the filters or route change.
+  const crowded = useMemo(() => (graph ? crowdedSwitches(graph) : new Map<string, GraphNode[]>()), [graph]);
+  const switchOf = useMemo(
+    () => new Map([...crowded].flatMap(([sw, hosts]) => hosts.map((h) => [h.node_id, sw] as [string, string]))),
+    [crowded]
+  );
+  const [opened, setOpened] = useState<Map<string, boolean>>(() => new Map());
+  useEffect(() => setOpened((now) => new Map([...now].filter(([, open]) => open))), [location.search]);
+  const expanded = useMemo(() => {
+    const { status, ...others } = filters;
+    const choosing = Object.keys(others).length > 0 || Boolean(status && !DEFAULT_STATUS.every((s) => status.includes(s)));
+    const asked = (h: GraphNode) => onRoute.has(h.node_id) || (choosing && shown.get(h.node_id) === 'match');
+    return new Set([...crowded].filter(([sw, hosts]) => opened.get(sw) ?? hosts.some(asked)).map(([sw]) => sw));
+  }, [crowded, opened, filters, shown, onRoute]);
+  const toggleHosts = (sw: string) => setOpened(new Map(opened).set(sw, !expanded.has(sw)));
+  const bubbleOf = (id: string) => {
+    const sw = switchOf.get(id);
+    return sw && !expanded.has(sw) ? `inside the ${plural(crowded.get(sw)!.length, 'host')} of ${nameOf(sw)}` : null;
+  };
+  const nameOf = (id: string) => graph?.nodes.find((n) => n.node_id === id)?.hostname || id;
+
+  /** Select a node, bringing it back when a filter or a bubble hides it. */
   const select = (id: string | null) => {
     if (id && !shown.has(id) && graph?.nodes.some((n) => n.node_id === id)) setRevealed(new Set([...revealed, id]));
+    const sw = id && switchOf.get(id);
+    if (sw) setOpened(new Map(opened).set(sw, true));
     setSelectedId(id);
   };
 
@@ -178,7 +205,7 @@ export function TopologyPage() {
           <SearchBox
             nodes={graph?.nodes || []}
             disabled={!graph}
-            hiddenBy={(id) => (shown.get(id) ? null : 'hidden by filter')}
+            hiddenBy={(id) => (shown.has(id) ? bubbleOf(id) : 'hidden by filter')}
             onPick={(id) => {
               select(id);
               setFocus({ id });
@@ -305,6 +332,9 @@ export function TopologyPage() {
                 liveness={liveness}
                 shown={shown}
                 offline={offlineIds}
+                crowded={crowded}
+                expanded={expanded}
+                onToggleHosts={toggleHosts}
                 highlightKey={highlightKey}
                 passKey={passKey}
                 routeKey={routeKey}

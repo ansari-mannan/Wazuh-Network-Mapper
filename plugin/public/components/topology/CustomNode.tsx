@@ -19,8 +19,10 @@ import { Placed } from './placement';
 // A React Flow node whose `data` payload is a real graph node, plus its place
 // on the route being shown (Attack paths "Show on map").
 // `filteredOut`: only the route keeps it on the map, a filter leaves it out.
+// `fold`: a crowded switch whose hosts are shown one by one, and how to fold them.
 // `entry`: the spare ports a route enters this switch by (compact, and in full).
-export type TopologyNodeData = GraphNode & { route?: RouteMark; entry?: { short: string; full: string }; filteredOut?: boolean; colour: RiskBorder };
+type Fold = { hosts: number; onToggle: () => void };
+export type TopologyNodeData = GraphNode & { route?: RouteMark; entry?: { short: string; full: string }; filteredOut?: boolean; colour: RiskBorder; fold?: Fold };
 export type TopologyFlowNode = Node<TopologyNodeData>;
 
 const END_TEXT = { start: 'Start', target: 'Target', both: 'Start · Target' };
@@ -98,12 +100,50 @@ export function CustomNode({ data }: NodeProps<TopologyNodeData>) {
           hidden by filter
         </span>
       )}
+      {data.fold && (
+        // nodrag: a press on it is a click, not the start of a move
+        <button
+          type="button"
+          className="node__fold nodrag"
+          aria-label={`Collapse the ${data.fold.hosts} hosts of ${label}`}
+          title={`Collapse its ${data.fold.hosts} hosts`}
+          onClick={(e) => {
+            e.stopPropagation(); // not a click on the switch
+            data.fold!.onToggle();
+          }}
+          data-test-subj="vmFold"
+        >
+          −
+        </button>
+      )}
       {data.unmanaged && (
         <span className="node__badge" title="No Wazuh agent reports from this machine">
           Unmanaged
         </span>
       )}
     </div>
+  );
+}
+
+export type BubbleData = Placed & { count: number; breakdown: string; colour: RiskBorder; onToggle: () => void };
+
+/** The hosts of a crowded switch as one node; a click shows them one by one. */
+export function BubbleNode({ data }: NodeProps<BubbleData>) {
+  const text = `+${plural(data.count, 'host')}`;
+  return (
+    <button
+      type="button"
+      className="node node--bubble"
+      style={{ borderColor: data.colour.color, borderWidth: data.colour.width }}
+      aria-label={`${text}${data.breakdown && ` (${data.breakdown})`}: show them`}
+      onClick={data.onToggle}
+      data-test-subj="vmBubble"
+    >
+      <Handle type="target" position={Position.Top} className="handle" />
+      <span className="node__label">{text}</span>
+      <span className="node__role">{data.breakdown || 'click to show'}</span>
+      <Handle type="source" position={Position.Bottom} className="handle" />
+    </button>
   );
 }
 

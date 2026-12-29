@@ -17,21 +17,21 @@ import ReactFlow, {
   useNodesState,
 } from 'react-flow-renderer';
 import { GraphResponse, LivenessResponse } from '../../../common';
-import { ColourBy, nodeColour } from './colourBy';
+import { bubbleColour, ColourBy, nodeColour } from './colourBy';
 import { LayoutEdge, NODE_H, NODE_W } from './layout';
-import { BaseLayout, Crowded, MapMode, placedLinks, treeBase, vlanBase } from './placement';
+import { BaseLayout, breakdown, Crowded, MapMode, placedLinks, treeBase, vlanBase } from './placement';
 import { DRAWER_WIDTH } from '../../lib/faceplate';
 import { Shown } from '../../lib/mapFilters';
 import { recallPositions, rememberPositions } from '../../lib/mapStorage';
 import { highlightClass, RouteEntry, routeArrows, routeMarks } from './highlight';
-import { BoxNode, CustomNode, TopologyFlowNode } from './CustomNode';
+import { BoxNode, BubbleNode, CustomNode, TopologyFlowNode } from './CustomNode';
 import { pointOnLink, portLabels, PortLabels } from './edgeLabels';
 import { graphColors, themeVars } from '../../lib/theme';
 import { isWireless, wirelessText } from '../../lib/wireless';
 import { useHoverTip } from '../layout/HoverTip';
 import { entryPortsText } from '../../lib/attackPaths';
 
-const nodeTypes = { device: CustomNode, box: BoxNode };
+const nodeTypes = { device: CustomNode, box: BoxNode, bubble: BubbleNode };
 
 const FOCUS_ZOOM = 1.1;
 const PULSE_MS = 2400;
@@ -226,6 +226,11 @@ interface TopologyViewProps {
   liveness?: LivenessResponse | null;
   /** the nodes left on the map and why (lib/mapFilters.ts); absent: all of them */
   shown?: Map<string, Shown>;
+  /** the switches whose hosts show as one bubble (stable between renders) ... */
+  crowded?: Crowded;
+  /** ... but these show them one by one */
+  expanded?: Set<string>;
+  onToggleHosts?: (switchId: string) => void;
   /** node_ids of the offline hosts: the tree stands them to its right */
   offline?: Set<string>;
   /**
@@ -299,7 +304,7 @@ function useBaseLayout(graph: GraphResponse, mode: MapMode, offline: Set<string>
 
 export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
   (
-    { graph, onSelect, selectedId, focus, mode = 'tree', colourBy = 'risk', liveness = null, shown, offline = NONE, highlightKey = '', passKey = '', routeKey = '', entry },
+    { graph, onSelect, selectedId, focus, mode = 'tree', colourBy = 'risk', liveness = null, shown, offline = NONE, crowded = NO_CROWDS, expanded = NONE, onToggleHosts, highlightKey = '', passKey = '', routeKey = '', entry },
     ref
   ) => {
     const highlight = useMemo(
@@ -309,8 +314,6 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
     const passThrough = useMemo(() => new Set(passKey ? passKey.split(',') : []), [passKey]);
     const walk = useMemo(() => (routeKey ? routeKey.split(',') : []), [routeKey]);
     const marks = useMemo(() => (walk.length ? routeMarks(walk) : null), [walk]);
-    const crowded = NO_CROWDS;
-    const expanded = NONE;
     const { base, error } = useBaseLayout(graph, mode, offline, crowded);
     const placed = useMemo(() => base?.place(expanded, offline) ?? [], [base, expanded, offline]);
     const { layoutNodes, edges } = useMemo(() => {
@@ -442,6 +445,9 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
       return () => window.clearTimeout(timer);
     }, [pulsing]);
 
+    const toggleHosts = useRef(onToggleHosts);
+    toggleHosts.current = onToggleHosts;
+
     // How each node left on the map looks. Spotlight one route (highlight.ts):
     // its nodes ringed and numbered in travel order, every node off it faded.
     // A filter never hides a route's nodes, only marks them. A box goes with
@@ -449,7 +455,23 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
     const looks = useMemo(() => {
       const out = new Map<string, { className: string; data: TopologyFlowNode['data'] }>();
       const inBox = new Map<string, number>();
+      const count = (box: string | undefined, hosts: number) => box && inBox.set(box, (inBox.get(box) || 0) + hosts);
+      const toggle = (switchId: string) => () => toggleHosts.current?.(switchId);
       for (const p of placed) {
+        if (p.type === 'bubble') {
+          const hosts = shown ? p.hosts!.filter((h) => shown.has(h.node_id)) : p.hosts!;
+          if (!hosts.length) continue;
+          const data = {
+            ...p,
+            count: hosts.length,
+            breakdown: breakdown(hosts, offline),
+            colour: bubbleColour(colourBy, hosts, liveness),
+            onToggle: toggle(p.switchId!),
+          };
+          out.set(p.id, { className: highlightClass(p.id, highlight, passThrough, marks), data: data as any });
+          count(p.parent, hosts.length);
+          continue;
+        }
         const why = shown ? shown.get(p.id) : 'match';
         if (p.type !== 'device' || !why) continue;
         const className = [
@@ -458,16 +480,18 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
           why === 'route' && 'vmFilteredOut',
           p.id === pulsing && 'vmPulse',
         ].filter(Boolean).join(' ');
+        const hosts = expanded.has(p.id) && crowded.get(p.id);
+        const fold = hosts ? { hosts: hosts.length, onToggle: toggle(p.id) } : undefined;
         const route = (highlight && marks?.get(p.id)) || undefined;
         const chip = (highlight && !loop && p.id === entryAt && entryText) || undefined;
-        out.set(p.id, { className, data: { ...p.node!, route, entry: chip, filteredOut: why === 'route', colour: nodeColour(colourBy, p.node!, liveness) } });
-        if (p.parent) inBox.set(p.parent, (inBox.get(p.parent) || 0) + 1);
+        out.set(p.id, { className, data: { ...p.node!, route, entry: chip, filteredOut: why === 'route', colour: nodeColour(colourBy, p.node!, liveness), fold } });
+        count(p.parent, 1);
       }
       for (const p of placed) {
         if (p.type === 'box' && inBox.has(p.id)) out.set(p.id, { className: '', data: { ...p, showing: inBox.get(p.id) } as any });
       }
       return out;
-    }, [placed, shown, highlight, passThrough, marks, loop, entryAt, entryText, pulsing, colourBy, liveness]);
+    }, [placed, shown, highlight, passThrough, marks, loop, entryAt, entryText, pulsing, colourBy, liveness, offline, crowded, expanded]);
 
     if (!graph.nodes || graph.nodes.length === 0) {
       return <div className="empty">The graph is empty (0 nodes).</div>;

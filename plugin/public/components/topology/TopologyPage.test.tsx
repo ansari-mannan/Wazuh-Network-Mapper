@@ -312,3 +312,75 @@ describe('Colour by', () => {
     expect((q('vmColourBy') as HTMLSelectElement).value).toBe('status');
   });
 });
+
+describe('crowded switches', () => {
+  // 14 hosts on acc besides pc1 and pc2 (offline): 16; the access point's phone stays as it is
+  const crowd = () => {
+    const g = graph();
+    const more = Array.from({ length: 14 }, (_, i) => host(`h${i}`, { vlan: i < 7 ? 20 : 40, ip: `172.20.20.${100 + i}`, node_tier: i < 3 ? 'P1' : null }));
+    return { ...g, nodes: [...g.nodes, ...more], edges: [...g.edges, ...more.map((h) => link(h.node_id, 'acc'))] };
+  };
+  const bubbles = () => mockFlow.nodes.filter((n: any) => n.type === 'bubble').map((n: any) => [n.data.count, n.data.breakdown]);
+  beforeEach(() => { mockData.graph.graph = crowd(); });
+  const BubbleNode = () => mockFlow.nodeTypes.bubble;
+
+  it('folds more than 12 hosts into one bubble, counted as shown', async () => {
+    await open();
+    expect(ids()).toEqual(['acc', 'ap', 'core', 'phone']);
+    expect(bubbles()).toEqual([[15, '1 P0 · 3 P1']]);
+    expect(links()).toContain('acc-bubble:acc');
+    expect(q('vmCounts')!.textContent).toBe('Showing 19 of 20');
+    check('vmFilter-status-offline'); // lets one more in, chooses none
+    expect(bubbles()).toEqual([[16, '1 P0 · 3 P1 · 1 offline']]);
+  });
+
+  it('leaves exactly 12 alone', async () => {
+    const g = crowd();
+    mockData.graph.graph = { ...g, nodes: g.nodes.slice(0, -4), edges: g.edges.slice(0, -4) };
+    await open();
+    expect(bubbles()).toEqual([]);
+  });
+
+  it('opens on a click and folds again from the switch, with no new layout', async () => {
+    const run = jest.spyOn(layout, 'layoutGraph');
+    await open();
+    const at = document.body.appendChild(document.createElement('div'));
+    const bubble = mockFlow.nodes.find((n: any) => n.type === 'bubble');
+    const { ReactFlowProvider } = jest.requireActual('react-flow-renderer');
+    const Bubble = BubbleNode();
+    act(() => { ReactDOM.render(<ReactFlowProvider><Bubble data={bubble.data} /></ReactFlowProvider>, at); });
+    expect(at.textContent).toBe('+15 hosts1 P0 · 3 P1');
+    click(at.querySelector('button'));
+    ReactDOM.unmountComponentAtNode(at);
+    expect(bubbles()).toEqual([]);
+    expect(ids()).toHaveLength(19);
+    expect(node('acc').data.fold.hosts).toBe(16);
+    act(() => node('acc').data.fold.onToggle());
+    expect(bubbles()).toHaveLength(1);
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens by itself for a route, a filter and a search', async () => {
+    await open('/topology?highlight=h1&route=h1,acc');
+    expect(bubbles()).toEqual([]);
+    unmount();
+    await open('/topology?vlan=40');
+    expect(ids().filter((id: string) => id.startsWith('h'))).toHaveLength(7);
+    click(q('vmClearFilters'));
+    expect(bubbles()).toHaveLength(1);
+    act(() => { Simulate.change(q('vmMapSearch')!, { target: { value: 'h13' } } as any); });
+    const result = document.querySelector('.vmMapSearch__result')!;
+    expect(result.textContent).toContain('inside the 16 hosts of acc: show');
+    click(result);
+    expect(ids()).toContain('h13');
+  });
+
+  it('VLAN view: one bubble per box', async () => {
+    window.localStorage.setItem('vulnmapper.map.vlanView', 'true');
+    await open();
+    expect(mockFlow.nodes.filter((n: any) => n.type === 'bubble').map((n: any) => [n.parentNode, n.data.count])).toEqual([
+      ['box:vlan:20', 8],
+      ['box:vlan:40', 7],
+    ]);
+  });
+});
