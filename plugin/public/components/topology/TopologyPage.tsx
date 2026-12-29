@@ -110,6 +110,9 @@ export function TopologyPage() {
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
   const [focus, setFocus] = useState<{ id: string } | null>(null);
   const [panelOpen, setPanelOpen] = useState(() => recall<unknown>('filtersOpen', true) !== false);
+  // emptied by Clear view, until a reload or a new scan's graph
+  const [cleared, setCleared] = useState(false);
+  useEffect(() => setCleared(false), [graph]);
   const [slideOpen, setSlideOpen] = useState(false);
   const view = useRef<TopologyViewHandle>(null);
   const [mode, setMode] = useState<MapMode>(() => (recall<unknown>('vlanView', false) === true ? 'vlan' : 'tree'));
@@ -218,7 +221,7 @@ export function TopologyPage() {
         <EuiFlexItem grow={false}>
           <SearchBox
             nodes={graph?.nodes || []}
-            disabled={!graph}
+            disabled={!graph || cleared}
             hiddenBy={(id) => (shown.has(id) ? bubbleOf(id) : 'hidden by filter')}
             onPick={(id) => {
               select(id);
@@ -233,6 +236,7 @@ export function TopologyPage() {
             isLoading={loading}
             onClick={() => {
               setSelectedId(null);
+              setCleared(false);
               reload();
             }}
             data-test-subj="vmReloadGraph"
@@ -244,7 +248,7 @@ export function TopologyPage() {
           <EuiButton
             size="s"
             iconType="editorUndo"
-            isDisabled={!graph}
+            isDisabled={!graph || cleared}
             onClick={() => (view.current?.hasMoved() ? setConfirmArrange(true) : view.current?.resetLayout())}
             data-test-subj="vmRearrange"
           >
@@ -281,7 +285,7 @@ export function TopologyPage() {
           <EuiButton
             size="s"
             iconType="filter"
-            isDisabled={!graph}
+            isDisabled={!graph || cleared}
             onClick={() => setPanel(!panelShown)}
             aria-expanded={panelShown}
             data-test-subj="vmFilters"
@@ -290,7 +294,21 @@ export function TopologyPage() {
           </EuiButton>
         </EuiFlexItem>
         <EuiFlexItem grow={false}>
-          <ExportMenu disabled={!graph} onExport={exportImage} />
+          <EuiButton
+            size="s"
+            iconType="eraser"
+            isDisabled={!graph || cleared}
+            onClick={() => {
+              setSelectedId(null);
+              setCleared(true);
+            }}
+            data-test-subj="vmClearView"
+          >
+            Clear view
+          </EuiButton>
+        </EuiFlexItem>
+        <EuiFlexItem grow={false}>
+          <ExportMenu disabled={!graph || cleared} onExport={exportImage} />
         </EuiFlexItem>
         {highlightKey && (
           <EuiFlexItem grow={false}>
@@ -305,7 +323,7 @@ export function TopologyPage() {
           </EuiFlexItem>
         )}
         <EuiFlexItem>
-          {graph && (
+          {graph && !cleared && (
             <EuiText size="s" color="subdued" data-test-subj="vmCounts">
               <p title={counts(graph)}>
                 Showing {matches} of {graph.nodes.length}
@@ -331,7 +349,13 @@ export function TopologyPage() {
       {error && <EuiCallOut color="danger" iconType="alert" title={error} />}
       {exportError && <EuiCallOut size="s" color="danger" iconType="alert" title={`The map could not be exported: ${exportError}`} />}
       <div ref={ref} style={{ height }}>
-        {graph ? (
+        {graph && cleared ? (
+          <EuiPanel paddingSize="none" className="vmTopology" style={{ height: '100%' }}>
+            <div className="empty" role="status" data-test-subj="vmMapCleared">
+              Map cleared. Press Reload to show it again.
+            </div>
+          </EuiPanel>
+        ) : graph ? (
           <div className="vmMapBody">
             {panelShown && (
               <FilterPanel groups={groups} filters={filters} onChange={setFilters} over={narrow} onClose={() => setPanel(false)}>

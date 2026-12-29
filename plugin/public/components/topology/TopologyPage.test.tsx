@@ -438,3 +438,22 @@ describe('export', () => {
     expect(q('vmMapFooter')!.textContent).toContain('No filters');
   });
 });
+
+describe('Clear view', () => {
+  it('empties the canvas until Reload or a new scan, fetching and writing nothing itself', async () => {
+    await open('/topology?vlan=20');
+    click(q('vmClearView'));
+    expect(q('vmMapCleared')!.textContent).toBe('Map cleared. Press Reload to show it again.');
+    expect(document.querySelector('.canvas')).toBeNull();
+    expect(mockData.graph.reload).not.toHaveBeenCalled();
+    click(q('vmReloadGraph'));
+    expect(mockData.graph.reload).toHaveBeenCalledTimes(1);
+    expect(q('vmMapCleared')).toBeNull();
+    expect(ids()).toEqual(['acc', 'core', 'pc1']); // the filters are as they were
+
+    click(q('vmClearView'));
+    mockData.graph = { ...mockData.graph, graph: graph() }; // the file watcher picked up a new scan
+    render();
+    expect(q('vmMapCleared')).toBeNull();
+  });
+});
