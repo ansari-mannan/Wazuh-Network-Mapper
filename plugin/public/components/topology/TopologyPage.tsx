@@ -178,7 +178,8 @@ export function TopologyPage() {
   );
   const counts = useMemo(() => graph && shownCounts(graph, filters, liveness), [graph, filters, liveness]);
   const hosts = graph?.nodes.filter((n) => n.kind === 'endpoint') || [];
-  const onMap = (n: GraphNode) => shown.has(n.node_id) && shown.get(n.node_id) !== 'route';
+  // left there by the filters: not one that only links others, or a route keeps
+  const onMap = (n: GraphNode) => ['match', 'faded'].includes(shown.get(n.node_id) || '');
   const devicesShown = graph?.nodes.filter((n) => n.kind === 'device' && onMap(n)).length || 0;
   const showing = graph && !cleared && (
     <EuiText size="s" color="subdued" className="vmShowing" data-test-subj="vmCounts">

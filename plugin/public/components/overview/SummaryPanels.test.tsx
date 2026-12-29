@@ -7,7 +7,9 @@ import ReactDOM from 'react-dom';
 import { act } from 'react-dom/test-utils';
 import labGraph from '../../../test/fixtures/lab.graph.json';
 import { GraphResponse } from '../../../common';
-import { filterGroups, readFilters, shownNodes } from '../../lib/mapFilters';
+import { filterGroups, readFilters, shownNodes, uplinks } from '../../lib/mapFilters';
+import { riskStats } from '../../lib/stats';
+import { inferLinks, mapRoot } from '../topology/layout';
 
 const mockPushed: string[] = [];
 jest.mock('../../lib/services', () => ({
@@ -46,17 +48,29 @@ it.each([
 
   const shown = shownNodes(graph, readFilters(url.split('?')[1], groups), null, new Map(), new Set(), new Set());
   const count = (kind: string) => graph.nodes.filter((n) => n.kind === kind && shown.has(n.node_id)).length;
-  // a finding count is of findings, not of the devices that have them; a tier's
-  // is of hosts and devices, and the map narrows only the hosts
+  // a finding count is of findings, not of the devices that have them
   if (url.includes('finding')) expect([count('device') > 0, count('endpoint')]).toEqual([true, 0]);
-  else if (url.includes('role')) expect(shown.size).toBe(Number(link.textContent));
-  else {
-    expect(count('device')).toBe(5);
-    if (!url.includes('tier')) expect(count('endpoint')).toBe(Number(link.textContent));
-  }
+  else if (/role|tier/.test(url)) expect(shown.size).toBe(Number(link.textContent));
+  else expect([count('device'), count('endpoint')]).toEqual([5, Number(link.textContent)]);
 });
 
 it('a count of none is no link', () => {
   const zeros = Array.from(root.querySelectorAll('a')).filter((a) => a.textContent === '0');
   expect(zeros).toEqual([]);
+});
+
+it('the P0 link shows exactly the P0 nodes, faded devices linking them', () => {
+  const search = '?status=up,offline,discovered&tier=p0';
+  const up = uplinks(graph, mapRoot(graph), [...graph.edges, ...inferLinks(graph)]);
+  const shown = shownNodes(graph, readFilters(search, groups), null, up, new Set(), new Set());
+  const names = (why: string) => graph.nodes.filter((n) => shown.get(n.node_id) === why).map((n) => n.hostname || n.ip);
+  expect(names('match')).toEqual(['L3-Switch', 'db-01']);
+  expect(names('link')).toEqual(['172.20.100.1']); // the firewall above the switch
+  expect(shown.size).toBe(3);
+});
+
+it('the panel counts each tier as the tiles do', () => {
+  const { levels, unassessed } = riskStats(graph);
+  const tiers = groups.find((g) => g.id === 'tier')!.options;
+  expect(tiers.map((o) => [o.label, o.count])).toEqual([...levels.map((l) => [l.label, l.value]), ['Unassessed', unassessed]]);
 });

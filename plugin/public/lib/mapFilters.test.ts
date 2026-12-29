@@ -56,8 +56,6 @@ describe('filters', () => {
     [{ os: ['unknown'] }, ['lone']],
     [{ status: ['offline'] }, ['lin']],
     [{ status: ['discovered'] }, ['mac', 'lone']],
-    [{ tier: ['p0', 'p1'] }, ['win']],
-    [{ tier: ['unassessed'], status: ANY }, ['lin']],
     [{ agent: ['managed'], status: ANY }, ['win', 'lin']],
     [{ state: ['stale'] }, ['lone']],
     [{ role: ['host'] }, ['win', 'mac', 'lone']],
@@ -76,11 +74,27 @@ describe('filters', () => {
     [{ role: ['router', 'access-point'] }, ['fw', 'ap']],
     [{ role: ['l2-switch', 'host'] }, ['acc', 'win', 'mac', 'lone']],
     [{ finding: ['high'] }, ['core']],
-  ] as Array<[MapFilters, string[]]>)('%j is about devices', (filters, ids) => expect(matched(filters)).toEqual(ids));
+    [{ tier: ['p0', 'p1'] }, ['core', 'win']],
+    [{ tier: ['unassessed'], status: ANY }, ['lin']],
+  ] as Array<[MapFilters, string[]]>)('%j is about devices too', (filters, ids) => expect(matched(filters)).toEqual(ids));
 
   it('a VLAN fades the devices none of its hosts is behind', () => {
     expect(Object.fromEntries(show({ vlan: ['20'] }))).toEqual({ win: 'match', acc: 'match', core: 'match', fw: 'match', ap: 'faded' });
     expect(show({ vlan: ['20', '80'] }).get('ap')).toBe('match');
+  });
+
+  it('a tier keeps the devices that link its nodes to the rest, faded, and no others', () => {
+    expect(Object.fromEntries(show({ tier: ['p0'] }))).toEqual({ win: 'match', acc: 'link', core: 'link', fw: 'link' });
+    expect(Object.fromEntries(show({ tier: ['p1'] }))).toEqual({ core: 'match', fw: 'link' });
+    expect(show({ tier: ['p0'], role: ['host', 'l2-switch'] }).has('core')).toBe(false); // Role hides it
+    expect(shownCounts(graph, { tier: ['p1'] }, null).device).toEqual({ network: 1 });
+  });
+
+  it('offers no Network OS: a host on one is Other', () => {
+    expect(groups.find((g) => g.id === 'os')!.options.map((o) => o.value)).toEqual(['windows', 'linux', 'macos', 'other', 'unknown']);
+    const odd = filterGroups({ ...graph, nodes: [host('x', { os: { family: 'network' } })] } as GraphResponse, null);
+    expect(odd.find((g) => g.id === 'os')!.options.filter((o) => o.count)).toEqual([{ value: 'other', label: 'Other', count: 1 }]);
+    expect(readFilters('?os=network', groups)).toEqual({});
   });
 
   it('counts how many of each value the other filters leave', () => {

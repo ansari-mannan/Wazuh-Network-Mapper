@@ -188,13 +188,21 @@ describe('filters', () => {
     expect(q('vmFilters')!.textContent).toContain('Filters (2)');
   });
 
-  it.each(['vmFilter-device-pc', 'vmFilter-conn-wired', 'vmFilter-os-windows'])('%s leaves every device as it was', async (id) => {
+  it.each(['vmFilter-device-pc', 'vmFilter-conn-wired', 'vmFilter-os-windows', 'vmFilter-status-discovered'])('%s leaves every device as it was', async (id) => {
     await open();
     const look = () => ['core', 'acc', 'ap'].map((d) => [node(d).className, node(d).data]);
     const before = look();
     check(id);
     expect(ids()).toContain('pc1');
     expect(look()).toEqual(before);
+  });
+
+  it('a tier shows its nodes clearly and what links them faded, which the count leaves out', async () => {
+    await open('/topology?tier=p0');
+    expect(['pc1', 'acc', 'core'].map((id) => node(id).className)).toEqual(['', 'vmFaded', 'vmFaded']);
+    expect(node('ap')).toBeUndefined();
+    expect(mockFlow.edges.every((e: any) => e.style.opacity === 0.55)).toBe(true);
+    expect(q('vmCounts')!.textContent).toBe('Showing 1 of 3 hosts · 0 devices');
   });
 
   it('Role: L2 switch hides the other devices', async () => {

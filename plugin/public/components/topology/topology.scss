@@ -126,7 +126,7 @@
   .react-flow__node.vmDim {
     opacity: 0.18;
   }
-  // with a VLAN chosen, a device none of its hosts is behind
+  // a device off the chosen VLANs, or of another tier than the chosen, linking those
   .react-flow__node.vmFaded .nodeWrap { opacity: 0.55; }
   // a search result, just moved to
   .react-flow__node.vmPulse .node { animation: vmPulse 0.8s ease-out 3; }

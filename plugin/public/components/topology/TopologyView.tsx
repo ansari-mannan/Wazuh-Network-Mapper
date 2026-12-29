@@ -498,7 +498,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
         if (p.type !== 'device' || !why) continue;
         const className = [
           highlightClass(p.id, highlight, passThrough, marks),
-          why === 'faded' && 'vmFaded',
+          (why === 'faded' || why === 'link') && 'vmFaded',
           why === 'route' && 'vmFilteredOut',
           p.id === pulsing && 'vmPulse',
         ].filter(Boolean).join(' ');
@@ -549,8 +549,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
         // a link off the route fades; an old link without the walk lights
         // every edge between two lit nodes instead
         if (highlight && (arrows || !lit(e.source) || !lit(e.target))) return { ...e, style: { ...e.style, opacity: 0.12 } };
-        // a link of a device off the chosen VLANs
-        const faded = [e.source, e.target].some((id) => shown?.get(id) === 'faded');
+        const faded = [e.source, e.target].some((id) => ['faded', 'link'].includes(shown?.get(id) || ''));
         return faded ? { ...e, style: { ...e.style, opacity: 0.55 } } : e;
       })
       .concat(loopEdges);

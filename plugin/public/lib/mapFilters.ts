@@ -59,14 +59,15 @@ export const endpointState = (n: GraphNode): string => (n.stale ? 'stale' : (n.s
 const FINDINGS = ['high', 'medium', 'low', 'advisory'] as const;
 
 // Filters about hosts: the network devices stay whatever they say.
-const HOST_ONLY = new Set<FilterId>(['vlan', 'conn', 'os', 'status', 'tier', 'agent', 'state']);
+const HOST_ONLY = new Set<FilterId>(['vlan', 'conn', 'os', 'status', 'agent', 'state']);
 
 const VALUES: Record<FilterId, (n: GraphNode, c: Context) => string[]> = {
   vlan: (n) => [String(vlanOf(n) ?? VLAN_NONE)],
   device: (n) => [n.kind === 'device' ? 'network' : 'pc'],
   conn: (n, c) => [c.wireless.has(n.node_id) ? 'wireless' : 'wired'],
   role: (n) => [roleOf(n)],
-  os: (n) => [n.os?.family || 'unknown'],
+  // a host running a network vendor's system (an nmap guess) is an "Other" host
+  os: (n) => [n.os?.family === 'network' ? 'other' : n.os?.family || 'unknown'],
   status: (n, c) => [statusOf(n, c.liveness)],
   tier: (n) => (n.node_tier ? [n.node_tier.toLowerCase()] : n.ovss_status === 'Unassessed' ? ['unassessed'] : []),
   agent: (n) => [n.kind === 'endpoint' && n.agent_id ? 'managed' : 'unmanaged'],
@@ -91,7 +92,7 @@ const GROUPS: Array<Fixed & { id: FilterId; label?: (value: string) => string }>
     labels: { 'l2-switch': 'L2 switch', 'l3-switch': 'L3 switch', router: 'Router / firewall', 'access-point': 'Access point', host: 'Host' },
     label: () => 'Other',
   },
-  { id: 'os', title: 'OS family', labels: { windows: 'Windows', linux: 'Linux', macos: 'macOS', network: 'Network', other: 'Other', unknown: 'Unknown' } },
+  { id: 'os', title: 'OS family', labels: { windows: 'Windows', linux: 'Linux', macos: 'macOS', other: 'Other', unknown: 'Unknown' } },
   { id: 'status', title: 'Status', labels: { up: 'Up', offline: 'Offline', discovered: 'Discovered' } },
   { id: 'tier', title: 'Risk tier', labels: { p0: 'P0', p1: 'P1', p2: 'P2', p3: 'P3', unassessed: 'Unassessed' }, onlyWhenSet: true },
   { id: 'agent', title: 'Wazuh agent', labels: { managed: 'Managed', unmanaged: 'Unmanaged' }, onlyWhenSet: true },
@@ -203,8 +204,8 @@ export function uplinks(graph: GraphResponse, root: string | null, links: Array<
 /**
  * Whether the filters (but `except`) leave a node on the map. A host needs one
  * of its values in every set filter. The network devices are the map's
- * skeleton: only a filter about devices hides one, that is a Role naming
- * device roles, or a configuration finding (the Overview's links).
+ * skeleton: only a Role naming device roles, a risk tier or a configuration
+ * finding (the Overview's links) hides one.
  */
 function passes(n: GraphNode, filters: MapFilters, c: Context, except?: FilterId): boolean {
   const chosen = (id: FilterId) => (id === except ? undefined : filters[id]);
@@ -214,7 +215,7 @@ function passes(n: GraphNode, filters: MapFilters, c: Context, except?: FilterId
   };
   if (n.kind === 'device') {
     const onlyHosts = chosen('role')?.every((role) => role === 'host');
-    return (onlyHosts || has('role')) && has('finding');
+    return (onlyHosts || has('role')) && has('tier') && has('finding');
   }
   return (chosen('status') || except === 'status' || !isOfflineHost(n, c.liveness)) && GROUPS.every((g) => has(g.id));
 }
@@ -236,13 +237,14 @@ export function shownCounts(
 }
 
 /** Why a node is on the map: the filters leave it there; it is a device off
- *  the chosen VLANs (faded); or only a highlighted route keeps it ("hidden by filter"). */
-export type Shown = 'match' | 'faded' | 'route';
+ *  the chosen VLANs (faded); a device of another tier that links a match to the
+ *  rest (faded, not counted); or only a highlighted route keeps it ("hidden by filter"). */
+export type Shown = 'match' | 'faded' | 'link' | 'route';
 
 /**
  * The nodes left on the map (see `passes`), with every node of a highlighted
  * route. With a VLAN chosen, the devices none of its hosts reach the network
- * through fade.
+ * through fade; with a tier chosen, those between a match and the rest stay, faded.
  */
 export function shownNodes(
   graph: GraphResponse,
@@ -261,6 +263,15 @@ export function shownNodes(
   for (const n of graph.nodes) {
     if (!revealed.has(n.node_id) && !passes(n, filters, context)) continue;
     out.set(n.node_id, filters.vlan && n.kind === 'device' && !carrying.has(n.node_id) ? 'faded' : 'match');
+  }
+  if (filters.tier) {
+    const others = new Set(graph.nodes.filter((n) => n.kind === 'device' && passes(n, filters, context, 'tier')).map((n) => n.node_id));
+    const walked = new Set<string>();
+    for (const id of [...out.keys()])
+      for (let at = up.get(id); at && !walked.has(at); at = up.get(at)) {
+        walked.add(at);
+        if (!out.has(at) && others.has(at)) out.set(at, 'link');
+      }
   }
   for (const id of route) if (!out.has(id)) out.set(id, 'route');
   return out;
