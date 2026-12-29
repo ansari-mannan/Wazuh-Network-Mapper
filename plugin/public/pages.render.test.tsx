@@ -19,8 +19,9 @@ jest.mock('./lib/graph', () => ({ useGraph: () => data.graph }));
 jest.mock('./lib/vulnerabilities', () => ({ useVulnerabilities: () => data.vulns }));
 jest.mock('./lib/attackPathsData', () => ({ useAttackPaths: () => data.paths }));
 // the schedule and history panels fetch on mount; leave them loading
+const mockHttp = { get: () => new Promise(() => undefined) };
 jest.mock('./lib/services', () => ({
-  useServices: () => ({ http: { get: () => new Promise(() => undefined) }, history: data.history }),
+  useServices: () => ({ http: mockHttp, history: data.history }),
 }));
 jest.mock('./lib/scan', () => ({ useScan: () => data.scan }));
 jest.mock('./lib/liveness', () => {
@@ -108,7 +109,7 @@ describe('page rendering on the golden lab outputs', () => {
     ['idle', { status: 'idle', defaults: { checkDefaultCommunities: true } }],
     ['running', { status: 'running', stage: 'Crawling the network over SNMP/LLDP', startedAt: '2026-10-07T09:00:00Z' }],
     ['failed', { status: 'failed', message: 'nmap exploded', finishedAt: '2026-10-07T09:00:00Z' }],
-    ['done', { status: 'done', message: 'Scan finished.', finishedAt: '2026-10-07T09:00:00Z', nmapAvailable: false, defaults: { nmapUnmanaged: true } }],
+    ['done', { status: 'done', message: 'Scan finished.', finishedAt: '2026-10-07T09:00:00Z', defaults: { nmapUnmanaged: true } }],
   ];
   for (const [name, scan] of scans) {
     it(`scan settings: ${name}`, () => {

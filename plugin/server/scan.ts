@@ -1,10 +1,10 @@
 // Running a scan: spawns `python -m vulnmapper` with the configured options,
 // follows its stage lines on stderr, and swaps in the new files only on success.
-import { ChildProcess, spawn } from 'child_process';
+import { ChildProcess, execFile, spawn } from 'child_process';
 import { accessSync, constants, promises as fs } from 'fs';
 import path from 'path';
 import { Logger } from '../../../src/core/server';
-import { ActiveChecks, ScanState, ScanTrigger } from '../common';
+import { ActiveChecks, NmapStatus, ScanState, ScanTrigger } from '../common';
 import { attackPathsFilePath, recomputeAttackPaths, targetsFilePath, vulnerabilitiesFilePath } from './targets';
 import { archiveScan } from './history';
 import { writeFileAtomic } from './fsutil';
@@ -148,6 +148,27 @@ export function onPath(bin: string, pathEnv = process.env.PATH || ''): boolean {
       return false;
     }
   });
+}
+
+// Whether the scanner could run nmap: the same PATH lookup it makes (it runs
+// with this server's environment and user), plus nmap's version. Cached for a
+// minute because the scan page asks on every load; refresh is "Check again".
+let nmapCache: { at: number; pathEnv: string; status: NmapStatus } | null = null;
+export async function nmapStatus(refresh = false, pathEnv = process.env.PATH || ''): Promise<NmapStatus> {
+  if (!refresh && nmapCache && nmapCache.pathEnv === pathEnv && Date.now() - nmapCache.at < 60_000) {
+    return nmapCache.status;
+  }
+  let status: NmapStatus = { available: false, version: null };
+  if (onPath('nmap', pathEnv)) {
+    const version = await new Promise<string | null>((resolve) =>
+      execFile('nmap', ['--version'], { timeout: 10_000, env: { ...process.env, PATH: pathEnv } }, (err, out) =>
+        resolve(/Nmap version (\S+)/.exec(String(out || ''))?.[1] ?? null)
+      )
+    );
+    status = { available: true, version };
+  }
+  nmapCache = { at: Date.now(), pathEnv, status };
+  return status;
 }
 
 /** The scanner's arguments. Never a credential: those go through the environment. */

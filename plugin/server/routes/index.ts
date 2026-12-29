@@ -7,7 +7,7 @@ import { IRouter, Logger } from '../../../../src/core/server';
 import { LivenessResponse, ScanState } from '../../common';
 import { configuredChecks, VulnmapperConfig } from '../config';
 import { livenessPath } from '../liveness';
-import { getScan, onPath, runExclusive, startScan, stopBackgroundScan } from '../scan';
+import { getScan, nmapStatus, runExclusive, startScan, stopBackgroundScan } from '../scan';
 import { scheduleBody, Scheduler } from '../schedule';
 import { historyDir, historyParams, readChanges, readIndex } from '../history';
 import { attackPathsFilePath, fileTimes, recomputeAttackPaths, targetsFilePath, updateTarget, vulnerabilitiesFilePath } from '../targets';
@@ -31,7 +31,6 @@ export function defineRoutes(
   const scanBody = (): ScanState => ({
     ...getScan(),
     defaults: configuredChecks(config),
-    nmapAvailable: onPath('nmap'),
     seeds: config.seeds,
   });
 
@@ -251,6 +250,16 @@ export function defineRoutes(
     }
   );
 
+  // Whether nmap is there for the service scan. The plugin never installs it:
+  // it runs as the dashboard user, and the page tells an admin what to run.
+  router.get(
+    {
+      path: '/api/vulnmapper/nmap',
+      validate: { query: schema.object({ refresh: schema.boolean({ defaultValue: false }) }) },
+    },
+    async (context, request, response) => response.ok({ body: await nmapStatus(request.query.refresh) })
+  );
+
   router.post(
     {
       path: '/api/vulnmapper/scan',
@@ -274,16 +283,27 @@ export function defineRoutes(
       const { backendDir, graphPath, pythonBin } = config;
       if (!backendDir) return response.customError(notConfigured('backendDir'));
       if (!graphPath) return response.customError(notConfigured('graphPath'));
+      // the form's choices; the configured default for any it does not send
+      const checks = {
+        checkDefaultCommunities: request.body?.checkDefaultCommunities ?? config.checkDefaultCommunities,
+        checkManagementPorts: request.body?.checkManagementPorts ?? config.checkManagementPorts,
+        probeUnmanagedSnmp: request.body?.probeUnmanagedSnmp ?? config.probeUnmanagedSnmp,
+        nmapUnmanaged: request.body?.nmapUnmanaged ?? config.nmapUnmanaged,
+      };
+      // the page disables the switch without nmap; this covers a request made around it
+      if (checks.nmapUnmanaged && !(await nmapStatus()).available) {
+        return response.badRequest({
+          body: {
+            message:
+              'nmap is not installed on the Wazuh server, so the service scan of unmanaged hosts cannot run. ' +
+              'Ask an admin to run: sudo apt install nmap (or dnf install nmap), or turn the option off.',
+          },
+        });
+      }
       if (request.body?.preempt) await stopBackgroundScan();
       const started = startScan({
         deviceCves: config.deviceCves,
-        // the form's choices; the configured default for any it does not send
-        checks: {
-          checkDefaultCommunities: request.body?.checkDefaultCommunities ?? config.checkDefaultCommunities,
-          checkManagementPorts: request.body?.checkManagementPorts ?? config.checkManagementPorts,
-          probeUnmanagedSnmp: request.body?.probeUnmanagedSnmp ?? config.probeUnmanagedSnmp,
-          nmapUnmanaged: request.body?.nmapUnmanaged ?? config.nmapUnmanaged,
-        },
+        checks,
         pythonBin,
         backendDir,
         graphPath,

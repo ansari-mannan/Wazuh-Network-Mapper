@@ -13,7 +13,8 @@ ENV_PATH=/etc/vulnmapper/vulnmapper.env
 WAZUH_YML=/usr/share/wazuh-dashboard/data/wazuh/config/wazuh.yml
 MAIN_LOG=/var/log/ntm-install.log
 
-ACTION="" TAG="" OFFLINE="" ENV_FROM="" IMPORT_DATA="" SECTION="" ROOT="" NMAP="" ENV_USED=""
+ACTION="" TAG="" OFFLINE="" ENV_FROM="" IMPORT_DATA="" SECTION="" ROOT="" ENV_USED=""
+PW_FILE="" PW_API="" PW_IDX=""
 DRY_RUN=0 PURGE=0 YES=0 VERBOSE=0 VERIFY_TLS=0 CRED_FLAGS=0
 WAZUH_HOST="" WAZUH_PORT="" WAZUH_USER="" WAZUH_PASS=""
 INDEXER_HOST="" INDEXER_PORT="" INDEXER_USER="" INDEXER_PASS="" SNMP_COMMUNITY=""
@@ -22,9 +23,10 @@ ASSETS=() PASS_ON=()
 
 usage() {
   cat <<'EOF'
-Usage: sudo bash ntm-install.sh -i|-u [options]
+Usage: sudo bash ntm-install.sh -i|--upgrade|-u [options]
 
-  -i, --install           install, or upgrade what is installed
+  -i, --install           install on a server that does not have it yet
+      --upgrade           update an existing install; keeps the env file and data
   -u, --uninstall         remove it; data and credentials stay unless --purge
       --purge             with -u: also delete the data and credentials
       --version TAG       use this release (default: the latest)
@@ -32,25 +34,25 @@ Usage: sudo bash ntm-install.sh -i|-u [options]
       --env-from FILE     use this env file instead of asking for credentials
       --import-data DIR   copy an existing data folder in
       --section NAME      the Wazuh Overview section for the card
-      --with-nmap         install nmap if missing (optional service scan of unmanaged hosts)
-      --no-nmap           do not install nmap and do not ask
       --dry-run           print what would be done, change nothing
       --prefix DIR        treat DIR as / (for tests)
-  -y                      no prompts; stop if a required value is missing; no nmap
-                          unless --with-nmap. Without -y a terminal is needed.
+  -y                      no prompts; stop if a required value is missing.
+                          Without -y a terminal is needed.
   -v                      show package manager output as well
   -h, --help, -help       this text
 
 Credentials, used when there is no env file yet or its WAZUH_PASS or INDEXER_PASS
-is empty (an env file with both is kept untouched):
+is empty (an env file with both is kept untouched). The passwords are read from
+Wazuh's wazuh-install-files.tar when it is in your home folder, /root or the
+current folder; without it you are asked for its path or for the passwords:
       --wazuh-host HOST   Wazuh API host (default: 127.0.0.1)
       --wazuh-port PORT   Wazuh API port (default: 55000)
       --wazuh-user USER   Wazuh API user (default: the one in wazuh.yml, else wazuh-wui)
-      --wazuh-pass PASS   Wazuh API password (default: asked, or the one in wazuh.yml)
+      --wazuh-pass PASS   Wazuh API password (default: wazuh-install-files.tar, wazuh.yml, else asked)
       --indexer-host HOST Indexer host (default: 127.0.0.1)
       --indexer-port PORT Indexer port (default: 9200)
       --indexer-user USER Indexer user (default: admin)
-      --indexer-pass PASS Indexer password (default: asked)
+      --indexer-pass PASS Indexer password (default: wazuh-install-files.tar, else asked)
       --snmp-community S  SNMP community for scheduled scans and liveness (optional)
       --verify-tls        verify TLS certificates in the login test and the scanner
 
@@ -58,10 +60,11 @@ Passwords given as flags show up in the process list; leave them out to be
 asked instead.
 
 Examples:
-  sudo bash ntm-install.sh -i                          install or upgrade
+  sudo bash ntm-install.sh -i                          install
+  sudo bash ntm-install.sh --upgrade                   update to the latest release
   sudo bash ntm-install.sh -i --offline ~/ntm-release  from downloaded release files
-  sudo bash ntm-install.sh -i -y --with-nmap --wazuh-pass W --indexer-pass I
-                                                       no questions, with nmap
+  sudo bash ntm-install.sh -i -y --wazuh-pass W --indexer-pass I
+                                                       no questions
   sudo bash ntm-install.sh -u --purge                  remove it with its data
 
 plugin-uninstall.sh removes it without a release or network:
@@ -88,20 +91,22 @@ logged() {
 }
 
 need_value() { [ $# -ge 2 ] || die "$1 needs a value"; }
+set_action() { [ -z "$ACTION" ] || [ "$ACTION" = "$1" ] || die "-i, --upgrade and -u exclude each other"; ACTION="$1"; }
 
 parse_args() {
   while [ $# -gt 0 ]; do
     case "$1" in
-      -i|--install) [ "$ACTION" != uninstall ] || die "-i and -u exclude each other"; ACTION=install; shift ;;
-      -u|--uninstall) [ "$ACTION" != install ] || die "-i and -u exclude each other"; ACTION=uninstall; shift ;;
+      -i|--install) set_action install; shift ;;
+      --upgrade) set_action upgrade; shift ;;
+      -u|--uninstall) set_action uninstall; shift ;;
       --purge) PURGE=1; shift ;;
       --dry-run) DRY_RUN=1; shift ;;
       --verify-tls) VERIFY_TLS=1; CRED_FLAGS=1; shift ;;
       -y) YES=1; shift ;;
       -v) VERBOSE=1; shift ;;
       -h|--help|-help) usage; exit 0 ;;
-      --with-nmap) [ "$NMAP" != no ] || die "--with-nmap and --no-nmap exclude each other"; NMAP=yes; shift ;;
-      --no-nmap) [ "$NMAP" != yes ] || die "--with-nmap and --no-nmap exclude each other"; NMAP=no; shift ;;
+      # gone from the installer; accepted for now so older commands still run
+      --with-nmap|--no-nmap) log WARN "$1 is ignored: the installer no longer installs nmap (see Scan settings)"; shift ;;
       --version) need_value "$@"; TAG="$2"; shift 2 ;;
       --offline) need_value "$@"; OFFLINE="$2"; shift 2 ;;
       --env-from) need_value "$@"; ENV_FROM="$2"; shift 2 ;;
@@ -120,7 +125,7 @@ parse_args() {
       *) printf 'Unknown option %s\n\n' "$1" >&2; usage >&2; exit 2 ;;
     esac
   done
-  [ -n "$ACTION" ] || { usage >&2; die "Say -i to install or -u to uninstall"; }
+  [ -n "$ACTION" ] || { usage >&2; die "Say -i to install, --upgrade to update or -u to uninstall"; }
   [ "$PURGE" = 0 ] || [ "$ACTION" = uninstall ] || die "--purge goes with -u"
   [ -z "$TAG" ] || [[ "$TAG" =~ ^[A-Za-z0-9._-]+$ ]] || die "Not a release tag: $TAG"
 }
@@ -158,22 +163,10 @@ pkg_install() {
 
 has_nmap() { command -v nmap >/dev/null; }
 
-# NMAP becomes yes or no (have when it is already there). nmap is optional, so
-# it is only installed when asked for, and the question defaults to No.
-choose_nmap() {
-  if has_nmap; then
-    NMAP=have
-  elif [ -z "$NMAP" ] && [ "$YES" = 1 ]; then
-    NMAP=no
-  elif [ -z "$NMAP" ] && [ "$DRY_RUN" = 1 ]; then
-    log INFO "Would ask whether to install nmap (default No)"
-    NMAP=no
-  elif [ -z "$NMAP" ]; then
-    local reply
-    read -r -p "Install nmap for the optional service scan of unmanaged hosts? [y/N] " reply \
-      || die "no terminal to ask on; pass -y, with --with-nmap if you want it"
-    case "$reply" in y|Y|yes|Yes|YES) NMAP=yes ;; *) NMAP=no ;; esac
-  fi
+# what install-wazuh.sh leaves: the plugin, our yml block or /opt/vulnmapper
+ntm_installed() {
+  [ -d "$ROOT/usr/share/wazuh-dashboard/plugins/vulnmapper" ] || [ -d "$ROOT/opt/vulnmapper" ] \
+    || grep -qs '^# BEGIN vulnmapper' "$ROOT/etc/wazuh-dashboard/opensearch_dashboards.yml"
 }
 
 install_packages() {
@@ -187,21 +180,11 @@ install_packages() {
     local why="--dry-run"
     [ "$DRY_RUN" = 1 ] || why="--offline"
     [ "$venv_ok" = 1 ] || log WARN "$venv_pkg is missing and $why installs no packages; without it the install stops at its checks"
-    if [ "$NMAP" = yes ] && [ "$DRY_RUN" = 1 ]; then
-      log INFO "Would install nmap"
-    elif [ "$NMAP" = yes ]; then
-      log WARN "nmap was asked for, but --offline installs no packages"
-      NMAP=no
-    fi
     return
   fi
   if [ "$venv_ok" = 0 ]; then
     log INFO "Installing $venv_pkg"
     pkg_install "$venv_pkg" || die "could not install $venv_pkg; install it by hand and run this again"
-  fi
-  if [ "$NMAP" = yes ]; then
-    log INFO "Installing nmap"
-    pkg_install nmap || { log WARN "could not install nmap"; NMAP=no; }
   fi
 }
 
@@ -274,7 +257,7 @@ resolve_release() {
   has_asset SHA256SUMS || die "release $TAG has no SHA256SUMS"
   log INFO "Using release $TAG"
 
-  [ "$ACTION" = install ] || return 0
+  [ "$ACTION" != uninstall ] || return 0
   ZIP="vulnmapper-$OSD_VERSION.zip"
   if ! has_asset "$ZIP"; then
     local name have=""
@@ -472,6 +455,71 @@ env_line() {
   printf '%s=%s\n' "$1" "$(env_quote "$2")"
 }
 
+# read_passwords FILE: prints the indexer password of INDEXER_USER, then the API
+# password of WAZUH_USER (an empty line when missing), from wazuh-passwords.txt
+# or from the wazuh-install-files.tar that holds it. Read through a pipe, so the
+# passwords never touch the disk.
+read_passwords() {
+  {
+    if tar -tf "$1" >/dev/null 2>&1; then
+      tar -xOf "$1" wazuh-install-files/wazuh-passwords.txt
+    else
+      cat "$1"
+    fi
+  } 2>/dev/null | python3 -c '
+import re, sys
+want = {"indexer": sys.argv[1], "api": sys.argv[2]}
+user, found = {}, {}
+for line in sys.stdin:
+    m = re.match(r"\s*(indexer|api)_(username|password)\s*:\s*(.*?)\s*$", line)
+    if not m:
+        continue
+    kind, field, value = m.groups()
+    if len(value) >= 2 and value[0] == value[-1] == "\x27":
+        value = value[1:-1].replace("\x27\x27", "\x27")
+    elif len(value) >= 2 and value[0] == value[-1] == "\"":
+        value = value[1:-1]
+    if field == "username":
+        user[kind] = value
+    elif user.pop(kind, None) == want[kind] and kind not in found:
+        found[kind] = value
+print(found.get("indexer", ""))
+print(found.get("api", ""))' "$INDEXER_USER" "$WAZUH_USER" || true
+}
+
+# load_passwords FILE: PW_FILE, PW_IDX and PW_API from it, if it holds either
+load_passwords() {
+  local idx="" api=""
+  { IFS= read -r idx; IFS= read -r api; } < <(read_passwords "$1") || true
+  [ -n "$idx$api" ] || return 1
+  PW_FILE="$1" PW_IDX="$idx" PW_API="$api"
+}
+
+# Wazuh's assisted installer leaves wazuh-install-files.tar where it was run;
+# look in the usual places, then (interactively) ask for its path, twice at most
+find_passwords() {
+  local home="" dir answer tries=0
+  [ -z "${SUDO_USER:-}" ] || home="$(getent passwd "$SUDO_USER" | cut -d: -f6)"
+  for dir in ${home:+"$ROOT$home"} "$ROOT/root" "$PWD"; do
+    if [ -f "$dir/wazuh-install-files.tar" ] && load_passwords "$dir/wazuh-install-files.tar"; then
+      return 0
+    fi
+  done
+  [ "$YES" = 0 ] || return 1
+  while [ "$tries" -lt 2 ]; do
+    tries=$((tries + 1))
+    IFS= read -r -p "Couldn't find wazuh-install-files.tar. Path to it, or to wazuh-passwords.txt (Enter to type the passwords instead): " answer \
+      || return 1
+    [ -n "$answer" ] || return 1
+    [[ "$answer" != "~"* ]] || answer="${home:-$HOME}${answer:1}"
+    if [ -f "$answer" ] && [ -r "$answer" ] && load_passwords "$answer"; then
+      return 0
+    fi
+    log WARN "No Wazuh passwords found in $answer"
+  done
+  return 1
+}
+
 collect_credentials() {
   step "Setting up the credentials"
   local existing="$ROOT$ENV_PATH" template="$WORK/bundle/backend/.env.example" var
@@ -519,11 +567,27 @@ collect_credentials() {
   INDEXER_HOST="${INDEXER_HOST:-127.0.0.1}" INDEXER_PORT="${INDEXER_PORT:-9200}"
   INDEXER_USER="${INDEXER_USER:-admin}"
 
-  # the dashboard's password belongs to the dashboard's user, not to another one
-  if [ -z "$WAZUH_PASS" ] && [ "$WAZUH_USER" = "$yml_user" ]; then
-    WAZUH_PASS="$yml_pass"
-    [ "$YES" = 1 ] || [ -z "$WAZUH_PASS" ] \
-      || ask_secret WAZUH_PASS "Wazuh API password for $WAZUH_USER (Enter uses the one in wazuh.yml)"
+  # a flag or the env file first, then wazuh-install-files.tar, then (only for
+  # the dashboard's own user) wazuh.yml; only where each came from is logged
+  local from_w="" from_i=""
+  if [ -z "$WAZUH_PASS" ] || [ -z "$INDEXER_PASS" ]; then
+    find_passwords || true
+  fi
+  if [ -z "$WAZUH_PASS" ] && [ -n "$PW_API" ]; then
+    WAZUH_PASS="$PW_API" from_w="$PW_FILE"
+  elif [ -z "$WAZUH_PASS" ] && [ "$WAZUH_USER" = "$yml_user" ] && [ -n "$yml_pass" ]; then
+    WAZUH_PASS="$yml_pass" from_w="$yml"
+  fi
+  if [ -z "$INDEXER_PASS" ] && [ -n "$PW_IDX" ]; then
+    INDEXER_PASS="$PW_IDX" from_i="$PW_FILE"
+  fi
+  if [ -n "$from_w" ]; then
+    log INFO "Wazuh API password for $WAZUH_USER: found in $from_w"
+    [ "$YES" = 1 ] || ask_secret WAZUH_PASS "Wazuh API password for $WAZUH_USER (Enter uses the one in ${from_w##*/})"
+  fi
+  if [ -n "$from_i" ]; then
+    log INFO "Indexer password for $INDEXER_USER: found in $from_i"
+    [ "$YES" = 1 ] || ask_secret INDEXER_PASS "Indexer password for $INDEXER_USER (Enter uses the one in ${from_i##*/})"
   fi
   if [ "$YES" = 1 ]; then
     [ -n "$WAZUH_PASS" ] || die "-y needs --wazuh-pass"
@@ -612,24 +676,26 @@ main() {
   parse_args "$@"
   # curl ... | bash: stdin is the script itself, so no question could be answered
   if [ "$YES" = 0 ] && [ ! -t 0 ]; then
-    die "There is no terminal to ask on (curl | bash?). Download the script and run it with sudo bash ntm-install.sh -i (or -u), or pass -y."
+    die "There is no terminal to ask on (curl | bash?). Download the script and run it with sudo bash ntm-install.sh -i (or --upgrade, -u), or pass -y."
   fi
   check_system
+  case "$ACTION" in
+    install) ! ntm_installed || die "NTM is already installed; run with --upgrade to update it" ;;
+    upgrade) ntm_installed || die "NTM is not installed; run with -i" ;;
+  esac
   WORK="$(mktemp -d)"
   trap 'rm -rf "$WORK"' EXIT
-  if [ "$ACTION" = install ]; then
+  if [ "$ACTION" != uninstall ]; then
     read_osd_version
     resolve_release
     fetch_release
     collect_credentials
-    choose_nmap
     # last, so nothing is installed on a machine one of the steps above rejects
     install_packages
     run_install
-    if [ "$NMAP" = no ]; then
-      log INFO "nmap is not installed. The service scan of unmanaged hosts needs it; install it whenever you want with sudo apt install nmap (or sudo dnf install nmap), no reinstall needed."
-    fi
+    has_nmap || log INFO "nmap is not installed. The service scan of unmanaged hosts needs it; install it whenever you want with sudo apt install nmap (or sudo dnf install nmap), no reinstall needed."
     warn_no_snmp
+    log INFO "To update it later: sudo bash ntm-install.sh --upgrade"
     log INFO "To remove it later: sudo bash ntm-install.sh -u, or with no release or network:"
     log INFO "  curl -sO https://raw.githubusercontent.com/$REPO_SLUG/main/scripts/plugin-uninstall.sh && sudo bash plugin-uninstall.sh"
   else

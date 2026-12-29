@@ -397,8 +397,6 @@ export type ScanState = {
   defaults?: ActiveChecks;
   // While running: the stage the scanner last announced, e.g. "Looking up device CVEs in NVD".
   stage?: string | null;
-  // Whether nmap is on the dashboard server's PATH (the nmap switch needs it).
-  nmapAvailable?: boolean;
   // vulnmapper.seeds: where the network crawl starts (empty: the server's default gateway).
   seeds?: string[];
   // After a completed scan: whether its NVD lookups used an API key (null: no
@@ -664,3 +662,9 @@ export type VulnerabilitiesDoc = {
   // (vulnmapper.reportOrg); not part of the file on disk.
   org?: string;
 };
+
+// GET /api/vulnmapper/nmap: whether the scanner can run nmap on this server.
+export interface NmapStatus {
+  available: boolean;
+  version: string | null; // e.g. "7.80"; null when missing or unreadable
+}

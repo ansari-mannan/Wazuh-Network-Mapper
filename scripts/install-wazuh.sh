@@ -57,7 +57,7 @@ DASH_VERSION="$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))
 if [ -n "${NTM_BOOTSTRAP:-}" ]; then
   MANAGED_BY="ntm-install.sh"
   ZIP_FIX="this release is packed wrongly; try another with --version"
-  MOVE_CMD="sudo $NTM_BOOTSTRAP -i --section \"ENDPOINT SECURITY\""
+  MOVE_CMD="sudo $NTM_BOOTSTRAP --upgrade --section \"ENDPOINT SECURITY\""
 else
   MANAGED_BY="scripts/install-wazuh.sh"
   ZIP_FIX="build it with OSD_VERSION=$DASH_VERSION ./scripts/send-plugin.sh"

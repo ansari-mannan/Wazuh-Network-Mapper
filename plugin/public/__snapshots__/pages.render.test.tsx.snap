@@ -11143,7 +11143,7 @@ exports[`page rendering on the golden lab outputs scan settings: done 1`] = `
 </button>
 <span class=\\"euiSwitch__label\\" id=\\"X\\">Service-scan unmanaged hosts with nmap</span>
 </div>
-<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Actively connects to and probes the discovered unmanaged hosts (nmap -sV: open ports and service versions, then NVD for potential CVEs). Never managed hosts or network devices. nmap must be installed on the dashboard server.</div>
+<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Actively connects to and probes the discovered unmanaged hosts (nmap -sV: open ports and service versions, then NVD for potential CVEs). Never managed hosts or network devices. nmap must be installed on the Wazuh server.</div>
 </div>
 </div>
 <div class=\\"euiFormRow\\" id=\\"X\\">
@@ -11168,20 +11168,6 @@ exports[`page rendering on the golden lab outputs scan settings: done 1`] = `
 <span class=\\"euiSwitch__label\\" id=\\"X\\">Fresh service scan</span>
 </div>
 <div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Off: a host nmap answered for in the last 24 hours reuses that answer (nmap-cache.json beside the graph). On: every host is scanned again.</div>
-</div>
-</div>
-<div class=\\"euiCallOut euiCallOut--warning euiCallOut--small\\" data-test-subj=\\"vmNmapMissing\\">
-<div class=\\"euiCallOutHeader\\">
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiCallOutHeader__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
-<path fill-rule=\\"evenodd\\" d=\\"M7.59 10.059 7.35 5.18h1.3L8.4 10.06h-.81Zm.394 1.901a.61.61 0 0 1-.448-.186.606.606 0 0 1-.186-.444c0-.174.062-.323.186-.446a.614.614 0 0 1 .448-.184c.169 0 .315.06.44.182.124.122.186.27.186.448a.6.6 0 0 1-.189.446.607.607 0 0 1-.437.184ZM2 14a1 1 0 0 1-.878-1.479l6-11a1 1 0 0 1 1.756 0l6 11A1 1 0 0 1 14 14H2Zm0-1h12L8 2 2 13Z\\">
-</path>
-</svg>
-<span class=\\"euiCallOutHeader__title\\">nmap is not installed on the dashboard server</span>
-</div>
-<div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--default\\">
-<p>It is not on the server's PATH, so the service scan will be skipped. Install nmap there to use it.</p>
-</div>
 </div>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
@@ -11758,7 +11744,7 @@ exports[`page rendering on the golden lab outputs scan settings: failed 1`] = `
 </button>
 <span class=\\"euiSwitch__label\\" id=\\"X\\">Service-scan unmanaged hosts with nmap</span>
 </div>
-<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Actively connects to and probes the discovered unmanaged hosts (nmap -sV: open ports and service versions, then NVD for potential CVEs). Never managed hosts or network devices. nmap must be installed on the dashboard server.</div>
+<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Actively connects to and probes the discovered unmanaged hosts (nmap -sV: open ports and service versions, then NVD for potential CVEs). Never managed hosts or network devices. nmap must be installed on the Wazuh server.</div>
 </div>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
@@ -12336,7 +12322,7 @@ exports[`page rendering on the golden lab outputs scan settings: idle 1`] = `
 </button>
 <span class=\\"euiSwitch__label\\" id=\\"X\\">Service-scan unmanaged hosts with nmap</span>
 </div>
-<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Actively connects to and probes the discovered unmanaged hosts (nmap -sV: open ports and service versions, then NVD for potential CVEs). Never managed hosts or network devices. nmap must be installed on the dashboard server.</div>
+<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Actively connects to and probes the discovered unmanaged hosts (nmap -sV: open ports and service versions, then NVD for potential CVEs). Never managed hosts or network devices. nmap must be installed on the Wazuh server.</div>
 </div>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
@@ -12904,7 +12890,7 @@ exports[`page rendering on the golden lab outputs scan settings: none 1`] = `
 </button>
 <span class=\\"euiSwitch__label\\" id=\\"X\\">Service-scan unmanaged hosts with nmap</span>
 </div>
-<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Actively connects to and probes the discovered unmanaged hosts (nmap -sV: open ports and service versions, then NVD for potential CVEs). Never managed hosts or network devices. nmap must be installed on the dashboard server.</div>
+<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Actively connects to and probes the discovered unmanaged hosts (nmap -sV: open ports and service versions, then NVD for potential CVEs). Never managed hosts or network devices. nmap must be installed on the Wazuh server.</div>
 </div>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
@@ -13467,7 +13453,7 @@ exports[`page rendering on the golden lab outputs scan settings: running 1`] = `
 </button>
 <span class=\\"euiSwitch__label\\" id=\\"X\\">Service-scan unmanaged hosts with nmap</span>
 </div>
-<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Actively connects to and probes the discovered unmanaged hosts (nmap -sV: open ports and service versions, then NVD for potential CVEs). Never managed hosts or network devices. nmap must be installed on the dashboard server.</div>
+<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Actively connects to and probes the discovered unmanaged hosts (nmap -sV: open ports and service versions, then NVD for potential CVEs). Never managed hosts or network devices. nmap must be installed on the Wazuh server.</div>
 </div>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">

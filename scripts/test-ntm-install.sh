@@ -59,10 +59,15 @@ boot -i --offline "$R" > "$T/ok.out" 2>&1
 check "--offline --dry-run succeeds" '[ $? -eq 0 ] || { cat "$T/ok.out"; false; }'
 check "the matching zip reaches install-wazuh.sh" 'grep -q "$ZIP_MSG" "$T/ok.out"'
 check "the status lines are timestamped" 'grep -Eq "^[0-9/]+ [0-9:]+ INFO: Reading the dashboard version" "$T/ok.out"'
-check "the summary names the bootstrap, not the temp folder" 'grep -q "To move the card: sudo bash .*ntm-install.sh -i --section \"ENDPOINT SECURITY\"" "$T/ok.out" && ! grep -q "To move the card: .*install-wazuh" "$T/ok.out"'
+check "the summary names the bootstrap, not the temp folder" 'grep -q "To move the card: sudo bash .*ntm-install.sh --upgrade --section \"ENDPOINT SECURITY\"" "$T/ok.out" && ! grep -q "To move the card: .*install-wazuh" "$T/ok.out"'
 check "the block names the bootstrap" 'grep -q "managed by ntm-install.sh" "$T/ok.out"'
 check "packages come after the checks, before the installer" 'grep -E "INFO: (Fetching|Setting up|Checking required|Running the)" "$T/ok.out" | sed "s/.*INFO: //" | tr "\n" , | grep -qx "Fetching and checking the files,Setting up the credentials,Checking required packages,Running the installer,"'
 check "the dry run changes nothing" '[ "$(listing)" = "$before" ]'
+check "the summary says how to update" 'grep -q "To update it later: sudo bash ntm-install.sh --upgrade" "$T/ok.out" && grep -q "To move the card: sudo bash .*ntm-install.sh --upgrade --section" "$T/ok.out"'
+boot --upgrade --offline "$R" > "$T/up-none.out" 2>&1
+check "--upgrade on a server without NTM refuses" '[ $? -eq 1 ] && grep -q "NTM is not installed; run with -i" "$T/up-none.out" && ! grep -q "Finding the release" "$T/up-none.out"'
+boot -i --upgrade --offline "$R" > "$T/both.out" 2>&1
+check "-i and --upgrade exclude each other" '[ $? -ne 0 ] && grep -q -- "-i, --upgrade and -u exclude each other" "$T/both.out"'
 check "the temp folder is gone" '[ -z "$(ls -A "$TMPDIR")" ]'
 check "a first dry run asks for nothing" 'grep -q "Would ask for the credentials" "$T/ok.out"'
 check "the summary points to plugin-uninstall.sh" 'grep -q "curl -sO https://raw.githubusercontent.com/.*/scripts/plugin-uninstall.sh && sudo bash plugin-uninstall.sh" "$T/ok.out"'
@@ -122,6 +127,27 @@ rm -r "$F/etc/vulnmapper"
 
 # uninstall, of an installed plugin and its data
 mkdir -p "$F/opt/vulnmapper" "$F/var/lib/vulnmapper"
+
+# installed: -i refuses, --upgrade goes ahead and keeps the env file
+mkdir -p "$F/etc/vulnmapper"
+printf 'WAZUH_PASS=keep-me\nINDEXER_PASS=me-too\n' > "$ENVF"
+sum_before="$(sha256sum "$ENVF")"
+before="$(listing)"
+boot -i --offline "$R" > "$T/i-inst.out" 2>&1
+check "-i on an installed server refuses and changes nothing" '[ $? -eq 1 ] && grep -q "NTM is already installed; run with --upgrade to update it" "$T/i-inst.out" && ! grep -q "Finding the release" "$T/i-inst.out" && [ "$(listing)" = "$before" ]'
+for marker in plugin block; do
+  rm -rf "$F/opt/vulnmapper"
+  if [ "$marker" = plugin ]; then mkdir -p "$F/usr/share/wazuh-dashboard/plugins/vulnmapper"; else printf '# BEGIN vulnmapper\n# END vulnmapper\n' >> "$YML"; fi
+  boot -i --offline "$R" > "$T/i-inst.out" 2>&1
+  check "-i refuses when only the $marker is there" '[ $? -eq 1 ] && grep -q "already installed" "$T/i-inst.out"'
+  rm -rf "$F/usr/share/wazuh-dashboard/plugins/vulnmapper"
+  sed -i '/vulnmapper/d' "$YML"
+  mkdir -p "$F/opt/vulnmapper"
+done
+boot --upgrade --offline "$R" > "$T/up.out" 2>&1
+check "--upgrade on an installed server goes through to install-wazuh.sh" '[ $? -eq 0 ] && grep -q "$ZIP_MSG" "$T/up.out"'
+check "--upgrade keeps the env file, same hash, and asks nothing" 'grep -q "Keeping the existing" "$T/up.out" && [ "$(sha256sum "$ENVF")" = "$sum_before" ] && ! grep -q "Would ask" "$T/up.out"'
+rm -r "$F/etc/vulnmapper"
 boot -u --offline "$R" > "$T/un.out" 2>&1
 check "uninstall succeeds" '[ $? -eq 0 ] || { cat "$T/un.out"; false; }'
 check "uninstall keeps data and credentials" 'grep -q "would run: rm -rf .*/opt/vulnmapper" "$T/un.out" && ! grep -q "rm -rf .*/var/lib/vulnmapper" "$T/un.out"'
@@ -159,6 +185,8 @@ for h in -h --help -help; do
 done
 missing=""
 for f in $(grep -oE "^ +(-[a-z]|--?[a-z-]+)(\|--?[a-z-]+)*\)" "$BOOT" | tr -d " )" | tr "|" " "); do
+  # the two nmap flags are only still accepted, so the help leaves them out
+  case "$f" in --with-nmap|--no-nmap) continue ;; esac
   grep -qE -- "(^| )$f( |,|$)" "$T/help.out" || missing="$missing $f"
 done
 check "the help names every flag it takes" '[ -z "$missing" ] || { echo "missing:$missing"; false; }'
@@ -166,8 +194,10 @@ bash "$BOOT" -i --offline "$R" --prefix "$F" --dry-run < /dev/null > "$T/notty.o
 check "without a terminal or -y it stops at once" '[ $? -ne 0 ] && grep -q "no terminal to ask on (curl | bash?). Download the script and run it with sudo bash ntm-install.sh" "$T/notty.out" && grep -q "or pass -y" "$T/notty.out" && ! grep -q "Checking this system" "$T/notty.out"'
 bash -s -- -i --offline "$R" --prefix "$F" --dry-run < "$BOOT" > "$T/pipe.out" 2>&1
 check "curl | bash stops cleanly" '[ $? -ne 0 ] && grep -q "Download the script" "$T/pipe.out" && ! grep -q "Finding the release" "$T/pipe.out"'
-boot -i --with-nmap --no-nmap --offline "$R" > "$T/both.out" 2>&1
-check "--with-nmap and --no-nmap exclude each other" '[ $? -ne 0 ] && grep -q "exclude each other" "$T/both.out"'
+for flag in --with-nmap --no-nmap; do
+  boot -i "$flag" --offline "$R" > "$T/nmapflag.out" 2>&1
+  check "$flag is still accepted, with a warning that it is ignored" '[ $? -eq 0 ] && grep -q "WARN: $flag is ignored: the installer no longer installs nmap" "$T/nmapflag.out"'
+done
 bash "$BOOT" --bogus > "$T/bogus.out" 2>&1
 check "an unknown flag prints the usage and exits 2" '[ $? -eq 2 ] && grep -q "Unknown option --bogus" "$T/bogus.out" && grep -q "^Usage:" "$T/bogus.out"'
 boot -i --purge --offline "$R" > /dev/null 2>&1
@@ -278,7 +308,7 @@ creds 'YES=1 INDEXER_PASS=y' > "$T/yml.out" 2>&1
 check "wazuh.yml supplies the API login" '[ $? -eq 0 ] && [ "$(got WAZUH_USER)" = wazuh-api ] && [ "$(got WAZUH_PASS)" = "from \"yml\" #1" ]'
 creds 'YES=1 INDEXER_PASS=y WAZUH_USER=someone' > "$T/yml2.out" 2>&1
 check "its password is not used for another user" '[ $? -ne 0 ] && grep -q "needs --wazuh-pass" "$T/yml2.out"'
-printf '\ntyped\nmycomm\n' | creds '' > "$T/ask.out" 2>&1
+printf '\n\ntyped\nmycomm\n' | creds '' > "$T/ask.out" 2>&1
 check "prompts: Enter takes wazuh.yml, the rest as typed" '[ $? -eq 0 ] && [ "$(got WAZUH_PASS)" = "from \"yml\" #1" ] && [ "$(got INDEXER_PASS)" = typed ] && [ "$(got VULNMAPPER_SNMP_COMMUNITY)" = mycomm ]'
 rm "$WY"
 
@@ -287,7 +317,7 @@ ENVF="$F/etc/vulnmapper/vulnmapper.env"
 mkdir -p "$(dirname "$ENVF")"
 sed 's/^NVD_API_KEY=$/NVD_API_KEY=abc123/' "$HERE/../backend/.env.example" > "$ENVF"
 sum_before="$(sha256sum "$ENVF")"
-printf 'wp\nip\n\n' | creds '' > "$T/blank.out" 2>&1
+printf '\nwp\nip\n\n' | creds '' > "$T/blank.out" 2>&1
 check "blank template: asks and passes the result on" '[ $? -eq 0 ] && grep -q "empty WAZUH_PASS or INDEXER_PASS" "$T/blank.out" && grep -q "PASS_ON=--env-from $W/vulnmapper.env" "$T/blank.out" && [ "$(got WAZUH_PASS)" = wp ] && [ "$(got INDEXER_PASS)" = ip ]'
 check "blank template: the logins are tested" 'grep -q "https://127.0.0.1:55000/security/user/authenticate" "$FAKE/argv" && grep -q "https://127.0.0.1:9200/" "$FAKE/argv"'
 check "blank template: the example values do not stick" '[ "$(got INDEXER_HOST)" = 127.0.0.1 ] && [ "$(got WAZUH_HOST)" = 127.0.0.1 ] && ! grep -q 192.168.100.2 "$W/vulnmapper.env"'
@@ -307,7 +337,7 @@ SNMP_V3_USER=keepme
 EOF
 creds 'YES=1' > "$T/part.out" 2>&1
 check "half-filled with -y names what is missing" '[ $? -ne 0 ] && grep -q "needs --indexer-pass" "$T/part.out"'
-printf 'ip\n\n' | creds '' > "$T/part.out" 2>&1
+printf '\nip\n\n' | creds '' > "$T/part.out" 2>&1
 check "half-filled: only the missing password is asked" '[ $? -eq 0 ] && [ "$(got INDEXER_PASS)" = ip ] && [ "$(got WAZUH_PASS)" = "a\"b\$c" ]'
 check "half-filled: its values are the defaults" '[ "$(got WAZUH_USER)" = custom ] && [ "$(got INDEXER_HOST)" = 10.0.0.6 ] && grep -q "https://10.0.0.5:55000/" "$FAKE/argv" && grep -q "https://10.0.0.6:9200/" "$FAKE/argv"'
 check "half-filled: other lines stay, missing ones are added" 'grep -qx "SNMP_V3_USER=keepme" "$W/vulnmapper.env" && grep -qx "# ours" "$W/vulnmapper.env" && [ "$(got INDEXER_PORT)" = 9200 ]'
@@ -320,45 +350,103 @@ check "filled file: kept, same hash, no logins, not passed on" '[ $? -eq 0 ] && 
 rm -r "$F/etc/vulnmapper"
 
 # a refused login is asked again: Enter keeps the host, port and user
-printf 'WRONG\nindexer\n\n\n\n\nright\n' | creds '' > "$T/retry.out" 2>&1
+printf '\nWRONG\nindexer\n\n\n\n\nright\n' | creds '' > "$T/retry.out" 2>&1
 check "a refused login is asked again" '[ $? -eq 0 ] && grep -q "refused the user or password" "$T/retry.out" && [ "$(got WAZUH_PASS)" = right ] && [ "$(got WAZUH_HOST)" = 127.0.0.1 ]'
 : | creds '' > "$T/notty.out" 2>&1
 check "without a terminal it says so instead of hanging" '[ $? -ne 0 ] && grep -q "no terminal to ask on" "$T/notty.out"'
 
-# nmap: only installed when asked for. has_nmap is replaced, since this machine may have it.
+# nmap: never installed by the installer, only pointed to. has_nmap is
+# replaced, since this machine may have it.
 printf '#!/bin/bash\necho "$*" >> "$FAKE/apt"\n' > "$T/bin/apt-get"
 chmod +x "$T/bin/apt-get"
-nm() {
-  rm -f "$FAKE/apt"
-  ( . "$BOOT"; has_nmap() { [ "$HAVE" = 1 ]; }; LOG=/dev/null; eval "$1"; choose_nmap; install_packages; echo "NMAP=$NMAP" )
-}
-HAVE=1 nm 'YES=0' < /dev/null > "$T/nm.out" 2>&1
-check "nmap already there: no question, nothing installed" '[ $? -eq 0 ] && grep -qx "NMAP=have" "$T/nm.out" && [ ! -e "$FAKE/apt" ]'
-HAVE=0 nm 'YES=1 NMAP=yes' > "$T/nm.out" 2>&1
-check "--with-nmap installs it" '[ $? -eq 0 ] && grep -q "install -y nmap" "$FAKE/apt"'
-HAVE=0 nm 'YES=0 NMAP=no' < /dev/null > "$T/nm.out" 2>&1
-check "--no-nmap skips it without asking" '[ $? -eq 0 ] && grep -qx "NMAP=no" "$T/nm.out" && [ ! -e "$FAKE/apt" ]'
-HAVE=0 nm 'YES=1' > "$T/nm.out" 2>&1
-check "-y alone skips it" '[ $? -eq 0 ] && grep -qx "NMAP=no" "$T/nm.out" && [ ! -e "$FAKE/apt" ]'
-printf '\n' | HAVE=0 nm 'YES=0' > "$T/nm.out" 2>&1
-check "asked, Enter means No" '[ $? -eq 0 ] && grep -qx "NMAP=no" "$T/nm.out" && [ ! -e "$FAKE/apt" ]'
-printf 'y\n' | HAVE=0 nm 'YES=0' > "$T/nm.out" 2>&1
-check "asked, y installs it" '[ $? -eq 0 ] && grep -q "install -y nmap" "$FAKE/apt"'
-HAVE=0 nm 'YES=0 DRY_RUN=1' < /dev/null > "$T/nm.out" 2>&1
-check "--dry-run says it would ask, and installs nothing" '[ $? -eq 0 ] && grep -q "Would ask whether to install nmap (default No)" "$T/nm.out" && [ ! -e "$FAKE/apt" ]'
-HAVE=0 nm 'YES=1 DRY_RUN=1 NMAP=yes' > "$T/nm.out" 2>&1
-check "--dry-run --with-nmap says it would install it" '[ $? -eq 0 ] && grep -q "INFO: Would install nmap" "$T/nm.out" && [ ! -e "$FAKE/apt" ]'
-mkdir -p "$F/etc/vulnmapper"
-printf 'WAZUH_PASS=x\nINDEXER_PASS=y\n' > "$F/etc/vulnmapper/vulnmapper.env"
-printf 'y\n' | ( . "$BOOT"; has_nmap() { false; }; WORK="$W" ROOT="$F"; collect_credentials; choose_nmap; echo "NMAP=$NMAP" ) > "$T/nm.out" 2>&1
-check "a kept env file still gets the nmap question" 'grep -q "Keeping the existing" "$T/nm.out" && grep -qx "NMAP=yes" "$T/nm.out"'
-rm -r "$F/etc/vulnmapper"
+rm -f "$FAKE/apt"
+( . "$BOOT"; has_nmap() { false; }; LOG=/dev/null; install_packages ) > "$T/nm.out" 2>&1
+check "the package step never installs nmap" '[ $? -eq 0 ] && ! grep -qs nmap "$FAKE/apt"'
 ( . "$BOOT"; has_nmap() { false; }; main -i --offline "$R" --prefix "$F" --dry-run -y ) > "$T/nm.out" 2>&1
-check "skipped: one line after the install says how to add it" '[ $? -eq 0 ] && [ "$(grep -c "nmap is not installed. The service scan of unmanaged hosts needs it; install it whenever you want with sudo apt install nmap (or sudo dnf install nmap), no reinstall needed." "$T/nm.out")" = 1 ]'
-( . "$BOOT"; has_nmap() { false; }; main -i --offline "$R" --prefix "$F" --dry-run -y --with-nmap ) > "$T/nm.out" 2>&1
-check "chosen: no such line" '[ $? -eq 0 ] && ! grep -q "nmap is not installed. The service" "$T/nm.out"'
+check "without nmap one line after the install says how to add it" '[ $? -eq 0 ] && [ "$(grep -c "nmap is not installed. The service scan of unmanaged hosts needs it; install it whenever you want with sudo apt install nmap (or sudo dnf install nmap), no reinstall needed." "$T/nm.out")" = 1 ]'
+( . "$BOOT"; has_nmap() { true; }; main -i --offline "$R" --prefix "$F" --dry-run -y ) > "$T/nm.out" 2>&1
+check "with nmap there is no such line" '[ $? -eq 0 ] && ! grep -q "nmap is not installed. The service" "$T/nm.out"'
 ( . "$BOOT"; has_nmap() { false; }; main -u --offline "$R" --prefix "$F" --dry-run -y ) > "$T/nm.out" 2>&1
 check "uninstall never touches nmap" '[ $? -eq 0 ] && ! grep -qw "nmap" "$T/nm.out"'
+
+# the passwords from Wazuh's wazuh-install-files.tar, as its assisted installer
+# writes it: several users per kind, quoted values
+SRC="$T/pwsrc/wazuh-install-files"
+mkdir -p "$SRC"
+cat > "$SRC/wazuh-passwords.txt" <<'EOF'
+# Admin user for the web user interface and Wazuh indexer. Use this user to log in to Wazuh dashboard
+  indexer_username: 'admin'
+  indexer_password: 'Adm1n.P*ss''q'
+
+# Wazuh dashboard user for establish the connection with Wazuh indexer
+  indexer_username: 'kibanaserver'
+  indexer_password: 'kibana-pw'
+
+# Password for wazuh API user
+  api_username: 'wazuh'
+  api_password: 'wazuh-pw'
+
+# Password for wazuh-wui API user
+  api_username: 'wazuh-wui'
+  api_password: "Wui+Pw?x"
+EOF
+mkdir -p "$T/pw" "$T/plain"
+tar -cf "$T/pw/wazuh-install-files.tar" -C "$T/pwsrc" wazuh-install-files
+cp "$SRC/wazuh-passwords.txt" "$T/plain/"
+sed -i "s/Wui+Pw?x/WRONG-pw/" "$SRC/wazuh-passwords.txt"
+mkdir -p "$T/wrongpw"
+tar -cf "$T/wrongpw/wazuh-install-files.tar" -C "$T/pwsrc" wazuh-install-files
+rm -r "$T/pwsrc"
+ME="$(id -un)"
+MYHOME="$(getent passwd "$ME" | cut -d: -f6)"
+pwcreds() { creds "LOG=$T/pw.log; $1"; }
+found() { [ "$(got WAZUH_PASS)" = "Wui+Pw?x" ] && [ "$(got INDEXER_PASS)" = "Adm1n.P*ss'q" ]; }
+nosecret() { ! grep -qF -e "Wui+Pw" -e "Adm1n" -e "kibana-pw" "$T/pw.log" "$1"; }
+
+mkdir -p "$T/cwdir"
+for where in home root cwd; do
+  : > "$T/pw.log"
+  case "$where" in
+    home) dir="$F$MYHOME" ;;
+    root) dir="$F/root" ;;
+    cwd) dir="$T/cwdir" ;;
+  esac
+  mkdir -p "$dir"
+  cp "$T/pw/wazuh-install-files.tar" "$dir/"
+  (cd "$T/cwdir" && SUDO_USER="$ME" pwcreds 'YES=1') > "$T/pw.out" 2>&1
+  check "-y with no password flags: found in $where" '[ $? -eq 0 ] && found && grep -q "found in $dir/wazuh-install-files.tar" "$T/pw.log"'
+  check "the log and output name the file, never a password ($where)" 'nosecret "$T/pw.out"'
+  rm "$dir/wazuh-install-files.tar"
+done
+check "nothing from the tar was written to disk" '[ -z "$(find "$T" "$F" -name wazuh-passwords.txt -not -path "$T/plain/*")" ]'
+
+cp "$T/pw/wazuh-install-files.tar" "$F/root/"
+pwcreds 'YES=1 INDEXER_USER=kibanaserver WAZUH_USER=wazuh' > "$T/pw.out" 2>&1
+check "other users given by flag get their own passwords" '[ $? -eq 0 ] && [ "$(got WAZUH_PASS)" = wazuh-pw ] && [ "$(got INDEXER_PASS)" = kibana-pw ]'
+pwcreds 'YES=1 WAZUH_PASS=flag-pw' > "$T/pw.out" 2>&1
+check "a password flag beats the file" '[ $? -eq 0 ] && [ "$(got WAZUH_PASS)" = flag-pw ] && [ "$(got INDEXER_PASS)" = "Adm1n.P*ss'"'"'q" ]'
+printf '\n\n\n' | pwcreds '' > "$T/pw.out" 2>&1
+check "interactively Enter takes the found passwords" '[ $? -eq 0 ] && found'
+printf 'typed-w\ntyped-i\n\n' | pwcreds '' > "$T/pw.out" 2>&1
+check "interactively a typed password beats the found one" '[ $? -eq 0 ] && [ "$(got WAZUH_PASS)" = typed-w ] && [ "$(got INDEXER_PASS)" = typed-i ]'
+rm "$F/root/wazuh-install-files.tar"
+
+printf '%s\n\n\n\n' "$T/pw/wazuh-install-files.tar" | pwcreds '' > "$T/pw.out" 2>&1
+check "not found: the path to the tar is asked and used" '[ $? -eq 0 ] && found && grep -q "found in $T/pw/wazuh-install-files.tar" "$T/pw.log"'
+printf '%s\n\n\n\n' "$T/plain/wazuh-passwords.txt" | pwcreds '' > "$T/pw.out" 2>&1
+check "a plain wazuh-passwords.txt works too" '[ $? -eq 0 ] && found'
+printf '/nope\n%s\n\n\n\n' "$T/pw/wazuh-install-files.tar" | pwcreds '' > "$T/pw.out" 2>&1
+check "a wrong path is asked once more" '[ $? -eq 0 ] && found && grep -q "No Wazuh passwords found in /nope" "$T/pw.log"'
+printf '/nope\n/nope2\nwp\nip\n\n' | pwcreds '' > "$T/pw.out" 2>&1
+check "two wrong paths: the passwords are typed" '[ $? -eq 0 ] && [ "$(got WAZUH_PASS)" = wp ] && [ "$(got INDEXER_PASS)" = ip ]'
+printf '\nwp\nip\n\n' | pwcreds '' > "$T/pw.out" 2>&1
+check "Enter at the path question: the passwords are typed" '[ $? -eq 0 ] && [ "$(got WAZUH_PASS)" = wp ] && [ "$(got INDEXER_PASS)" = ip ]'
+cp "$T/wrongpw/wazuh-install-files.tar" "$F/root/"
+printf '\n\n\n\n\n\nright\n' | pwcreds '' > "$T/pw.out" 2>&1
+check "a found password that fails falls back to the prompt" '[ $? -eq 0 ] && grep -q "refused the user or password" "$T/pw.log" && [ "$(got WAZUH_PASS)" = right ]'
+pwcreds 'YES=1' > "$T/pw.out" 2>&1
+check "under -y a found password that fails stops" '[ $? -ne 0 ] && grep -q "the Wazuh API login failed" "$T/pw.out"'
+rm "$F/root/wazuh-install-files.tar"
 
 if command -v shellcheck > /dev/null; then
   check "shellcheck" 'shellcheck -x "$BOOT" "$HERE/build-release.sh" "$0"'

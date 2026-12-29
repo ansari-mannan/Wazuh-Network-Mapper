@@ -3,6 +3,7 @@
 - [CODE_TOUR.md](CODE_TOUR.md): the parts of the system and their files, how data moves through a scan, the stages in order, and every class.
 - [DECISIONS.md](DECISIONS.md): design decisions agreed with the team (liveness interval, the TLS warning, CI).
 - [RELEASING.md](RELEASING.md): how to cut a release for `ntm-install.sh`.
+- [OPERATIONS.md](OPERATIONS.md): installing a self-built zip, scheduled scans and history, SNMP credential order, the NVD key, refreshing the threat feeds.
 
 ## archive/
 

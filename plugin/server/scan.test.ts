@@ -3,12 +3,14 @@ import os from 'os';
 import path from 'path';
 import * as history from './history';
 import { saveNvdKey } from './nvdKey';
+import { defineRoutes } from './routes';
 
 const NVD_KEY = '01234567-89ab-cdef-0123-456789abcdef';
 import {
   appendTail,
   failureMessage,
   getScan,
+  nmapStatus,
   latestStage,
   nvdKeyOf,
   onPath,
@@ -168,6 +170,54 @@ describe('onPath', () => {
     expect(onPath('notexec', dir)).toBe(false);
     expect(onPath('nmap', '/nonexistent')).toBe(false);
     expect(onPath('nmap', '')).toBe(false);
+  });
+});
+
+describe('nmap', () => {
+  const fakeNmap = () => {
+    const dir = mkdtempSync(path.join(os.tmpdir(), 'vm-nmap-'));
+    writeFileSync(path.join(dir, 'nmap'), '#!/bin/sh\necho "Nmap version 7.94SVN ( https://nmap.org )"\n', { mode: 0o755 });
+    return dir;
+  };
+  const routes = (graphDir: string) => {
+    const handlers: Record<string, any> = {};
+    const add = (method: string) => (cfg: { path: string }, h: any) => (handlers[`${method} ${cfg.path}`] = h);
+    const router = { get: add('GET'), post: add('POST'), delete: add('DELETE'), put: add('PUT') } as any;
+    const logger = { info: jest.fn(), warn: jest.fn(), debug: jest.fn() } as any;
+    const config = { backendDir: graphDir, graphPath: path.join(graphDir, 'graph.json'), pythonBin: process.execPath, liveness: {}, seeds: [] };
+    defineRoutes(router, config as any, logger);
+    const response = {
+      ok: ({ body }: any) => ({ status: 200, body }),
+      accepted: ({ body }: any) => ({ status: 202, body }),
+      badRequest: ({ body }: any) => ({ status: 400, body }),
+      customError: ({ statusCode, body }: any) => ({ status: statusCode, body }),
+    };
+    return (route: string, req: any) => handlers[route]({}, req, response);
+  };
+  const realPath = process.env.PATH;
+  afterEach(() => (process.env.PATH = realPath));
+
+  it('reports nmap and its version when it is on the PATH, and missing when not', async () => {
+    expect(await nmapStatus(true, fakeNmap())).toEqual({ available: true, version: '7.94SVN' });
+    expect(await nmapStatus(true, '/nonexistent')).toEqual({ available: false, version: null });
+  });
+
+  it('is a route, and Check again (refresh) sees a change at once', async () => {
+    const call = routes(mkdtempSync(path.join(os.tmpdir(), 'vm-nmap-')));
+    process.env.PATH = '/nonexistent';
+    expect(await call('GET /api/vulnmapper/nmap', { query: { refresh: true } })).toEqual({ status: 200, body: { available: false, version: null } });
+    process.env.PATH = fakeNmap();
+    expect((await call('GET /api/vulnmapper/nmap', { query: { refresh: true } })).body).toEqual({ available: true, version: '7.94SVN' });
+  });
+
+  it('refuses a scan that asks for nmap when it is missing, and starts nothing', async () => {
+    const call = routes(mkdtempSync(path.join(os.tmpdir(), 'vm-nmap-')));
+    process.env.PATH = '/nonexistent';
+    await nmapStatus(true);
+    const res = await call('POST /api/vulnmapper/scan', { body: { nmapUnmanaged: true } });
+    expect(res.status).toBe(400);
+    expect(res.body.message).toContain('nmap is not installed on the Wazuh server');
+    expect(getScan().status).not.toBe('running');
   });
 });
 

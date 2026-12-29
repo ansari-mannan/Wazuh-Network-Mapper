@@ -24,6 +24,7 @@ import { ScanStatus } from './ScanStatus';
 import { ScheduledScans } from './ScheduledScans';
 import { ScanHistory } from './ScanHistory';
 import { NvdKey } from './NvdKey';
+import { NmapMissing, useNmap } from './Nmap';
 
 // The optional active checks, in the order shown; what each sends, in one sentence.
 const ACTIVE_CHECKS: Array<{ key: keyof ActiveChecks; label: string; help: string; testSubj: string }> = [
@@ -48,7 +49,7 @@ const ACTIVE_CHECKS: Array<{ key: keyof ActiveChecks; label: string; help: strin
   {
     key: 'nmapUnmanaged',
     label: 'Service-scan unmanaged hosts with nmap',
-    help: 'Actively connects to and probes the discovered unmanaged hosts (nmap -sV: open ports and service versions, then NVD for potential CVEs). Never managed hosts or network devices. nmap must be installed on the dashboard server.',
+    help: 'Actively connects to and probes the discovered unmanaged hosts (nmap -sV: open ports and service versions, then NVD for potential CVEs). Never managed hosts or network devices. nmap must be installed on the Wazuh server.',
     testSubj: 'vmNmapUnmanaged',
   },
 ];
@@ -62,9 +63,13 @@ export function ScanSettingsPage() {
   // Each switch starts from the server's default (vulnmapper.<key>, off) until
   // the user flips it.
   const [choices, setChoices] = useState<Partial<ActiveChecks>>({});
+  const { nmap, checking, checkAgain } = useNmap();
+  // without nmap the switch is off and disabled, whatever the default says
+  const nmapMissing = nmap?.available === false;
   const checks = Object.fromEntries(
     ACTIVE_CHECKS.map(({ key }) => [key, choices[key] ?? Boolean(scan?.defaults?.[key])])
   ) as ActiveChecks;
+  if (nmapMissing) checks.nmapUnmanaged = false;
   const running = scan?.status === 'running';
   // an automatic or scheduled scan, which Run scan may stop; a manual one keeps the form locked
   const background = running && (scan?.trigger === 'automatic' || scan?.trigger === 'scheduled');
@@ -140,16 +145,28 @@ export function ScanSettingsPage() {
             </EuiText>
             <EuiSpacer size="s" />
             {ACTIVE_CHECKS.map(({ key, label, help, testSubj }) => (
-              <EuiFormRow key={key} helpText={help}>
+              <EuiFormRow
+                key={key}
+                helpText={
+                  key === 'nmapUnmanaged' && nmap?.version ? (
+                    <>
+                      {help} <span data-test-subj="vmNmapVersion">(nmap {nmap.version})</span>
+                    </>
+                  ) : (
+                    help
+                  )
+                }
+              >
                 <EuiSwitch
                   label={label}
                   checked={checks[key]}
                   onChange={(e) => setChoices({ ...choices, [key]: e.target.checked })}
-                  disabled={busy}
+                  disabled={busy || (key === 'nmapUnmanaged' && nmapMissing)}
                   data-test-subj={testSubj}
                 />
               </EuiFormRow>
             ))}
+            {nmapMissing && <NmapMissing checking={checking} onCheckAgain={checkAgain} />}
             {checks.nmapUnmanaged && (
               <EuiFormRow helpText="Off: a host nmap answered for in the last 24 hours reuses that answer (nmap-cache.json beside the graph). On: every host is scanned again.">
                 <EuiSwitch
@@ -160,17 +177,6 @@ export function ScanSettingsPage() {
                   data-test-subj="vmFreshServiceScan"
                 />
               </EuiFormRow>
-            )}
-            {checks.nmapUnmanaged && scan?.nmapAvailable === false && (
-              <EuiCallOut
-                size="s"
-                color="warning"
-                iconType="alert"
-                title="nmap is not installed on the dashboard server"
-                data-test-subj="vmNmapMissing"
-              >
-                <p>It is not on the server&apos;s PATH, so the service scan will be skipped. Install nmap there to use it.</p>
-              </EuiCallOut>
             )}
             <EuiSpacer size="m" />
             {offer && background && (

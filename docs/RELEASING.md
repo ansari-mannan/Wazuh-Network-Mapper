@@ -46,7 +46,7 @@ Or on github.com: Releases, Draft a new release, pick the tag, attach everything
 in `dist/`, publish. `releases/latest` ignores drafts and pre-releases, so only a
 published full release reaches users who do not pass `--version`.
 
-Check it on the lab server: `sudo bash ntm-install.sh -i --dry-run` finds the
+Check it on the lab server: `sudo bash ntm-install.sh -i --dry-run` (`--upgrade --dry-run` where it is installed) finds the
 release, picks the zip, checks the downloads and changes nothing.
 
 ## A new dashboard version
