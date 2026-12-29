@@ -5,7 +5,7 @@
 // is given: jsdom cannot measure or draw them.
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { act } from 'react-dom/test-utils';
+import { act, Simulate } from 'react-dom/test-utils';
 import { Router } from 'react-router-dom';
 import { createMemoryHistory, MemoryHistory } from 'history';
 
@@ -243,5 +243,53 @@ describe('filters', () => {
     expect(q('vmDrawer')!.textContent).toBe('pc1');
     expect(q('vmFilterPanel')).toBeNull();
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+  });
+});
+
+describe('search', () => {
+  const box = () => q('vmMapSearch') as HTMLInputElement;
+  const type = (value: string) => act(() => {
+    box().focus();
+    Simulate.change(box(), { target: { value } } as any);
+  });
+  const key = (k: string) => act(() => Simulate.keyDown(box(), { key: k }));
+  const results = () => Array.from(document.querySelectorAll('.vmMapSearch__result')).map((r) => r.textContent);
+
+  it('"/" goes to it; arrows and Enter pick a result, which opens its drawer; Esc clears', async () => {
+    await open();
+    act(() => { document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true })); });
+    expect(document.activeElement).toBe(box());
+    type('p');
+    expect(results().map((r) => r!.slice(0, 3))).toEqual(['pc1', 'pc2', 'pho', 'ap']);
+    key('ArrowUp');
+    expect(document.querySelector('[aria-selected="true"]')!.textContent).toBe('ap');
+    key('ArrowDown');
+    key('Enter');
+    expect(q('vmDrawer')!.textContent).toBe('pc1');
+    expect(results()).toEqual([]);
+    key('Escape');
+    expect(box().value).toBe('');
+  });
+
+  it('says when a filter hides the match, and shows it once picked, keeping the filter', async () => {
+    await open('/topology?os=windows');
+    type('172.20.30');
+    expect(results()[0]).toContain('hidden by filter: show');
+    click(document.querySelector('.vmMapSearch__result'));
+    expect(ids()).toEqual(['acc', 'core', 'pc1', 'pc2']);
+    expect(node('pc2').className).toBe('');
+    expect(q('vmDrawer')!.textContent).toBe('pc2');
+    expect(history.location.search).toBe('?os=windows');
+  });
+
+  it('moves to the node and pulses it', async () => {
+    await open();
+    const setCenter = jest.fn();
+    act(() => mockFlow.onInit({ getNode: node, setCenter, fitView: jest.fn() }));
+    type('E4-A7-A0-25-CE-AD');
+    key('Enter');
+    await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
+    expect(setCenter).toHaveBeenCalledTimes(1);
+    expect(node('pc1').className).toBe('vmPulse');
   });
 });

@@ -107,6 +107,11 @@
   }
   // a device kept only to connect what the filters show to the rest
   .react-flow__node.vmContext .nodeWrap { opacity: 0.4; }
+  // a search result, just moved to
+  .react-flow__node.vmPulse .node { animation: vmPulse 0.8s ease-out 3; }
+  @media (prefers-reduced-motion: reduce) {
+    .react-flow__node.vmPulse .node { animation: none; box-shadow: 0 0 0 6px $euiColorPrimary; }
+  }
   // on the route, though a filter leaves it out
   .react-flow__node.vmFilteredOut .node { opacity: 0.6; outline: 2px dashed $euiColorDarkShade; outline-offset: 8px; }
   .node__filtered {
@@ -198,6 +203,23 @@
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
   gap: $euiSizeXS $euiSizeM;
 }
+
+@keyframes vmPulse {
+  from { box-shadow: 0 0 0 0 $euiColorPrimary; }
+  to { box-shadow: 0 0 0 22px transparentize($euiColorPrimary, 1); }
+}
+
+// The search box and its results (SearchBox.tsx).
+.vmMapSearch { position: relative; width: 240px; }
+.vmMapSearch__results { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; width: 320px; max-width: 90vw; }
+.vmMapSearch__result, .vmMapSearch__none { padding: $euiSizeXS $euiSizeS; font-size: 13px; }
+.vmMapSearch__result {
+  cursor: pointer;
+  strong, span, em { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  span { font-size: 11px; color: $euiTextSubduedColor; }
+  em { font-size: 11px; color: $euiColorWarningText; }
+}
+.vmMapSearch__result--active { background: $euiColorLightestShade; }
 
 // The filters, left of the canvas; over it on a narrow screen.
 .vmMapBody { position: relative; display: flex; gap: $euiSizeS; height: 100%; }

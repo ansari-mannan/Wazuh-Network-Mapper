@@ -28,6 +28,7 @@ import { MapMode } from './placement';
 import { recall, remember } from '../../lib/mapStorage';
 import { hiddenKeyOf, offlineHosts } from './inactive';
 import { activeFilters, FilterChips, FilterPanel } from './FilterPanel';
+import { SearchBox } from './SearchBox';
 import { inferLinks, mapRoot } from './layout';
 import { NoScanYet } from '../layout/NoScanYet';
 
@@ -101,6 +102,7 @@ export function TopologyPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // hosts a search or the drawer led to, shown whatever the filters say until they change
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
+  const [focus, setFocus] = useState<{ id: string } | null>(null);
   const [panelOpen, setPanelOpen] = useState(() => recall<unknown>('filtersOpen', true) !== false);
   const [slideOpen, setSlideOpen] = useState(false);
   const view = useRef<TopologyViewHandle>(null);
@@ -166,6 +168,17 @@ export function TopologyPage() {
   return (
     <>
       <EuiFlexGroup alignItems="center" gutterSize="s" responsive={false} wrap>
+        <EuiFlexItem grow={false}>
+          <SearchBox
+            nodes={graph?.nodes || []}
+            disabled={!graph}
+            hiddenBy={(id) => (shown.get(id) ? null : 'hidden by filter')}
+            onPick={(id) => {
+              select(id);
+              setFocus({ id });
+            }}
+          />
+        </EuiFlexItem>
         <EuiFlexItem grow={false}>
           <EuiButton
             size="s"
@@ -266,6 +279,7 @@ export function TopologyPage() {
                 graph={graph}
                 selectedId={selectedId}
                 onSelect={setSelectedId}
+                focus={focus}
                 mode={mode}
                 shown={shown}
                 offline={offlineIds}

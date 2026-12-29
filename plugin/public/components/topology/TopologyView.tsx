@@ -17,8 +17,9 @@ import ReactFlow, {
   useNodesState,
 } from 'react-flow-renderer';
 import { GraphResponse } from '../../../common';
-import { LayoutEdge } from './layout';
+import { LayoutEdge, NODE_H, NODE_W } from './layout';
 import { BaseLayout, Crowded, MapMode, placedLinks, treeBase, vlanBase } from './placement';
+import { DRAWER_WIDTH } from '../../lib/faceplate';
 import { Shown } from '../../lib/mapFilters';
 import { recallPositions, rememberPositions } from '../../lib/mapStorage';
 import { highlightClass, RouteEntry, routeArrows, routeMarks } from './highlight';
@@ -30,6 +31,9 @@ import { useHoverTip } from '../layout/HoverTip';
 import { entryPortsText } from '../../lib/attackPaths';
 
 const nodeTypes = { device: CustomNode, box: BoxNode };
+
+const FOCUS_ZOOM = 1.1;
+const PULSE_MS = 2400;
 
 const NONE = new Set<string>();
 const NO_CROWDS: Crowded = new Map();
@@ -212,6 +216,8 @@ interface TopologyViewProps {
   graph: GraphResponse;
   onSelect: (nodeId: string | null) => void;
   selectedId: string | null;
+  /** the node to move to and pulse (a search result); a new object each time */
+  focus?: { id: string } | null;
   /** the tree, or the VLAN view */
   mode?: MapMode;
   /** the nodes left on the map and why (lib/mapFilters.ts); absent: all of them */
@@ -289,7 +295,7 @@ function useBaseLayout(graph: GraphResponse, mode: MapMode, offline: Set<string>
 
 export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
   (
-    { graph, onSelect, selectedId, mode = 'tree', shown, offline = NONE, highlightKey = '', passKey = '', routeKey = '', entry },
+    { graph, onSelect, selectedId, focus, mode = 'tree', shown, offline = NONE, highlightKey = '', passKey = '', routeKey = '', entry },
     ref
   ) => {
     const highlight = useMemo(
@@ -409,6 +415,29 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
       onNodesChange(changes);
     };
 
+    // Move to a search result once it is on the canvas, and pulse its outline.
+    const [pulsing, setPulsing] = useState<string | null>(null);
+    const focused = useRef<{ id: string } | null>(null);
+    useEffect(() => {
+      if (!focus || focused.current === focus || !base) return;
+      const frame = window.requestAnimationFrame(() => {
+        const n = instance.current?.getNode(focus.id);
+        if (!n) return;
+        focused.current = focus;
+        const { x, y } = n.positionAbsolute || n.position;
+        // left of the middle, so the drawer it opens does not cover it
+        const aside = window.innerWidth > 2 * DRAWER_WIDTH ? DRAWER_WIDTH / 2 / FOCUS_ZOOM : 0;
+        instance.current!.setCenter(x + NODE_W / 2 + aside, y + NODE_H / 2, { zoom: FOCUS_ZOOM, duration: 500 });
+        setPulsing(focus.id);
+      });
+      return () => window.cancelAnimationFrame(frame);
+    }, [focus, base, placed, shown]);
+    useEffect(() => {
+      if (!pulsing) return;
+      const timer = window.setTimeout(() => setPulsing(null), PULSE_MS);
+      return () => window.clearTimeout(timer);
+    }, [pulsing]);
+
     // How each node left on the map looks. Spotlight one route (highlight.ts):
     // its nodes ringed and numbered in travel order, every node off it faded.
     // A filter never hides a route's nodes, only marks them. A box goes with
@@ -423,6 +452,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
           highlightClass(p.id, highlight, passThrough, marks),
           why === 'context' && 'vmContext',
           why === 'route' && 'vmFilteredOut',
+          p.id === pulsing && 'vmPulse',
         ].filter(Boolean).join(' ');
         const route = (highlight && marks?.get(p.id)) || undefined;
         const chip = (highlight && !loop && p.id === entryAt && entryText) || undefined;
@@ -433,7 +463,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
         if (p.type === 'box' && inBox.has(p.id)) out.set(p.id, { className: '', data: { ...p, showing: inBox.get(p.id) } as any });
       }
       return out;
-    }, [placed, shown, highlight, passThrough, marks, loop, entryAt, entryText]);
+    }, [placed, shown, highlight, passThrough, marks, loop, entryAt, entryText, pulsing]);
 
     if (!graph.nodes || graph.nodes.length === 0) {
       return <div className="empty">The graph is empty (0 nodes).</div>;
