@@ -9,7 +9,6 @@ import {
   EuiCallOut,
   EuiFlexGroup,
   EuiFlexItem,
-  EuiFormRow,
   EuiIconTip,
   EuiLoadingSpinner,
   EuiPanel,
@@ -84,22 +83,27 @@ const REPLACE: OptionText = {
   detail: 'When on, a scan that reaches no network device still replaces the map, which then shows hosts only.',
 };
 
+/** Where the crawl starts, in one line: the gateway, or the addresses in vulnmapper.seeds. */
+export function startLine(seeds: string[]): string {
+  const last = seeds[seeds.length - 1];
+  const named = seeds.length > 1 ? `${seeds.slice(0, -1).join(', ')} and ${last}` : last;
+  return `Starts at ${named || "the server's gateway"} and follows the cables from there.`;
+}
+
 function OptionCard({ title, subtitle, testSubj, children }: { title: string; subtitle?: string; testSubj: string; children: ReactNode }) {
   return (
-    <EuiFlexItem>
-      <EuiPanel paddingSize="m" data-test-subj={testSubj}>
-        <EuiTitle size="xs">
-          <h2>{title}</h2>
-        </EuiTitle>
-        {subtitle && (
-          <EuiText size="xs" color="subdued">
-            <p>{subtitle}</p>
-          </EuiText>
-        )}
-        <EuiSpacer size="m" />
-        {children}
-      </EuiPanel>
-    </EuiFlexItem>
+    <EuiPanel paddingSize="m" data-test-subj={testSubj}>
+      <EuiTitle size="xs">
+        <h2>{title}</h2>
+      </EuiTitle>
+      {subtitle && (
+        <EuiText size="xs" color="subdued">
+          <p>{subtitle}</p>
+        </EuiText>
+      )}
+      <EuiSpacer size="m" />
+      {children}
+    </EuiPanel>
   );
 }
 
@@ -191,26 +195,8 @@ export function ScanSettingsPage() {
         <EuiSpacer size="m" />
         <ScanStatus scan={scan} hasGraph={!!graph} />
         <EuiSpacer size="m" />
-        <EuiFlexGroup gutterSize="m">
+        <div className="vmScanCards">
           <OptionCard title="Scan scope" testSubj="vmCardScope">
-            <EuiFormRow
-              label={
-                <>
-                  Where the crawl starts{' '}
-                  <EuiIconTip
-                    type="iInCircle"
-                    color="subdued"
-                    aria-label="More about where the crawl starts"
-                    content="The setting is vulnmapper.seeds in opensearch_dashboards.yml. Without it the scan starts from the server's default gateway and LLDP neighbours."
-                  />
-                </>
-              }
-              helpText="An admin sets this on the server."
-            >
-              <EuiText size="s" data-test-subj="vmSeeds">
-                {seeds.length ? seeds.join(', ') : "The server's gateway and neighbours"}
-              </EuiText>
-            </EuiFormRow>
             <OptionSwitch
               text={SKIP_WIFI}
               checked={skipWifiClients}
@@ -219,6 +205,18 @@ export function ScanSettingsPage() {
               data-test-subj="vmSkipWifiClients"
             />
             <OptionSwitch text={REPLACE} checked={replaceEmpty} onChange={setReplaceEmpty} disabled={busy} data-test-subj="vmReplaceEmpty" />
+            <EuiSpacer size="m" />
+            <EuiText size="xs" color="subdued">
+              <p>
+                <span data-test-subj="vmSeeds">{startLine(seeds)}</span>{' '}
+                <EuiIconTip
+                  type="iInCircle"
+                  color="subdued"
+                  aria-label="More about where the scan starts"
+                  content="An admin can change the starting point with vulnmapper.seeds in opensearch_dashboards.yml."
+                />
+              </p>
+            </EuiText>
           </OptionCard>
           <OptionCard title="Active checks" subtitle="Off by default" testSubj="vmCardChecks">
             {ACTIVE_CHECKS.map((check) => checkSwitch(check))}
@@ -240,7 +238,7 @@ export function ScanSettingsPage() {
               </EuiText>
             )}
           </OptionCard>
-        </EuiFlexGroup>
+        </div>
         <EuiSpacer size="l" />
         <ResetSection />
       </>
@@ -263,7 +261,7 @@ export function ScanSettingsPage() {
   };
 
   return (
-    <>
+    <div className="vmScanSettings">
       <EuiTabs>
         {(Object.keys(TABS) as Tab[]).map((id) => (
           <EuiTab
@@ -288,6 +286,6 @@ export function ScanSettingsPage() {
       <div role="tabpanel" id="vmScanTabPanel" aria-labelledby={`vmScanTab-${tab}`}>
         {content[tab]()}
       </div>
-    </>
+    </div>
   );
 }

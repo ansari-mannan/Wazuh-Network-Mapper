@@ -29,6 +29,7 @@ import { DeviceDetail } from './DeviceDetail';
 import { MapLegend } from './MapLegend';
 import { crowdedSwitches, MapMode } from './placement';
 import { recall, remember } from '../../lib/mapStorage';
+import { useWindowWidth } from '../../lib/windowWidth';
 import { formatTime } from '../scan/ScanStatus';
 import { hiddenKeyOf, offlineHosts } from './inactive';
 import { activeFilters, FilterChips, FilterPanel } from './FilterPanel';
@@ -74,16 +75,6 @@ function useFillHeight() {
 // Below this window width the filters slide over the map instead of beside it.
 const NARROW = 900;
 const PANEL_WIDTH = 240;
-
-function useWindowWidth() {
-  const [width, setWidth] = useState(window.innerWidth);
-  useEffect(() => {
-    const update = () => setWidth(window.innerWidth);
-    window.addEventListener('resize', update);
-    return () => window.removeEventListener('resize', update);
-  }, []);
-  return width;
-}
 
 // The query parameters of "Show on map" (Attack paths).
 const ROUTE_PARAMS = ['highlight', 'pass', 'route', 'entry', 'entryVlan', 'ports'];

@@ -1,2 +1,20 @@
-// Run a scan: its bar stays in view while scrolling (RunBar.tsx sets its top).
-.vmRunBar { position: sticky; z-index: $euiZLevel2; }
+// Scan settings: the page never scrolls sideways (clip, unlike hidden, leaves
+// the pinned bar pinned).
+.vmScanSettings { overflow-x: clip; }
+
+// Run a scan: its bar stays in view while scrolling (RunBar.tsx sets where).
+.vmRunBar--pinned { position: sticky; z-index: $euiZLevel2; }
+
+// The cards of options: as many side by side as the page has room for, which a
+// docked side menu makes much less than the window. Nothing sticks out of them.
+.vmScanCards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: $euiSize;
+
+  > *, .euiFlexItem { min-width: 0; }
+  .euiSwitch { max-width: 100%; }
+  .euiSwitch__label { white-space: normal; }
+  .euiCallOut .euiFlexGroup { flex-wrap: wrap; }
+  .euiCode { white-space: normal; }
+}

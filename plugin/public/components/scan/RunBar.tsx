@@ -1,11 +1,15 @@
-// The top of Run a scan, pinned while the page scrolls: the community for this
+// The top of Run a scan, pinned while the page scrolls on all but small screens: the community for this
 // scan, the button, and in short what is on the map and how the last scan went.
 import React, { ReactNode } from 'react';
 import { EuiButton, EuiFieldPassword, EuiFlexGroup, EuiFlexItem, EuiFormRow, EuiIconTip, EuiLoadingSpinner, EuiPanel, EuiText, EuiTextColor } from '@elastic/eui';
 import { GraphResponse, ScanState } from '../../../common';
 import { plural } from '../../lib/deviceCveText';
 import { fixedHeaderHeight } from '../../lib/pageHeader';
+import { useWindowWidth } from '../../lib/windowWidth';
 import { formatTime } from './ScanStatus';
+
+// on a small screen the bar would take most of it, so it scrolls with the page
+const PIN_ABOVE = 768;
 
 /** One line on the scan in progress or the last one. */
 function scanLine(scan: ScanState | null): string {
@@ -39,9 +43,10 @@ export function RunBar({ scan, graph, community, onCommunity, onRun, busy, child
 }) {
   const fallback = fallbackLine(scan, graph);
   // under the dashboard's fixed header, whose height it leaves free at the top of the page
+  const pinned = useWindowWidth() > PIN_ABOVE;
   const top = fixedHeaderHeight();
   return (
-    <EuiPanel paddingSize="m" className="vmRunBar" style={{ top }} data-test-subj="vmRunBar">
+    <EuiPanel paddingSize="m" className={pinned ? 'vmRunBar vmRunBar--pinned' : 'vmRunBar'} style={pinned ? { top } : undefined} data-test-subj="vmRunBar">
       <EuiFlexGroup gutterSize="l" alignItems="center">
         <EuiFlexItem grow={false}>
           <EuiFormRow

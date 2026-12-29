@@ -31,7 +31,7 @@ jest.mock('../../lib/scan', () => ({
 let mockGraph: any = null;
 jest.mock('../../lib/graph', () => ({ useGraph: () => ({ graph: mockGraph, fileTime: null, reload: async () => {} }) }));
 
-import { ScanSettingsPage, tabOf } from './ScanSettingsPage';
+import { ScanSettingsPage, startLine, tabOf } from './ScanSettingsPage';
 
 const page = () => (
   <Router history={mockServices.history}>
@@ -148,7 +148,12 @@ describe('tabs', () => {
 
   it('three cards hold the options, each with one plain line', () => {
     const options = (card: string) => Array.from(q(card).querySelectorAll('.euiSwitch__label')).map((l) => l.textContent);
-    expect(q('vmCardScope').contains(q('vmSeeds'))).toBe(true);
+    // the last thing on the scope card, as text
+    expect(q('vmCardScope').lastElementChild!.contains(q('vmSeeds'))).toBe(true);
+    expect(q('vmSeeds').textContent).toBe("Starts at the server's gateway and follows the cables from there.");
+    expect(q('vmCardScope').querySelectorAll('input')).toHaveLength(0);
+    // one grid sized by the page, not columns sized by the window
+    expect(q('vmCardScope').parentElement!.className).toBe('vmScanCards');
     expect(options('vmCardScope')).toEqual(['Skip Wi-Fi clients', 'Replace map if no device answers']);
     expect(q('vmCardChecks').textContent).toContain('Off by default');
     expect(options('vmCardChecks')).toEqual(['Try default SNMP names', 'Check telnet and web admin', 'Ask unmanaged hosts by SNMP']);
@@ -157,7 +162,7 @@ describe('tabs', () => {
     act(() => q('vmNmapUnmanaged').click());
     expect((q('vmFreshServiceScan') as HTMLButtonElement).disabled).toBe(false);
     const help = Array.from(root.querySelectorAll('.euiFormHelpText')).map((h) => h.textContent!);
-    expect(help).toHaveLength(9);
+    expect(help).toHaveLength(8);
     for (const line of help) expect(line).not.toMatch(/[;:()–—]| - /);
   });
 
@@ -190,4 +195,30 @@ describe('tabs', () => {
     render();
     expect(q('vmScanTab-run').contains(q('vmScanTabRunning'))).toBe(true);
   });
+});
+
+it('names the seeds the crawl starts at', () => {
+  expect(startLine(['172.20.40.1'])).toBe('Starts at 172.20.40.1 and follows the cables from there.');
+  expect(startLine(['a', 'b', 'c'])).toBe('Starts at a, b and c and follows the cables from there.');
+});
+
+it('pins the bar only above 768 px', () => {
+  const root = document.createElement('div');
+  const real = window.innerWidth;
+  const resize = (width: number) =>
+    act(() => {
+      Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
+      window.dispatchEvent(new Event('resize'));
+    });
+  mockServices.history.push('/scan?tab=run');
+  act(() => {
+    ReactDOM.render(page(), root);
+  });
+  const pinned = () => root.querySelector('[data-test-subj="vmRunBar"]')!.className.includes('vmRunBar--pinned');
+  resize(1024);
+  expect(pinned()).toBe(true);
+  resize(768);
+  expect(pinned()).toBe(false);
+  resize(real);
+  ReactDOM.unmountComponentAtNode(root);
 });
