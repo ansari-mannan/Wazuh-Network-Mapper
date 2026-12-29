@@ -6,6 +6,7 @@ import {
   EuiFlexGroup,
   EuiFlexItem,
   EuiHealth,
+  EuiLink,
   EuiPanel,
   EuiSpacer,
   EuiStat,
@@ -13,6 +14,8 @@ import {
   EuiTitle,
 } from '@elastic/eui';
 import { GraphResponse } from '../../../common';
+import { MapFilters, mapUrl } from '../../lib/mapFilters';
+import { useServices } from '../../lib/services';
 import { deviceStats, endpointStats, riskStats, Slice } from '../../lib/stats';
 import { plural } from '../../lib/deviceCveText';
 import { CONFIG_SEVERITIES, configFindingCounts, severityLabel } from '../../lib/checklistText';
@@ -21,6 +24,29 @@ import { RISK_META } from '../../lib/risk';
 import { tierTextColors } from '../../lib/theme';
 import { configSeverityColor } from '../topology/ConfigChecks';
 import { Donut } from './Donut';
+
+// A count that opens the map on just what it counts (plain text when that is nothing).
+function MapCount({ value, what, filters }: { value: number; what: string; filters?: MapFilters }) {
+  const { history } = useServices();
+  if (!value || !filters) return <>{value}</>;
+  const url = mapUrl(filters);
+  const [pathname, search] = url.split('?');
+  return (
+    <EuiLink
+      className="vmMapCount"
+      href={history.createHref({ pathname, search: `?${search}` })}
+      onClick={(e: React.MouseEvent) => {
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return; // a new tab or window: the href
+        e.preventDefault();
+        history.push(url);
+      }}
+      aria-label={`${value} ${what}: show on the map`}
+      title="Show on the map"
+    >
+      {value}
+    </EuiLink>
+  );
+}
 
 function SummaryPanel({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -52,7 +78,9 @@ function DonutWithLegend({ slices, caption }: { slices: Slice[]; caption: string
                 <span>{s.label}</span>
               </EuiHealth>
               <EuiText size="s">
-                <strong>{s.value}</strong>
+                <strong>
+                  <MapCount value={s.value} what={s.label} filters={s.filters} />
+                </strong>
               </EuiText>
             </div>
           ))
@@ -82,7 +110,7 @@ function ConfigPanel({ graph }: { graph: GraphResponse }) {
                 <EuiFlexItem key={k}>
                   <div className="vmRiskCount" style={{ borderColor: color === 'hollow' ? RISK_META.unscored.color : color }}>
                     <EuiStat
-                      title={config.counts[k]}
+                      title={<MapCount value={config.counts[k]} what={`${k} findings`} filters={{ finding: [k] }} />}
                       description={severityLabel(k === 'advisory' ? null : k)}
                       titleSize="m"
                       titleColor={color === 'hollow' ? 'default' : color}
@@ -120,7 +148,11 @@ function CoveragePanel({ graph }: { graph: GraphResponse }) {
       ) : (
         <>
           <EuiStat
-            title={`${coverage.managed} of ${coverage.hosts}`}
+            title={
+              <>
+                <MapCount value={coverage.managed} what="managed hosts" filters={{ agent: ['managed'] }} /> of {coverage.hosts}
+              </>
+            }
             description={coverageText(coverage)}
             titleSize="m"
             reverse
@@ -130,7 +162,8 @@ function CoveragePanel({ graph }: { graph: GraphResponse }) {
           <EuiText size="xs" color="subdued" data-test-subj="vmCoverageNote">
             {coverage.unmanaged > 0 && (
               <p>
-                {plural(coverage.unmanaged, 'unmanaged host')}: no agent reports their software, so their
+                <MapCount value={coverage.unmanaged} what="unmanaged hosts" filters={{ agent: ['unmanaged'] }} />{' '}
+                {coverage.unmanaged === 1 ? 'unmanaged host' : 'unmanaged hosts'}: no agent reports their software, so their
                 vulnerabilities are not known.
               </p>
             )}
@@ -173,7 +206,7 @@ export function SummaryPanels({ graph }: { graph: GraphResponse }) {
               <EuiFlexItem key={l.level}>
                 <div className="vmRiskCount" style={{ borderColor: l.color }}>
                   <EuiStat
-                    title={l.value}
+                    title={<MapCount value={l.value} what={`${l.label} assets`} filters={{ tier: [l.level.toLowerCase()] }} />}
                     description={l.label}
                     titleSize="m"
                     titleColor={tierTextColors[l.level]}
@@ -187,7 +220,13 @@ export function SummaryPanels({ graph }: { graph: GraphResponse }) {
           <EuiText size="xs" color="subdued" data-test-subj="vmRiskNote">
             <p>
               Assets by the tier of their most urgent finding, of {plural(risk.total, 'asset')}.
-              {risk.unassessed > 0 && ` ${risk.unassessed} Unassessed: nothing was found or looked up, which is not clean.`}
+              {risk.unassessed > 0 && (
+                <>
+                  {' '}
+                  <MapCount value={risk.unassessed} what="Unassessed assets" filters={{ tier: ['unassessed'] }} /> Unassessed: nothing
+                  was found or looked up, which is not clean.
+                </>
+              )}
               {risk.unrated > 0 && ` ${risk.unrated} Unrated: no CVSS score for their CVEs.`}
               {risk.notScored > 0 && ` ${risk.notScored} not scored: this graph was written before OVSS.`}
             </p>

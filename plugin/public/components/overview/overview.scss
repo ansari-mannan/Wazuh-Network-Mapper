@@ -24,3 +24,7 @@
   max-width: 220px;
   padding: 2px 0;
 }
+
+// a count that opens the map: keeps its tile's colour, underlined on hover
+.vmMapCount.euiLink { color: inherit; text-decoration: underline dotted; text-underline-offset: 3px; }
+.vmMapCount.euiLink:hover, .vmMapCount.euiLink:focus { text-decoration: underline; }

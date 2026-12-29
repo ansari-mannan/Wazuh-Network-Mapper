@@ -4,12 +4,15 @@ import { GraphResponse } from '../../common';
 import { TIER_META, tierCounts, TIERS } from './risk';
 import { STATUS_COLORS } from '../components/topology/nodeStyle';
 import { roleLabel } from './roleLabel';
+import { endpointState, MapFilters, roleOf } from './mapFilters';
 
 
 export interface Slice {
   label: string;
   value: number;
   color: string;
+  /** what shows these nodes on the map */
+  filters?: MapFilters;
 }
 
 function countBy<T>(items: T[], key: (item: T) => string): Map<string, number> {
@@ -41,6 +44,8 @@ export function deviceStats(graph: GraphResponse) {
     countBy(devices, (d) => roleLabel(d.role || 'unknown')),
     (_label, i) => palette[i % palette.length]
   );
+  const roles = new Map(devices.map((d) => [roleLabel(d.role || 'unknown'), roleOf(d)]));
+  for (const s of slices) s.filters = { role: [roles.get(s.label)!] };
   const responding = devices.filter((d) => (d.status || '').toLowerCase() === 'online').length;
   return { total: devices.length, responding, slices };
 }
@@ -64,9 +69,10 @@ export function endpointStats(graph: GraphResponse) {
   const palette = euiPaletteColorBlind();
   let extra = 0;
   const slices = toSlices(
-    countBy(endpoints, (e) => (e.stale ? 'stale' : (e.status || 'unknown').toLowerCase())),
+    countBy(endpoints, endpointState),
     (label) => ENDPOINT_STATUS_COLORS[label] || palette[extra++ % palette.length]
   );
+  for (const s of slices) s.filters = { state: [s.label] };
   return { total: endpoints.length, slices };
 }
 

@@ -28,7 +28,7 @@ export const DEFAULT_STATUS = ['up', 'discovered'];
 
 type Context = { liveness: LivenessResponse | null | undefined; wireless: Set<string> };
 
-const roleOf = (n: GraphNode): string => {
+export const roleOf = (n: GraphNode): string => {
   if (n.kind === 'endpoint') return 'host';
   const role = (n.role || '').toLowerCase();
   if (role === 'firewall') return 'router';
