@@ -15,6 +15,7 @@ import { elkLayout, ElkNode } from "./elk";
 //     textbook order. A firewall wired below an L2 switch will be drawn below it.
 export const NODE_W = 184;
 export const NODE_H = 84;
+const MAX_ANCHOR_LINKS = 400;
 
 type Adjacency = Map<string, Set<string>>;
 
@@ -252,7 +253,10 @@ export function layoutGraph(
     const anchors = nodes
       .filter((n) => tier.get(n.node_id) === maxTier && !onBottom.has(n.node_id))
       .map((n) => n.node_id);
-    const sources = anchors.length ? anchors : root != null ? [root] : [];
+    // each of these links costs dagre time: hosts times leaves is seconds on a
+    // big network, and a few anchors rank a host last just as well
+    const most = Math.max(1, Math.floor(MAX_ANCHOR_LINKS / bottomLane.length));
+    const sources = anchors.length ? anchors.slice(0, most) : root != null ? [root] : [];
     for (const id of bottomLane) for (const a of sources) ranking.push([a, id]);
   }
 

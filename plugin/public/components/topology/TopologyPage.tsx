@@ -56,13 +56,14 @@ function counts(graph: GraphResponse) {
 function useFillHeight() {
   const ref = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(480);
-  useLayoutEffect(() => {
-    const update = () => {
-      if (!ref.current) return;
-      const top = ref.current.getBoundingClientRect().top + window.scrollY;
-      setHeight(Math.max(360, window.innerHeight - top - 16));
-    };
-    update();
+  const update = () => {
+    if (!ref.current) return;
+    const top = ref.current.getBoundingClientRect().top + window.scrollY;
+    setHeight(Math.max(360, window.innerHeight - top - 16));
+  };
+  // after every render: the filter chips and a wrapping toolbar move the top
+  useLayoutEffect(update);
+  useEffect(() => {
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);

@@ -564,7 +564,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
             instance.current = rf;
           }}
           fitView
-          minZoom={0.15}
+          minZoom={0.05}
           nodesDraggable
           nodesConnectable={false}
           elementsSelectable
