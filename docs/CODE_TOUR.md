@@ -83,9 +83,10 @@ credential from the server environment only.
 | `nvd-cache.json`, `cve-records.json`, `kev.json`, `epss_scores-current.csv.gz` | a scan | NVD answers, CVE records (30 days; 1 day for not found), and the KEV and EPSS feeds (refreshed at most daily); all optional caches |
 | `recommendations.json` | the Recommendations page | each action's status |
 | `liveness.json` | the liveness check | each node's last liveness state, and the graph's `scan_time` it was made for |
-| `schedule.json` | `server/schedule.ts` | the schedule choice and the last scheduled run (time, result, message); never a credential. Read when the server starts, which re-arms the timer |
+| `schedule.json` | `server/schedule.ts` | the schedule choice (with its own Skip Wi-Fi clients) and the last scheduled run (time, result, message); never a credential. Read when the server starts, which re-arms the timer |
 | `history/index.json` | `server/history.ts` | one summary per archived scan, newest first: id, time, trigger, files, counts, `metadata.stages`. The newest 10 are kept |
 | `history/<id>/` | `server/history.ts` | copies of that scan's three output files; the folder is deleted when its entry is pruned |
+| `backups/reset-<time>/` | `server/reset.ts` | what a Reset scan data moved away; the newest 3 are kept |
 
 `GET /api/vulnmapper/history/:id/changes` returns one archived scan's files
 and the previous scan's; the id must have the history id format and be in the

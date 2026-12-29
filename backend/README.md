@@ -44,6 +44,11 @@ Useful options:
 - `--no-device-cves`, `--nvd-cache PATH`, `--nvd-budget SECONDS`: the device
   CVE stage (see "Device CVEs").
 - `--no-cve-vectors`: skip the CVE vector stage (see "How a CVE is reached").
+- `--skip-wifi-clients`: poll and draw access points without reading their
+  client tables. No Wi-Fi client is in the graph: a MAC the switches learned on
+  an access point's port is left out too, rather than drawn as a wired host.
+  Recorded as `metadata.scope` `{"wifi_clients": false}` and a `wifi_skipped`
+  warning.
 - `--no-checklist`, `--check-default-communities`, `--check-management-ports`:
   the configuration checks (see "Configuration checks").
 - `--no-name-lookup`, `--probe-unmanaged-snmp`: hosts without an agent (see

@@ -96,3 +96,36 @@ back to the browser, into a log or an API response: the page shows only where
 the key comes from, and "Test key" makes one NVD request and reports valid,
 invalid or unreachable. The file lives with the data, so the installer keeps
 it and `uninstall --purge` removes it.
+
+## D11. Wi-Fi clients can be left out of a scan, and the pages say so
+
+On a busy site the phones on the access points change with every scan and
+crowd the map. "Skip Wi-Fi clients" (`--skip-wifi-clients`, off by default)
+leaves the access points in and their clients out. Not reading the client table
+is not enough: the switch behind an access point learns the clients' MACs on
+that port, and they would come back as wired hosts, so unknown MACs on an
+access point's port are left out as well. The cost is a real wired machine
+plugged into an access point's second port, which is then missing.
+
+Leaving hosts out hides attack paths that start from them, so the graph records
+it and every page it affects carries a note. It is a note, not a warning: the
+owner chose it. The schedule has its own switch, because a manual scan with
+the clients in should not change what the schedule does. An automatic rescan
+follows the graph it replaces, and liveness ignores client lists for such a
+graph; otherwise every phone would look new and start a rescan.
+
+## D12. Reset scan data moves the files, and keeps what the owner set up
+
+Starting over meant deleting files by hand on the server, knowing which. The
+reset takes only what scans and the pages about them produced. Protected
+assets, the schedule and the NVD key are the owner's work, and the caches only
+make the next scan faster, so they stay. The scan history is asked about, off
+by default.
+
+The files are renamed into one folder first, with or without a backup, so a
+failure half way can put them back and no page sees half a scan. The backup is
+on by default and the 3 newest are kept, so it does not grow without end. RESET
+must be typed, and the server checks the word too. It holds the scan lock and is
+refused, not queued, while anything writes the files. A liveness pass in
+progress is not a reason to refuse (there is one every interval): it finds the
+graph gone and saves nothing.

@@ -59,6 +59,37 @@ The history is kept in `history/` beside the graph. Like the graph, it holds MAC
 addresses and serial numbers, so keep it out of version control (`.gitignore`
 covers `data/history/` and `data/schedule.json`).
 
+## Skipping Wi-Fi clients
+
+On a site where phones and laptops come and go, "Skip Wi-Fi clients" on Scan
+settings keeps them off the map. Access points are still scanned. The cost: a
+Wi-Fi client is not checked, and attack paths that start from one are not
+found; the Attack paths page says so. Scheduled scans have their own switch on
+the Schedule tab. See [DECISIONS.md](DECISIONS.md), D11.
+
+## Resetting the scan data
+
+Scan settings, Danger zone, "Reset scan data" empties the map, the reports, the
+liveness state and the recommendation statuses, and on request the scan
+history. Protected assets, the schedule, the saved NVD key, the caches and the
+env file stay. See [DECISIONS.md](DECISIONS.md), D12.
+
+Unless the backup is turned off, the old files are in
+`/var/lib/vulnmapper/backups/reset-<UTC time>/` (`data/backups/` on a
+development machine); the 3 newest are kept. To go back, with no scan running:
+
+```
+cd /var/lib/vulnmapper
+sudo cp -a backups/reset-<UTC time>/. .
+```
+
+If the history was reset too and scans have run since, that also puts the old
+`history/index.json` back; leave `history/` out of the copy to keep the new one.
+The backups hold MAC addresses and serial numbers like the graph. An upgrade
+and an uninstall leave them; an uninstall with `--purge` deletes them with the
+data folder. Each reset writes one line to the dashboard log, with the user's
+name when the security plugin gives it.
+
 ## Which SNMP credential a device answered
 
 A community typed in the scan form is tried first on every device, then the
@@ -70,7 +101,7 @@ scans use the server's settings only. See [DECISIONS.md](DECISIONS.md), D9.
 
 ## The NVD API key
 
-The key can be saved on Scan settings instead of in the env file. It is stored
+The key can be saved on Scan settings (Credentials) instead of in the env file. It is stored
 in `nvd-key` beside the graph (mode 600, gitignored as `data/nvd-key`), never
 shown again, and takes precedence over `NVD_API_KEY` from the environment while
 it is there. The installer keeps it; an uninstall with `--purge` removes it with

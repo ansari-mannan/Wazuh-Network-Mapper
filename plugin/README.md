@@ -10,9 +10,11 @@ as **Network Topology Mapper** and has:
 - **Topology map**: the graph as a tree or by VLAN, with search, filters,
   colour modes, a minimap and image export (see "The map"), and a detail flyout for each device or endpoint. A link between two devices shows
   each device's port next to that device; a host link shows the switch port.
-- **Scan settings**: run a scan with an SNMP community string (and,
-  optionally, three active checks that are off by default), follow its
-  status, and see where the current graph came from.
+- **Scan settings**, in tabs (`/scan?tab=run`, `schedule`, `credentials`,
+  `history` or `danger`): run a scan with an SNMP community string, optional
+  active checks and "Skip Wi-Fi clients", and follow its status; schedule
+  scans; the NVD API key and what the last scan connected with; the scan
+  history and the last scan stage by stage; and Reset scan data.
 - **Vulnerability report**: a ranked, exportable report of the CVEs and
   configuration findings per asset (see below).
 - **Recommendations**: a network-wide, prioritised and trackable action plan
@@ -69,7 +71,7 @@ Set these in `opensearch_dashboards.yml` (or the dev config below):
 `backendDir` and `graphPath` have no default; until they are set, the API
 returns an error saying which key is missing.
 
-An NVD API key is optional. Save one in the "NVD API key" box on Scan settings
+An NVD API key is optional. Save one in the "NVD API key" box on Scan settings, Credentials
 (stored in `nvd-key` beside the graph, mode 600; the browser only ever sees
 "Key set (saved here on <date>)", "Key from the server's environment" or "No
 key (slower lookups)"), or set `NVD_API_KEY` in the dashboard server's
@@ -242,6 +244,37 @@ The config keys above set where each switch starts. The scan request carries
 the switches' positions; an automatic rescan keeps the choices of the last
 scan.
 
+## Skip Wi-Fi clients
+
+Off by default. On, the scan runs with `--skip-wifi-clients`: access points are
+still polled and drawn, but no Wi-Fi client is in the graph, so neither are the
+attack paths that start from one. The graph says so (`metadata.scope`
+`{"wifi_clients": false}` and a `wifi_skipped` warning naming the access
+points), and a note appears on the scan result, the Overview, the Attack paths
+page and the map's Connection filter. The first such scan lists the clients
+as removed under "what changed". A Wi-Fi client with a Wazuh agent stays, since
+Wazuh reports it; it then hangs off the switch port of its access point.
+
+The scan form and the schedule each have their own switch (the schedule's is
+saved in `schedule.json`). An automatic rescan does as the scan of the current
+graph did, and the liveness check does not read client lists for such a graph.
+
+## Reset scan data
+
+Scan settings, Danger zone. The button opens a dialog that lists what goes and
+what stays, and works once RESET is typed.
+
+| Deleted | Kept |
+|---|---|
+| `graph.json`, `vulnerabilities.json`, `attack_paths.json`, `liveness.json`, `recommendations.json` | `targets.json` (protected assets), `schedule.json`, `nvd-key` |
+| `history/`, only with "Also delete scan history" | `history/` otherwise; every cache; the server's settings and credentials |
+
+"Keep a backup copy" (on by default) moves the files to
+`backups/reset-<UTC time>/` beside the graph; the 3 newest are kept. The reset
+is refused while a scan, a recompute or a rescore runs, and while a finished
+scan's CVE records are still arriving. Afterwards every page shows its empty
+state, liveness pauses until a scan writes a graph, and the schedule goes on.
+
 ## Vulnerability report
 
 The **Vulnerability report** page turns the three files a scan produces
@@ -353,7 +386,7 @@ pass only on Linux or macOS, where the dashboard server runs.
 | Route | Purpose |
 |---|---|
 | `GET /api/vulnmapper/graph` | the current graph; file time in the `x-vulnmapper-graph-mtime` header |
-| `POST /api/vulnmapper/scan` | start a scan; body `{ "community"?: string, "checkDefaultCommunities"?: boolean, "checkManagementPorts"?: boolean, "probeUnmanagedSnmp"?: boolean, "nmapUnmanaged"?: boolean, "replaceEmpty"?: boolean, "freshServiceScan"?: boolean, "preempt"?: boolean }` (each switch defaults to its `vulnmapper.*` key); 409 if one is running. A scan whose crawl polled no device (its graph has a `crawl_empty` warning) fails and keeps the current map when that map has devices, unless `replaceEmpty` is true. `freshServiceScan` (with `nmapUnmanaged`) scans every host again instead of reusing a day-old nmap answer. `preempt` first stops a running automatic or scheduled scan (SIGTERM, SIGKILL after 10 s, its temp files discarded before the lock is freed; logged, not counted as failed); a running manual scan is never stopped and the answer is 409 |
+| `POST /api/vulnmapper/scan` | start a scan; body `{ "community"?: string, "checkDefaultCommunities"?: boolean, "checkManagementPorts"?: boolean, "probeUnmanagedSnmp"?: boolean, "nmapUnmanaged"?: boolean, "replaceEmpty"?: boolean, "freshServiceScan"?: boolean, "skipWifiClients"?: boolean, "preempt"?: boolean }` (each switch defaults to its `vulnmapper.*` key); 409 if one is running. A scan whose crawl polled no device (its graph has a `crawl_empty` warning) fails and keeps the current map when that map has devices, unless `replaceEmpty` is true. `freshServiceScan` (with `nmapUnmanaged`) scans every host again instead of reusing a day-old nmap answer. `preempt` first stops a running automatic or scheduled scan (SIGTERM, SIGKILL after 10 s, its temp files discarded before the lock is freed; logged, not counted as failed); a running manual scan is never stopped and the answer is 409 |
 | `GET /api/vulnmapper/nmap` | `{ available, version }`: whether nmap is on the PATH the scanner gets, and its version; cached for 60 s, `?refresh=true` checks again. `POST /api/vulnmapper/scan` refuses the nmap option (400) when it is missing |
 | `GET /api/vulnmapper/scan/status` | `idle`, `running` or `failed`, with a message, `stage` (the stage the scanner last announced, while running), `seeds` (`vulnmapper.seeds`), `refining` (a completed scan's scanner is still fetching CVE records; when any arrive the files are rescored under the scan lock, then it turns false) and `defaults: { checkDefaultCommunities, checkManagementPorts, probeUnmanagedSnmp, nmapUnmanaged }` for the scan form |
 | `GET /api/vulnmapper/liveness` | `{ enabled, intervalSeconds, checkedAt, nodes, graphMtime }`; `checkedAt` null and `nodes` empty when disabled or before the first pass; `graphMtime` is the graph file's modified time (null if there is none) |
@@ -361,8 +394,9 @@ pass only on Linux or macOS, where the dashboard server runs.
 | `GET /api/vulnmapper/attack-paths` | the computed `attack_paths.json` read from beside the graph; a missing file is returned as `{ metadata: { state: "absent" }, ... }` rather than an error |
 | `GET /api/vulnmapper/vulnerabilities` | the full per-asset CVE list (`vulnerabilities.json`) read from beside the graph, plus `org` (from `vulnmapper.reportOrg`); a missing file is returned as `{ metadata: { state: "absent" }, cves: {}, hosts: {}, org }` rather than an error |
 | `POST /api/vulnmapper/targets` | mark, re-rate or unmark one protected asset; body `{ "id": string, "importance": "high" \| "moderate" \| "low" \| null }` (null unmarks); updates `targets.json` beside the graph and runs `<pythonBin> -m vulnmapper.scoring.rescore --graph <graphPath>`, which rescores `graph.json` and `vulnerabilities.json` (importance is an OVSS input) from the cached threat data, never downloading, and recomputes `attack_paths.json` (with `--liveness <liveness.json>` when liveness is on); 409 while a scan or another update runs, with nothing saved |
-| `GET /api/vulnmapper/schedule` | the scan schedule: `{ frequency, dailyHour, lastRun, nextRun, timeZone }` (`frequency` is `off`, `15m`, `30m`, `1h`, `3h`, `6h`, `12h` or `daily`; times are ISO, shown in the server's `timeZone`) |
-| `POST /api/vulnmapper/schedule` | set the schedule; body `{ "frequency": ..., "dailyHour": 0-23 }`; saved atomically to `schedule.json` beside the graph and the timer re-armed. Scheduled scans run with every active check off and the SNMP credential from the server environment |
+| `GET /api/vulnmapper/schedule` | the scan schedule: `{ frequency, dailyHour, skipWifiClients, lastRun, nextRun, timeZone }` (`frequency` is `off`, `15m`, `30m`, `1h`, `3h`, `6h`, `12h` or `daily`; times are ISO, shown in the server's `timeZone`) |
+| `POST /api/vulnmapper/reset` | reset the scan data (see "Reset scan data"); body `{ "confirm": "RESET", "history"?: boolean (false), "backup"?: boolean (true) }`; returns `{ removed: [names], backup: folder or null }`. 400 without RESET, 409 with the reason while something writes the files; if a file cannot be moved, those already moved are put back (500) |
+| `POST /api/vulnmapper/schedule` | set the schedule; body `{ "frequency": ..., "dailyHour": 0-23, "skipWifiClients"?: boolean }` (left out: unchanged); saved atomically to `schedule.json` beside the graph and the timer re-armed. Scheduled scans run with every active check off and the SNMP credential from the server environment |
 | `GET /api/vulnmapper/settings/nvd-key` | `{ source: "saved" \| "env" \| "none", savedAt }`: where the NVD key in use comes from; never the key |
 | `POST /api/vulnmapper/settings/nvd-key` | save a key; body `{ "key": string }` (a 36-character UUID, else 400); written atomically to `nvd-key` beside the graph, mode 600; returns the status |
 | `DELETE /api/vulnmapper/settings/nvd-key` | remove the saved key (the environment's, if any, is used again); returns the status |
