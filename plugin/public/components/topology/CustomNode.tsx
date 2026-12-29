@@ -25,7 +25,7 @@ type Fold = { hosts: number; onToggle: () => void };
 export type TopologyNodeData = GraphNode & { route?: RouteMark; entry?: { short: string; full: string }; filteredOut?: boolean; colour: RiskBorder; fold?: Fold };
 export type TopologyFlowNode = Node<TopologyNodeData>;
 
-const END_TEXT = { start: 'Start', target: 'Target', both: 'Start · Target' };
+const END_TEXT = { start: 'Start', target: 'Target', both: 'Start and target' };
 
 // A node's step number and Start/Target tag on the route being shown.
 function RouteTags({ route }: { route?: RouteMark }) {
@@ -70,7 +70,7 @@ export function CustomNode({ data }: NodeProps<TopologyNodeData>) {
           borderWidth: data.colour.width,
           opacity: data.stale ? 0.55 : undefined,
         }}
-        title={`${label} · ${data.status || '?'} · ${ovssLine(data)}`}
+        title={`${label}, ${data.status || '?'}, ${ovssLine(data)}`}
       >
         <Handle type="target" position={Position.Top} className="handle" />
         <span className="node__dot" style={{ background: dot }} />
@@ -154,7 +154,7 @@ export function BoxNode({ id, data }: NodeProps<Placed & { showing: number }>) {
       <div className="mapBox__title">
         {data.title}
         {data.hosts &&
-          ` · ${data.showing < data.hosts.length ? `${data.showing} of ` : ''}${plural(data.hosts.length, 'host')}`}
+          `, ${data.showing < data.hosts.length ? `${data.showing} of ` : ''}${plural(data.hosts.length, 'host')}`}
       </div>
     </div>
   );

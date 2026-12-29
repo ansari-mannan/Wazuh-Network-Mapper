@@ -47,5 +47,5 @@ export function nvdToastLine(apiKey: boolean | null | undefined, storage: Store 
 export function nvdKeyStatus(apiKey: boolean | null | undefined): string {
   if (apiKey === true) return 'in use';
   if (apiKey === false) return 'not set';
-  return 'unknown (no device CVE lookup in this scan)';
+  return 'unknown, as this scan looked up no device CVEs';
 }

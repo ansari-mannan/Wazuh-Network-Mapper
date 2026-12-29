@@ -34,7 +34,7 @@ describe('routeMarks', () => {
     ]);
   });
 
-  it('tags a route that starts at its own target (its spare ports) Start · Target', () => {
+  it('tags a route that starts at its own target (its spare ports) Start and target', () => {
     expect(routeMarks(['device:l3'])).toEqual(new Map([['device:l3', { step: 1, end: 'both' }]]));
   });
 

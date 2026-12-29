@@ -1,4 +1,4 @@
-// Reset scan data (Scan settings, Danger zone): move what the scans produced
+// Reset scan data (Scan settings): move what the scans produced
 // out of the way, into a backup folder beside the graph, or delete it. What the
 // owner set up (protected assets, schedule, NVD key) and the caches stay.
 import { promises as fs } from 'fs';

@@ -2,7 +2,7 @@ import { conflictText, cvssSourceText, epssText, exposureText, ovssLine, threatF
 
 describe('ovssLine', () => {
   it('names the tier and score of an assessed node', () => {
-    expect(ovssLine({ risk_score: 6.125, node_tier: 'P1', ovss_status: 'assessed' })).toBe('P1 · OVSS 6.125');
+    expect(ovssLine({ risk_score: 6.125, node_tier: 'P1', ovss_status: 'assessed' })).toBe('P1, OVSS 6.125');
   });
 
   it('says why a node has no score, and that Unassessed is not clean', () => {
@@ -21,8 +21,8 @@ describe('finding details', () => {
   });
 
   it('names the CVSS source and version', () => {
-    expect(cvssSourceText({ cvss_src: 'CNA', cvss_ver: '3.1' })).toBe('CNA · v3.1');
-    expect(cvssSourceText({ cvss_src: 'tool', cvss_ver: '2.0' })).toBe('scanner · v2.0');
+    expect(cvssSourceText({ cvss_src: 'CNA', cvss_ver: '3.1' })).toBe('CNA v3.1');
+    expect(cvssSourceText({ cvss_src: 'tool', cvss_ver: '2.0' })).toBe('scanner v2.0');
     expect(cvssSourceText({ cvss_src: null })).toBe('');
   });
 
@@ -54,7 +54,7 @@ describe('tierReason', () => {
       { cve: 'CVE-2020-1', score: 5.1, tier: 'P1', kev: false, confidence: 'confirmed' },
       { cve: 'CVE-2017-6736', score: 8.575, tier: 'P0', kev: true, confidence: 'potential' },
     ]);
-    expect(r).toEqual({ line: 'P0 · 8.575 · driven by CVE-2017-6736 (CISA KEV)', rule: 'Score 8.575: P0 at 6.75 and above' });
+    expect(r).toEqual({ line: 'P0, 8.575, driven by CVE-2017-6736 (CISA KEV)', rule: 'Score 8.575: P0 at 6.75 and above' });
   });
 
   it('shows both CVEs when the score and the tier come from different ones', () => {
@@ -70,12 +70,12 @@ describe('tierReason', () => {
 
   it('says a potential finding was capped at P1', () => {
     const r = tierReason('P1', [{ cve: 'CVE-C', score: 7.2, tier: 'P1', kev: false, confidence: 'potential' }]);
-    expect(r).toEqual({ line: 'P1 · 7.2 · driven by CVE-C', rule: 'Potential finding, capped at P1' });
+    expect(r).toEqual({ line: 'P1, 7.2, driven by CVE-C', rule: 'Potential finding, capped at P1' });
   });
 
   it('explains a confirmed finding by its score band, and KEV lifting a low score', () => {
     expect(tierReason('P2', [{ cve: 'CVE-D', score: 3, tier: 'P2', confidence: 'confirmed' }])).toEqual({
-      line: 'P2 · 3 · driven by CVE-D',
+      line: 'P2, 3, driven by CVE-D',
       rule: 'Score 3: P2 at 2.5 and above',
     });
     expect(tierReason('P1', [{ cve: 'CVE-E', score: 2, tier: 'P1', kev: true, confidence: 'confirmed' }])?.rule).toBe(

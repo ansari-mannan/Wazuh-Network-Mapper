@@ -64,13 +64,13 @@ function Finding({ f }: { f: ConfigFinding }) {
         <p>
           {f.references.map((r, i) => (
             <React.Fragment key={`${r.rule_id}:${i}`}>
-              {i > 0 && ' · '}
+              {i > 0 && ', '}
               <EuiLink href={r.url} target="_blank" external title={r.title}>
                 {referenceText(r)}
               </EuiLink>
             </React.Fragment>
           ))}
-          {f.cwe && `${f.references.length ? ' · ' : ''}${f.cwe}`}
+          {f.cwe && `${f.references.length ? ', ' : ''}${f.cwe}`}
         </p>
       </EuiText>
     </EuiPanel>

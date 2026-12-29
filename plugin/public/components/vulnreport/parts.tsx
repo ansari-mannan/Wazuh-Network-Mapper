@@ -71,7 +71,7 @@ export function CveTable({ cves, cap, expandAll }: { cves: AssetCve[]; cap: numb
               <td><Chip color={SEV_META[c.severity].color} label={SEV_META[c.severity].label} /></td>
               <td>
                 {c.tier && c.tier !== 'Unrated' ? (
-                  <Chip color={TIER_META[c.tier].color} label={`${c.tier}${typeof c.score === 'number' ? ` · ${c.score}` : ''}`} />
+                  <Chip color={TIER_META[c.tier].color} label={`${c.tier}${typeof c.score === 'number' ? `, ${c.score}` : ''}`} />
                 ) : (
                   c.tier || '—'
                 )}
@@ -82,7 +82,7 @@ export function CveTable({ cves, cap, expandAll }: { cves: AssetCve[]; cap: numb
                 {c.cvss_src && <span className="vmCveSrc"> {cvssSourceText(c)}</span>}
                 {c.conflict === 1 && <span className="vmConflict" title={conflictText(c)} aria-label={conflictText(c)}> ≠</span>}
               </td>
-              <td>{c.tier ? `${c.kev ? 'KEV · ' : ''}${epssText(c.epss)}` : '—'}</td>
+              <td>{c.tier ? `${c.kev ? 'KEV, ' : ''}${epssText(c.epss)}` : '—'}</td>
               <td>{c.package || '—'}</td>
               <td>{c.confidence === 'confirmed' ? 'Confirmed' : 'Potential'}</td>
             </tr>
@@ -116,7 +116,7 @@ export function ConfigFindings({ node }: { node: GraphNode }) {
           <div key={f.id} className="vmConfigFinding">
             <div className="vmConfigFinding__head">
               <Chip color={f.severity ? SEV_META[f.severity].color : SEV_META.unknown.color} label={f.severity ? SEV_META[f.severity].label : 'Advisory'} />
-              <span className="vmConfigFinding__title">{f.title}{ref?.category ? ` · ${ref.category}` : ''}</span>
+              <span className="vmConfigFinding__title">{f.title}{ref?.category ? `, ${ref.category}` : ''}</span>
             </div>
             <div className="vmConfigFinding__why">
               <EuiText size="xs" color="subdued"><p>{f.why}</p></EuiText>

@@ -444,14 +444,14 @@ export function startScan({
         return end(
           'failed',
           "No device answered the community you entered or the server's SNMP settings, so the previous map was " +
-            'kept. Check the community and vulnmapper.seeds, or turn on "Replace the map even if no device answered".',
+            'kept. Check the community and vulnmapper.seeds, or turn on "Replace map if no device answers".',
           true
         );
       }
       return end(
         'failed',
         `The network crawl polled no device (${reason}), so the previous map was kept. Check the SNMP ` +
-          'credential and vulnmapper.seeds, or turn on "Replace the map even if no device answered".',
+          'credential and vulnmapper.seeds, or turn on "Replace map if no device answers".',
         true
       );
     }

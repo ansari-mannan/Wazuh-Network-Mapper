@@ -4,10 +4,10 @@ import { GraphNode, OvssFinding, ThreatFeeds, Tier } from '../../common';
 
 const num = (n: number) => String(Math.round(n * 1000) / 1000);
 
-/** "P1 · OVSS 6.125", "Unrated: …", "Unassessed: …", or a graph from before OVSS. */
+/** "P1, OVSS 6.125", "Unrated: …", "Unassessed: …", or a graph from before OVSS. */
 export function ovssLine(node: Pick<GraphNode, 'risk_score' | 'node_tier' | 'ovss_status' | 'ovss_reason'>): string {
   if (node.ovss_status === 'assessed' && node.node_tier && typeof node.risk_score === 'number') {
-    return `${node.node_tier} · OVSS ${num(node.risk_score)}`;
+    return `${node.node_tier}, OVSS ${num(node.risk_score)}`;
   }
   if (node.ovss_status === 'Unrated') return 'Unrated: none of its CVEs has a CVSS score';
   if (node.ovss_status === 'Unassessed') return `Unassessed: ${node.ovss_reason || 'no findings returned'}`;
@@ -33,7 +33,7 @@ export function tierRule(f: ScoredFinding): string {
 
 /**
  * Why a node has its tier, from its findings (highest score first or not):
- * "P0 · 8.575 · driven by CVE-… (CISA KEV)", or when the highest score and the
+ * "P0, 8.575, driven by CVE-… (CISA KEV)", or when the highest score and the
  * tier come from different CVEs, "Highest score 8.575 (CVE-…); tier P0 from
  * CVE-… (CISA KEV)". null when no listed finding carries the tier (a graph
  * made before top_cves was ordered by tier may not list a low-scoring setter).
@@ -47,7 +47,7 @@ export function tierReason(tier: Tier | null | undefined, findings: ScoredFindin
   const kev = setter.kev ? ' (CISA KEV)' : '';
   const line =
     setter === top
-      ? `${tier} · ${num(top.score as number)} · driven by ${setter.cve}${kev}`
+      ? `${tier}, ${num(top.score as number)}, driven by ${setter.cve}${kev}`
       : `Highest score ${num(top.score as number)} (${top.cve}); tier ${tier} from ${setter.cve}${kev}`;
   return { line, rule: tierRule(setter) };
 }
@@ -57,11 +57,11 @@ export function epssText(epss: number | null | undefined): string {
   return `EPSS ${Math.round((epss || 0) * 1000) / 10}%`;
 }
 
-/** Where the CVSS score OVSS used came from: "CNA · v3.1", "ADP · v4.0", "scanner · v3.1". */
+/** Where the CVSS score OVSS used came from: "CNA v3.1", "ADP v4.0", "scanner v3.1". */
 export function cvssSourceText(f: OvssFinding): string {
   if (!f.cvss_src) return '';
   const src = f.cvss_src === 'tool' ? 'scanner' : f.cvss_src;
-  return f.cvss_ver ? `${src} · v${f.cvss_ver}` : src;
+  return f.cvss_ver ? `${src} v${f.cvss_ver}` : src;
 }
 
 /** The marker's tooltip when a CNA/ADP score and the scanner's disagree. */

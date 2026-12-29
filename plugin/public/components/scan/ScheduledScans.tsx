@@ -1,11 +1,11 @@
 // Scheduled scans: how often the server scans on its own, when it next will,
 // and how the last scheduled scan went. Times are the dashboard server's.
 import React, { useCallback, useEffect, useState } from 'react';
-import { EuiCallOut, EuiFormRow, EuiPanel, EuiSelect, EuiSpacer, EuiText, EuiTitle } from '@elastic/eui';
+import { EuiCallOut, EuiFormRow, EuiIconTip, EuiPanel, EuiSelect, EuiSpacer, EuiText, EuiTitle } from '@elastic/eui';
 import { ScheduleFrequency, ScheduleResponse } from '../../../common';
 import { useServices } from '../../lib/services';
 import { useScan } from '../../lib/scan';
-import { SkipWifiSwitch } from './SkipWifiSwitch';
+import { OptionSwitch, SKIP_WIFI } from './OptionSwitch';
 
 const FREQUENCY_OPTIONS: Array<{ value: ScheduleFrequency; text: string }> = [
   { value: 'off', text: 'Off' },
@@ -28,7 +28,7 @@ export const serverTime = (iso: string, timeZone: string) =>
 
 /** The warning under the selector for a 15- or 30-minute schedule; durationMs is the last scan's, if known. */
 export function shortIntervalWarning(durationMs: number | null): string {
-  const took = durationMs !== null && durationMs >= 0 ? `; a scan takes about ${Math.round(durationMs / 1000)} s here` : '';
+  const took = durationMs !== null && durationMs >= 0 ? `. A scan takes about ${Math.round(durationMs / 1000)} s here` : '';
   return `Short intervals add SNMP and NVD load${took}`;
 }
 
@@ -78,8 +78,12 @@ export function ScheduledScans() {
       <EuiSpacer size="s" />
       <EuiText size="xs" color="subdued">
         <p>
-          Scheduled scans run with every active check off and take the SNMP credential from the dashboard
-          server&apos;s environment (SNMP_COMMUNITIES or SNMP_COMMUNITY), never from this form.
+          Scheduled scans use the server&apos;s community and run no active checks.{' '}
+          <EuiIconTip
+            type="iInCircle"
+            aria-label="More about scheduled scans"
+            content="The community comes from SNMP_COMMUNITIES or SNMP_COMMUNITY in the server's environment, never from one typed for a scan."
+          />
         </p>
       </EuiText>
       <EuiSpacer size="m" />
@@ -111,7 +115,8 @@ export function ScheduledScans() {
               />
             </EuiFormRow>
           )}
-          <SkipWifiSwitch
+          <OptionSwitch
+            text={SKIP_WIFI}
             checked={schedule.skipWifiClients}
             onChange={(skipWifiClients) => save({ skipWifiClients })}
             data-test-subj="vmScheduleSkipWifi"

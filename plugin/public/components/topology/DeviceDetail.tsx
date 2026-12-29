@@ -139,7 +139,7 @@ export function DeviceDetail({
               <h2 id="vmDetailTitle">{node.hostname || node.ip || node.node_id}</h2>
             </EuiTitle>
             <EuiText size="xs" color="subdued">
-              {node.role ? roleLabel(node.role, node.kind) : node.kind} · {node.discovery_method}{' '}
+              {node.role ? roleLabel(node.role, node.kind) : node.kind}, {node.discovery_method}{' '}
               {offline && <EuiBadge color="hollow">offline</EuiBadge>}
               {node.stale && <EuiBadge color="hollow">stale</EuiBadge>}
               {node.unmanaged && (

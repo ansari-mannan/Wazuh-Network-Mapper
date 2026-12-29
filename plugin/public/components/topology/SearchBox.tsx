@@ -88,7 +88,7 @@ export function SearchBox({ nodes, disabled, hiddenBy, onPick }: {
                 onClick={() => pick(n)}
               >
                 <strong>{n.hostname || n.ip || n.node_id}</strong>
-                <span className="vmMono">{[n.hostname && n.ip, n.mac].filter(Boolean).join(' · ')}</span>
+                <span className="vmMono">{[n.hostname && n.ip, n.mac].filter(Boolean).join(', ')}</span>
                 {why && <em>{why}: show</em>}
               </div>
             );

@@ -30,7 +30,7 @@ function FindingBadges({ step }: { step: AttackStep }) {
         <EuiFlexItem grow={false} key={f.id}>
           <EuiBadge color={f.severity ? RISK_META[f.severity].color : 'hollow'}>
             {f.title}
-            {f.severity ? ` · ${f.severity}` : ' · advisory'}
+            {f.severity ? `, ${f.severity}` : ', advisory'}
           </EuiBadge>
         </EuiFlexItem>
       ))}

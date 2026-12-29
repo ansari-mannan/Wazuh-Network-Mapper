@@ -16,11 +16,11 @@ export function bandOf(radio: string | null | undefined): string | null {
   return null;
 }
 
-/** "Wireless · OFFICE · 5 GHz (Dot11Radio1)"; the radio name alone when its band is unknown. */
+/** "Wireless, OFFICE, 5 GHz (Dot11Radio1)"; the radio name alone when its band is unknown. */
 export function wirelessText(ssid: string | null | undefined, radio: string | null | undefined): string {
   const band = bandOf(radio);
   const where = band ? `${band} (${radio})` : radio;
-  return ['Wireless', ssid, where].filter(Boolean).join(' · ');
+  return ['Wireless', ssid, where].filter(Boolean).join(', ');
 }
 
 /** Clients per radio of one access point, from its wireless links. */

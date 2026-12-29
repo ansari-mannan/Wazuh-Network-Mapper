@@ -28,10 +28,15 @@ function render(scan: ScanState) {
   return out;
 }
 
-it('is green when the typed community worked on every device', () => {
-  const box = render(done({ warnings: [], snmp: { entered: ['device:a', 'device:b'], server: [] } }));
-  expect(box.title).toBe('Last scan completed');
-  expect(box.className).toContain('euiCallOut--success');
+it('adds nothing to the bar when the scan went through, or one is running', () => {
+  const root = document.createElement('div');
+  for (const scan of [done({ warnings: [], snmp: { entered: ['device:a'], server: [] } }), done({ status: 'running' })]) {
+    act(() => {
+      ReactDOM.render(<ScanStatus scan={scan} hasGraph />, root);
+    });
+    expect(root.innerHTML).toBe('');
+  }
+  ReactDOM.unmountComponentAtNode(root);
 });
 
 it('is amber and names the devices when some fell back', () => {
@@ -72,6 +77,6 @@ it('says a failed scan kept the previous graph only when there is one', () => {
 it('notes skipped Wi-Fi clients without calling it a warning', () => {
   const box = render(done({ warnings: [{ type: 'wifi_skipped', access_points: ['AP1'] }] }));
   expect(box.title).toBe('Last scan completed');
+  expect(box.className).toContain('euiCallOut--success');
   expect(box.text).toContain('Wi-Fi clients were skipped in this scan.');
-  expect(render(done({ warnings: [] })).text).not.toContain('Wi-Fi');
 });

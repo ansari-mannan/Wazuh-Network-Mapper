@@ -34,9 +34,9 @@ describe('likelihoodLabel', () => {
   });
 
   it('shows the label with the value as a percentage', () => {
-    expect(likelihoodText(0.9)).toBe('Very likely · 90%');
-    expect(likelihoodText(0.6)).toBe('Likely · 60%');
-    expect(likelihoodText(0.18)).toBe('Unlikely · 18%');
+    expect(likelihoodText(0.9)).toBe('Very likely, 90%');
+    expect(likelihoodText(0.6)).toBe('Likely, 60%');
+    expect(likelihoodText(0.18)).toBe('Unlikely, 18%');
   });
 });
 
@@ -64,7 +64,7 @@ describe('stepText', () => {
     expect(stepText(step, upper)).toEqual({
       kind: 'weakness',
       heading: 'DEVICE:X',
-      detail: 'CVE-2006-4950 · low complexity',
+      detail: 'CVE-2006-4950, low complexity',
     });
   });
 
@@ -73,7 +73,7 @@ describe('stepText', () => {
     expect(stepText(step, upper)).toEqual({
       kind: 'misconfiguration',
       heading: 'DEVICE:X',
-      detail: 'Telnet enabled · check telnet-enabled',
+      detail: 'Telnet enabled, check telnet-enabled',
     });
   });
 
@@ -222,13 +222,13 @@ describe('physicalPathWalk', () => {
 describe('entryPortsText', () => {
   it('shows two ports and +N, the full list for the tooltip', () => {
     expect(entryPortsText(['Fa1/0/7', 'Fa1/0/8', 'Fa1/0/9', 'Fa1/0/10', 'Fa1/0/11'], 20)).toEqual({
-      short: 'Fa1/0/7, Fa1/0/8 +3 · VLAN 20',
-      full: 'Fa1/0/7, Fa1/0/8, Fa1/0/9, Fa1/0/10, Fa1/0/11 · VLAN 20',
+      short: 'Fa1/0/7, Fa1/0/8 +3 in VLAN 20',
+      full: 'Fa1/0/7, Fa1/0/8, Fa1/0/9, Fa1/0/10, Fa1/0/11 in VLAN 20',
     });
   });
 
   it('adds no +N when every port fits, and names no port when none is listed', () => {
-    expect(entryPortsText(['Fa0/9', 'Fa0/10'], 10).short).toBe('Fa0/9, Fa0/10 · VLAN 10');
-    expect(entryPortsText([], 10).short).toBe('spare ports · VLAN 10');
+    expect(entryPortsText(['Fa0/9', 'Fa0/10'], 10).short).toBe('Fa0/9, Fa0/10 in VLAN 10');
+    expect(entryPortsText([], 10).short).toBe('spare ports in VLAN 10');
   });
 });

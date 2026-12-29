@@ -10,11 +10,11 @@ as **Network Topology Mapper** and has:
 - **Topology map**: the graph as a tree or by VLAN, with search, filters,
   colour modes, a minimap and image export (see "The map"), and a detail flyout for each device or endpoint. A link between two devices shows
   each device's port next to that device; a host link shows the switch port.
-- **Scan settings**, in tabs (`/scan?tab=run`, `schedule`, `credentials`,
-  `history` or `danger`): run a scan with an SNMP community string, optional
-  active checks and "Skip Wi-Fi clients", and follow its status; schedule
-  scans; the NVD API key and what the last scan connected with; the scan
-  history and the last scan stage by stage; and Reset scan data.
+- **Scan settings**, in tabs (`/scan?tab=run`, `schedule`, `credentials`
+  or `history`): run a scan, with its options in three cards, the button and
+  status in a bar that stays in view, and Reset scan data folded away at the
+  bottom; schedule scans; the NVD API key and what the last scan connected
+  with; the scan history and the last scan stage by stage.
 - **Vulnerability report**: a ranked, exportable report of the CVEs and
   configuration findings per asset (see below).
 - **Recommendations**: a network-wide, prioritised and trackable action plan
@@ -58,10 +58,10 @@ Set these in `opensearch_dashboards.yml` (or the dev config below):
 | `vulnmapper.graphPath` | graph JSON the scanner output is written to and the UI reads |
 | `vulnmapper.pythonBin` | Python interpreter for the scanner (default `python3`) |
 | `vulnmapper.deviceCves` | look network devices' software up in NVD during a scan (default `true`; `false` starts scans with `--no-device-cves`) |
-| `vulnmapper.checkDefaultCommunities` | where the Scan settings switch "Also test factory-default SNMP names (public, private)" starts (default `false`); the switch's position is what a scan uses |
-| `vulnmapper.checkManagementPorts` | where the switch "Test whether telnet and web management answer on devices that do not report it" starts (default `false`); on, the scan runs with `--check-management-ports` |
-| `vulnmapper.probeUnmanagedSnmp` | where the switch "Ask unmanaged hosts for their identity over SNMP" starts (default `false`); on, the scan runs with `--probe-unmanaged-snmp` |
-| `vulnmapper.nmapUnmanaged` | where the switch "Service-scan unmanaged hosts with nmap" starts (default `false`); on, the scan runs with `--nmap-unmanaged`, which actively probes the discovered unmanaged hosts (nmap must be installed) |
+| `vulnmapper.checkDefaultCommunities` | where the Scan settings switch "Try default SNMP names" starts (default `false`); the switch's position is what a scan uses |
+| `vulnmapper.checkManagementPorts` | where the switch "Check telnet and web admin" starts (default `false`); on, the scan runs with `--check-management-ports` |
+| `vulnmapper.probeUnmanagedSnmp` | where the switch "Ask unmanaged hosts by SNMP" starts (default `false`); on, the scan runs with `--probe-unmanaged-snmp` |
+| `vulnmapper.nmapUnmanaged` | where the switch "Scan unmanaged hosts" starts (default `false`); on, the scan runs with `--nmap-unmanaged`, which actively probes the discovered unmanaged hosts (nmap must be installed) |
 | `vulnmapper.scanTimeoutSeconds` | a scan still running after this many seconds is stopped (SIGTERM, then SIGKILL 10 s later) and fails with "scan timed out", keeping the previous files (default `1800`, at least `60`) |
 | `vulnmapper.seeds` | IP addresses the network crawl starts from, each passed as `--seed` (default none: the dashboard server's default gateway and LLDP neighbours, which is often wrong in a container or on a separate management network); shown on the Scan settings page |
 | `vulnmapper.wazuhCard.enabled` | add a card for this plugin to the Wazuh Overview page (default `true`) |
@@ -73,8 +73,8 @@ returns an error saying which key is missing.
 
 An NVD API key is optional. Save one in the "NVD API key" box on Scan settings, Credentials
 (stored in `nvd-key` beside the graph, mode 600; the browser only ever sees
-"Key set (saved here on <date>)", "Key from the server's environment" or "No
-key (slower lookups)"), or set `NVD_API_KEY` in the dashboard server's
+"Key saved here on <date>", "Key from the server's environment" or "No
+key, so lookups are slower"), or set `NVD_API_KEY` in the dashboard server's
 environment (like `WAZUH_PASS`). A saved key beats the environment's. Either
 reaches the scanner and the rescore as `NVD_API_KEY` in the child's
 environment, never on the command line.
@@ -90,9 +90,9 @@ under `entered` and `server` (never a community). When a typed community fell
 back on any device, the graph carries `{"type": "snmp_fallback", "devices":
 [names]}`, shown in the scan-complete toast and the result box under Run
 scan (both "Scan completed with a warning", as for an empty crawl, a failed
-stage or invalid targets), on the Overview and on Scan settings ("SNMP:
-Community you entered: 3 of 5 devices · server settings: 2"; "Server settings
-on 5 devices" when none was typed). When
+stage or invalid targets), on the Overview and on Scan settings (under Credentials, "The
+community you typed, on 3 of 5 devices. The scan fell back to the server's on
+2."; "The server's community, on 5 devices" when none was typed). When
 no device answers either, the previous map is kept with "No device answered
 the community you entered or the server's SNMP settings".
 
@@ -127,7 +127,7 @@ report: it only changes what the map shows.
   findings, and the risk tier, which covers hosts and devices and keeps the
   devices linking them to the rest, faded. With a VLAN chosen, the devices
   none of its hosts is behind fade. Offline hosts are left out by the chip
-  "Status: Up, Discovered"; its ✕ brings them back. "PCs (9 · 4 shown)" means
+  "Status: Up, Discovered"; its ✕ brings them back. "PCs (9, 4 shown)" means
   other filters hide five. An attack route always shows in full,
   its filtered-out nodes marked "hidden by filter".
 - **Search** ("/"): name, IP, MAC in any notation, or node id. It also finds
@@ -155,7 +155,7 @@ configuration finding when that is more severe (a high finding in the P1
 colour, medium in P2's), so a calm tier never hides a high finding. A node
 with no tier but with configuration findings takes the colour of its worst
 finding, so it never falls back to grey; anything else is grey. The flyout's Risk
-panel shows the OVSS line ("P1 · OVSS 6.125", or "Unassessed: cpe match
+panel shows the OVSS line ("P1, OVSS 6.125", or "Unassessed: cpe match
 returned 0 CVEs" — Unassessed is not clean), the tier histogram, exposure,
 dependency, importance and KEV count. Each CVE keeps its CVSS severity and
 adds its tier and score, a KEV badge, EPSS, where its CVSS score came from
@@ -223,18 +223,17 @@ Scan settings groups three switches under "Active checks: optional, off by
 default". Each sends something the scan otherwise would not, and each says
 what in one sentence:
 
-- "Also test factory-default SNMP names (public, private)": each device gets
+- "Try default SNMP names": each device gets
   two extra read-only SNMP requests with those names, which the network may
   log as failed logins (`--check-default-communities`).
-- "Test whether telnet and web management answer on devices that do not
-  report it": one TCP connection to port 23 and one to port 80 of each such
+- "Check telnet and web admin": one TCP connection to port 23 and one to port 80 of each such
   device, closed at once; nothing is sent and no login is tried
   (`--check-management-ports`).
-- "Ask unmanaged hosts for their identity over SNMP": the scan's SNMP
+- "Ask unmanaged hosts by SNMP": the scan's SNMP
   credential goes to every host without an agent (at most 256), and those
   machines are not verified; a hostile one receives the credential
   (`--probe-unmanaged-snmp`).
-- "Service-scan unmanaged hosts with nmap": `nmap -sV` actively connects to
+- "Scan unmanaged hosts": `nmap -sV` actively connects to
   and probes the discovered unmanaged hosts for open ports and service
   versions, then looks those up in NVD for potential CVEs; never managed hosts
   or network devices, and nmap must be installed on the dashboard server
@@ -261,7 +260,7 @@ graph did, and the liveness check does not read client lists for such a graph.
 
 ## Reset scan data
 
-Scan settings, Danger zone. The button opens a dialog that lists what goes and
+Scan settings, Run a scan, in the collapsed section at the bottom. The button opens a dialog that lists what goes and
 what stays, and works once RESET is typed.
 
 | Deleted | Kept |

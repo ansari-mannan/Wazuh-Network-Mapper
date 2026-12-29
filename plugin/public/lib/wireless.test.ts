@@ -17,9 +17,9 @@ describe('wireless links', () => {
   });
 
   it('writes the tooltip', () => {
-    expect(wirelessText('OFFICE', 'Dot11Radio0')).toBe('Wireless · OFFICE · 2.4 GHz (Dot11Radio0)');
-    expect(wirelessText('LAB', 'Dot11Radio2')).toBe('Wireless · LAB · Dot11Radio2');
-    expect(wirelessText(null, 'Dot11Radio1')).toBe('Wireless · 5 GHz (Dot11Radio1)');
+    expect(wirelessText('OFFICE', 'Dot11Radio0')).toBe('Wireless, OFFICE, 2.4 GHz (Dot11Radio0)');
+    expect(wirelessText('LAB', 'Dot11Radio2')).toBe('Wireless, LAB, Dot11Radio2');
+    expect(wirelessText(null, 'Dot11Radio1')).toBe('Wireless, 5 GHz (Dot11Radio1)');
   });
 
   it('counts clients per radio', () => {

@@ -393,9 +393,9 @@ export function faceplateOf(node: DeviceNode, { split = false }: { split?: boole
   const { ports, captions, captionY, dividers, right, height } = placeBlocks(blocks, inset);
 
   // The top strip, left to right: the vendor (plain text, no logo), the
-  // recessed name plate (hostname · model), the vent grille, the PWR LED.
+  // recessed name plate (hostname, model), the vent grille, the PWR LED.
   const vendor = node.vendor || '';
-  const plateText = [node.hostname || node.ip, node.model].filter(Boolean).join(' · ');
+  const plateText = [node.hostname || node.ip, node.model].filter(Boolean).join(', ');
   const vendorW = vendor ? textWidth(vendor, STRIP_SIZE) + 8 : 0;
   const pwrW = 10 + textWidth('PWR', STRIP_SIZE);
   const plateNatural = plateText ? Math.min(PLATE_MAX, textWidth(plateText, STRIP_SIZE) + 8) : 0;

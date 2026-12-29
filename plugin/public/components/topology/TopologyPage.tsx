@@ -49,7 +49,7 @@ function summary(graph: GraphResponse) {
     `${endpoints.length} endpoints`,
     `${graph.edges.length} links`,
     `${endpoints.filter((n) => n.parent_id === null || n.parent_id === undefined).length} unparented`,
-  ].join(' · ');
+  ].join(', ');
 }
 
 // Height of the canvas = whatever is left of the window below its top edge.
@@ -184,7 +184,7 @@ export function TopologyPage() {
   const showing = graph && !cleared && (
     <EuiText size="s" color="subdued" className="vmShowing" data-test-subj="vmCounts">
       <p title={summary(graph)}>
-        Showing {hosts.filter(onMap).length} of {plural(hosts.length, 'host')} · {plural(devicesShown, 'device')}
+        Showing {hosts.filter(onMap).length} of {plural(hosts.length, 'host')} and {plural(devicesShown, 'device')}
       </p>
     </EuiText>
   );

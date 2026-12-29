@@ -1,0 +1,2 @@
+// Run a scan: its bar stays in view while scrolling (RunBar.tsx sets its top).
+.vmRunBar { position: sticky; z-index: $euiZLevel2; }

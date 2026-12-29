@@ -24,7 +24,7 @@ import { formatTime } from './ScanStatus';
 const TRIGGER_WORDS: Record<ScanTrigger, string> = { manual: 'Manual', scheduled: 'Scheduled', automatic: 'Automatic' };
 
 const countsText = ({ counts: c }: HistoryEntry) =>
-  `${c.devices} devices · ${c.endpoints} hosts · ${c.cvesConfirmed} confirmed + ${c.cvesPotential} potential CVEs · ${c.configFindings} config findings`;
+  `${c.devices} devices, ${c.endpoints} hosts, ${c.cvesConfirmed} confirmed and ${c.cvesPotential} potential CVEs, ${c.configFindings} config findings`;
 
 const names = (list: ChangedAsset[]) => list.map((a) => a.name).join(', ');
 const cveLines = (list: CveChange[]) => list.map((c) => `${c.asset.name}: ${c.cves.join(', ')}`);

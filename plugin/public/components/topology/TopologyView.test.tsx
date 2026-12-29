@@ -88,13 +88,13 @@ describe('map: wired and wireless clients', () => {
     const wifi = edgeOf('host:wifi1', 'device:ap');
     expect(wifi.getAttribute('data-type')).toBe('wifi');
     const target = wifi.querySelector('.vmWifiEdge')!;
-    expect(target.getAttribute('aria-label')).toBe('Wireless · OFFICE · 2.4 GHz (Dot11Radio0)');
+    expect(target.getAttribute('aria-label')).toBe('Wireless, OFFICE, 2.4 GHz (Dot11Radio0)');
     act(() => {
       target.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, clientX: 5, clientY: 5 }));
     });
     // the same dark box as the front panel's ports
     const tip = document.querySelector('.vmTip[data-test-subj="vmHoverTip"]')!;
-    expect(tip.querySelector('b')!.textContent).toBe('Wireless · OFFICE · 2.4 GHz (Dot11Radio0)');
+    expect(tip.querySelector('b')!.textContent).toBe('Wireless, OFFICE, 2.4 GHz (Dot11Radio0)');
     act(() => {
       target.dispatchEvent(new MouseEvent('mouseout', { bubbles: true, relatedTarget: document.body }));
     });
@@ -157,7 +157,7 @@ describe('map: a route from spare switch ports', () => {
   const chips = () => mockNodes.filter((n) => n.data.entry);
   const real = () => mockNodes.length;
 
-  it('one hop: a loop from the switch back into itself, labelled with its ports, tagged Start · Target', () => {
+  it('one hop: a loop from the switch back into itself, labelled with its ports, tagged Start and target', () => {
     show([L3], { switch: L3, vlan: 20, ports });
     const loop = edgeOf(L3, L3);
     expect(loop.getAttribute('data-type')).toBe('loop');
@@ -167,9 +167,9 @@ describe('map: a route from spare switch ports', () => {
     expect(path.style.strokeDasharray).toBe(ROUTE_DASH);
     expect(path.getAttribute('marker-end')).toBe('url(#end)');
     // compact label, the full list in the tooltip
-    expect(loop.textContent).toBe('Fa1/0/7, Fa1/0/8 +3 · VLAN 20');
+    expect(loop.textContent).toBe('Fa1/0/7, Fa1/0/8 +3 in VLAN 20');
     expect(loop.querySelector('.vmLoopEdge')!.getAttribute('aria-label')).toBe(
-      'Entry: Fa1/0/7, Fa1/0/8, Fa1/0/9, Fa1/0/10, Fa1/0/11 · VLAN 20'
+      'Entry: Fa1/0/7, Fa1/0/8, Fa1/0/9, Fa1/0/10, Fa1/0/11 in VLAN 20'
     );
     expect(tags(L3)).toEqual([1, 'both']);
     expect(chips()).toEqual([]);
@@ -199,7 +199,7 @@ describe('map: a route from spare switch ports', () => {
     expect(tags(L2)).toEqual([1, 'start']);
     expect(tags(L3)).toEqual([2, 'target']);
     expect(chips().map((n) => [n.id, n.data.entry.short, n.data.entry.full])).toEqual([
-      [L2, 'Fa0/9, Fa0/10 +1 · VLAN 10', 'Fa0/9, Fa0/10, Fa0/11 · VLAN 10'],
+      [L2, 'Fa0/9, Fa0/10 +1 in VLAN 10', 'Fa0/9, Fa0/10, Fa0/11 in VLAN 10'],
     ]);
     expect(root.querySelector('[data-type="loop"]')).toBeNull();
     expect(real()).toBe(lab.nodes.length);

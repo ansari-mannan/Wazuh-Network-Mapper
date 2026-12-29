@@ -69,7 +69,7 @@ the Schedule tab. See [DECISIONS.md](DECISIONS.md), D11.
 
 ## Resetting the scan data
 
-Scan settings, Danger zone, "Reset scan data" empties the map, the reports, the
+"Reset scan data", at the bottom of Scan settings, Run a scan, empties the map, the reports, the
 liveness state and the recommendation statuses, and on request the scan
 history. Protected assets, the schedule, the saved NVD key, the caches and the
 env file stay. See [DECISIONS.md](DECISIONS.md), D12.

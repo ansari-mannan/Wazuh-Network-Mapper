@@ -1,7 +1,8 @@
-// The Danger zone tab: Reset scan data, behind a dialog that lists what goes
-// and what stays and asks for the word RESET.
+// Reset scan data: a collapsed section whose button opens a dialog that lists
+// what goes and what stays and asks for the word RESET.
 import React, { useState } from 'react';
 import {
+  EuiAccordion,
   EuiButton,
   EuiButtonEmpty,
   EuiCallOut,
@@ -13,10 +14,8 @@ import {
   EuiModalFooter,
   EuiModalHeader,
   EuiModalHeaderTitle,
-  EuiPanel,
   EuiSpacer,
   EuiText,
-  EuiTitle,
 } from '@elastic/eui';
 import { ResetResponse } from '../../../common';
 import { useGraph } from '../../lib/graph';
@@ -133,25 +132,27 @@ function ResetDialog({ onClose }: { onClose: () => void }) {
   );
 }
 
-export function DangerZone() {
+/** The last thing on Run a scan: closed until asked for. */
+export function ResetSection() {
+  const [shown, setShown] = useState(false);
   const [open, setOpen] = useState(false);
   return (
-    <EuiPanel paddingSize="m" data-test-subj="vmDangerZone">
-      <EuiTitle size="xs">
-        <h2>Reset scan data</h2>
-      </EuiTitle>
-      <EuiSpacer size="s" />
-      <EuiText size="s">
-        <p>
-          Start over with an empty map, for example after moving to another network. Every page is empty until the next
-          scan. Scheduled scans go on; liveness checks pause until a scan has written a new map.
-        </p>
-      </EuiText>
-      <EuiSpacer size="m" />
-      <EuiButton color="danger" iconType="trash" onClick={() => setOpen(true)} data-test-subj="vmReset">
-        Reset scan data
-      </EuiButton>
+    <EuiAccordion id="vmResetSection" buttonContent="Reset scan data" paddingSize="m" onToggle={setShown} data-test-subj="vmResetSection">
+      {shown && (
+        <>
+          <EuiText size="s">
+            <p>
+              Starts over with an empty map. Every page is empty until the next scan. Scheduled scans go on and liveness
+              checks wait.
+            </p>
+          </EuiText>
+          <EuiSpacer size="m" />
+          <EuiButton color="danger" iconType="trash" onClick={() => setOpen(true)} data-test-subj="vmReset">
+            Reset scan data
+          </EuiButton>
+        </>
+      )}
       {open && <ResetDialog onClose={() => setOpen(false)} />}
-    </EuiPanel>
+    </EuiAccordion>
   );
 }

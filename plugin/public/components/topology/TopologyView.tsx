@@ -89,7 +89,7 @@ export function WifiGlyph({ x, y, color, background }: { x: number; y: number; c
 }
 
 // A Wi-Fi client's link: the dashed line, the Wi-Fi mark at its middle and
-// "Wireless · SSID · band (radio)" on hover or keyboard focus.
+// "Wireless, SSID, band (radio)" on hover or keyboard focus.
 function WifiEdge(props: EdgeProps<{ tooltip: string }>) {
   const { sourceX, sourceY, targetX, targetY, data, style } = props;
   const mid = pointOnLink(sourceX, sourceY, targetX, targetY, 0.5);

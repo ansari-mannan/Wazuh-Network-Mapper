@@ -46,7 +46,7 @@ it('warns about load under a 15-minute schedule and shows a skipped run', async 
 });
 
 it('names the last scan duration in the warning when known', () => {
-  expect(shortIntervalWarning(42400)).toBe('Short intervals add SNMP and NVD load; a scan takes about 42 s here');
+  expect(shortIntervalWarning(42400)).toBe('Short intervals add SNMP and NVD load. A scan takes about 42 s here');
   expect(shortIntervalWarning(null)).toBe('Short intervals add SNMP and NVD load');
 });
 

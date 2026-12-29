@@ -1,6 +1,7 @@
-// What the scan in progress, or the last one, is doing: running, failed or done.
+// How the last scan ended, in full. The bar (RunBar.tsx) has the short form, and
+// shows a scan in progress.
 import React from 'react';
-import { EuiCallOut, EuiFlexGroup, EuiFlexItem, EuiLoadingSpinner, EuiText } from '@elastic/eui';
+import { EuiCallOut, EuiFlexGroup, EuiFlexItem, EuiLoadingSpinner } from '@elastic/eui';
 import { ScanState } from '../../../common';
 import { graphWarnings, WIFI_SKIPPED, wifiSkipped } from '../../lib/graphWarnings';
 
@@ -9,28 +10,7 @@ export const formatTime = (iso: string | null | undefined) =>
 
 // hasGraph: a graph from an earlier scan exists, so a failed scan left it in place
 export function ScanStatus({ scan, hasGraph }: { scan: ScanState | null; hasGraph: boolean }) {
-  if (!scan) return null;
-  if (scan.status === 'running') {
-    return (
-      <EuiCallOut
-        color="primary"
-        title={
-          <EuiFlexGroup gutterSize="s" alignItems="center" responsive={false}>
-            <EuiFlexItem grow={false}>
-              <EuiLoadingSpinner size="m" />
-            </EuiFlexItem>
-            <EuiFlexItem>Scan running…</EuiFlexItem>
-          </EuiFlexGroup>
-        }
-        data-test-subj="vmScanStatus-running"
-      >
-        <p data-test-subj="vmScanStage">
-          <strong>{scan.stage ? `${scan.stage}…` : 'Starting…'}</strong>
-        </p>
-        <p>Started {formatTime(scan.startedAt)}. The current graph stays in use until it finishes.</p>
-      </EuiCallOut>
-    );
-  }
+  if (!scan || scan.status === 'running') return null;
   if (scan.status === 'failed') {
     return (
       <EuiCallOut color="danger" iconType="alert" title="Scan failed" data-test-subj="vmScanStatus-failed">
@@ -44,6 +24,8 @@ export function ScanStatus({ scan, hasGraph }: { scan: ScanState | null; hasGrap
   }
   if (scan.finishedAt) {
     const warnings = graphWarnings(scan.warnings, scan.snmp);
+    // nothing to add to the bar's "Last scan completed"
+    if (!warnings.length && !wifiSkipped(scan.warnings) && !scan.refining) return null;
     return (
       <EuiCallOut
         color={warnings.length ? 'warning' : 'success'}
@@ -73,9 +55,5 @@ export function ScanStatus({ scan, hasGraph }: { scan: ScanState | null; hasGrap
       </EuiCallOut>
     );
   }
-  return (
-    <EuiText size="s" color="subdued" data-test-subj="vmScanStatus-idle">
-      <p>No scan has run since the dashboard server started.</p>
-    </EuiText>
-  );
+  return null;
 }

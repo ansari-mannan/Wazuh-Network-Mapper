@@ -32,19 +32,20 @@ describe('graphWarnings', () => {
   it('gives the Scan settings SNMP line with and without a typed community', () => {
     const fallback = [{ type: 'snmp_fallback', devices: ['a'] }];
     expect(snmpSources({ entered: [], server: ['a', 'b', 'c', 'd', 'e'] }, fallback)).toBe(
-      'Community you entered: 0 of 5 devices · server settings: 5'
+      "The community you typed, on 0 of 5 devices. The scan fell back to the server's on 5."
     );
     expect(snmpSources({ entered: ['a', 'b', 'c'], server: ['d', 'e'] }, fallback)).toBe(
-      'Community you entered: 3 of 5 devices · server settings: 2'
+      "The community you typed, on 3 of 5 devices. The scan fell back to the server's on 2."
     );
-    expect(snmpSources({ entered: ['a', 'b'], server: [] }, [])).toBe('Community you entered: 2 of 2 devices · server settings: 0');
-    expect(snmpSources({ entered: [], server: ['a', 'b', 'c', 'd', 'e'] }, [])).toBe('Server settings on 5 devices');
-    expect(snmpSources(undefined)).toBeNull();
+    expect(snmpSources({ entered: ['a', 'b'], server: [] }, [])).toBe('The community you typed, on 2 devices');
+    expect(snmpSources({ entered: [], server: ['a', 'b', 'c', 'd', 'e'] }, [])).toBe("The server's community, on 5 devices");
+    expect(snmpSources({ entered: [], server: [] })).toBe('No device answered');
+    expect(snmpSources(undefined)).toBe('Not recorded for this scan');
   });
 
   it('gives the Scan settings connection line', () => {
     expect(connectionSecurity([{ type: 'tls_unverified', services: ['Wazuh Indexer'] }])).toBe(CONNECTION_UNVERIFIED);
-    expect(connectionSecurity([])).toMatch(/^Certificates verified/);
+    expect(connectionSecurity([])).toMatch(/^Certificates were checked/);
   });
 
   it('explains an empty crawl and a failed stage in plain words', () => {

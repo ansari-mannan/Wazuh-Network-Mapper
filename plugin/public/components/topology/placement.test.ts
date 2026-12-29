@@ -30,9 +30,9 @@ describe('VLAN boxes', () => {
   it('groups hosts by VLAN, SSID, /24 or nothing, and never a device', () => {
     expect(vlanBoxes(nodes).map((b) => [b.title, b.hosts.map((h) => h.node_id)])).toEqual([
       ['VLAN 3', ['v3']],
-      ['VLAN 20 · 172.20.20.0/24', ['a', 'b', 'c']],
-      ['VLAN 80 · 172.20.80.0/24', ['w1']],
-      ['Wireless · GUEST', ['w2']],
+      ['VLAN 20, 172.20.20.0/24', ['a', 'b', 'c']],
+      ['VLAN 80, 172.20.80.0/24', ['w1']],
+      ['Wireless, GUEST', ['w2']],
       ['Subnet 172.20.40.0/24', ['s']],
       ['Unknown VLAN', ['u']],
     ]);

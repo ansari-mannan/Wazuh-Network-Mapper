@@ -774,7 +774,7 @@ per-host timeout bounds each host.
 `nmap-cache.json` beside the graph for 24 hours, keyed by IP, and a scan in
 that time reuses it instead of scanning the host again (`metadata.nmap.cached`
 counts them). A host that did not answer is always asked again.
-`--fresh-service-scan` (the scan form's "Fresh service scan") ignores the
+`--fresh-service-scan` (the scan form's "Fresh scan") ignores the
 cache and scans every eligible host.
 
 **What a host that answered gets.** Its `open_ports` (port, protocol and, where

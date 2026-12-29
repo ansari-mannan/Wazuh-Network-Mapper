@@ -30,11 +30,11 @@ export function crowdedSwitches(graph: GraphResponse): Crowded {
   return new Map([...hosts].filter(([, h]) => h.length > MAX_HOSTS));
 }
 
-/** "3 P1 · 2 offline": what a bubble's hosts hold, the worst first. */
+/** "3 P1, 2 offline": what a bubble's hosts hold, the worst first. */
 export function breakdown(hosts: GraphNode[], offline: Set<string>): string {
   const tiers = TIERS.map((t) => [hosts.filter((h) => h.node_tier === t).length, t] as const);
   const off = hosts.filter((h) => offline.has(h.node_id)).length;
-  return [...tiers, [off, 'offline'] as const].filter(([n]) => n > 0).map(([n, what]) => `${n} ${what}`).join(' · ');
+  return [...tiers, [off, 'offline'] as const].filter(([n]) => n > 0).map(([n, what]) => `${n} ${what}`).join(', ');
 }
 
 export type VlanBox = { id: string; title: string; hosts: GraphNode[] };
@@ -76,7 +76,7 @@ export function vlanBoxes(nodes: GraphNode[]): VlanBox[] {
     const vlan = vlanOf(n);
     const subnet = subnet24(n.ip);
     if (vlan !== null) add(0, `box:vlan:${vlan}`, `VLAN ${vlan}`, n);
-    else if (n.wifi) add(1, `box:wifi:${n.wifi.ssid || ''}`, `Wireless · ${n.wifi.ssid || 'unknown SSID'}`, n);
+    else if (n.wifi) add(1, `box:wifi:${n.wifi.ssid || ''}`, `Wireless, ${n.wifi.ssid || 'unknown SSID'}`, n);
     else if (subnet) add(2, `box:subnet:${subnet}`, `Subnet ${subnet}.0/24`, n);
     else add(3, 'box:unknown', 'Unknown VLAN', n);
   }
@@ -84,7 +84,7 @@ export function vlanBoxes(nodes: GraphNode[]): VlanBox[] {
     .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id, 'en', { numeric: true }))
     .map(({ order, ...box }) => {
       const subnet = order === 0 && mostCommon(box.hosts.map((h) => subnet24(h.ip)).filter((s): s is string => !!s));
-      return subnet ? { ...box, title: `${box.title} · ${subnet}.0/24` } : box;
+      return subnet ? { ...box, title: `${box.title}, ${subnet}.0/24` } : box;
     });
 }
 

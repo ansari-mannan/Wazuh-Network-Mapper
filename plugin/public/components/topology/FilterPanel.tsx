@@ -21,8 +21,8 @@ interface FilterProps {
   onChange: (next: MapFilters) => void;
 }
 
-/** "(9)", or "(9 · 4 shown)" when other filters hide some. */
-const countText = (count: number, shown: number) => (shown < count ? `(${count} · ${shown} shown)` : `(${count})`);
+/** "(9)", or "(9, 4 shown)" when other filters hide some. */
+const countText = (count: number, shown: number) => (shown < count ? `(${count}, ${shown} shown)` : `(${count})`);
 
 export function FilterPanel({ groups, filters, counts, onChange, over, onClose, children }: FilterProps & {
   /** per filter and value, how many the other filters leave on the map */

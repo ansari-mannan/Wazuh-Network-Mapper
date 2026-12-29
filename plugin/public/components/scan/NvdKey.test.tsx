@@ -20,7 +20,8 @@ it('shows the field, its buttons and only the status', async () => {
   expect(root.querySelector('[data-test-subj="vmNvdKeyStatus"]')?.textContent).toBe("Key from the server's environment");
   expect((root.querySelector('[data-test-subj="vmNvdKeyField"]') as HTMLInputElement).type).toBe('password');
   expect((root.querySelector('[data-test-subj="vmNvdKeyField"]') as HTMLInputElement).value).toBe('');
-  expect(root.textContent).toContain('Get a free key at nvd.nist.gov/developers/request-an-api-key. Saved on the server, used for NVD lookups.');
+  expect(root.textContent).toContain('Makes CVE lookups faster. Saved on the server.');
+  expect(root.querySelector('a')!.href).toBe('https://nvd.nist.gov/developers/request-an-api-key');
   expect((root.querySelector('[data-test-subj="vmNvdKeyRemove"]') as HTMLButtonElement).disabled).toBe(true);
   expect((root.querySelector('[data-test-subj="vmNvdKeyTest"]') as HTMLButtonElement).disabled).toBe(false);
   ReactDOM.unmountComponentAtNode(root);
@@ -28,8 +29,8 @@ it('shows the field, its buttons and only the status', async () => {
 
 it('words each status', () => {
   expect(nvdKeyText({ source: 'saved', savedAt: '2026-10-26T09:00:00Z' })).toBe(
-    `Key set (saved here on ${new Date('2026-10-26T09:00:00Z').toLocaleDateString()})`
+    `Key saved here on ${new Date('2026-10-26T09:00:00Z').toLocaleDateString()}`
   );
   expect(nvdKeyText({ source: 'env', savedAt: null })).toBe("Key from the server's environment");
-  expect(nvdKeyText({ source: 'none', savedAt: null })).toBe('No key (slower lookups)');
+  expect(nvdKeyText({ source: 'none', savedAt: null })).toBe('No key, so lookups are slower');
 });

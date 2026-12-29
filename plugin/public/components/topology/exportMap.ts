@@ -17,7 +17,7 @@ export function exportName(scanTime: string | null | undefined, kind: ImageKind)
 }
 
 export function exportCaption(scanText: string, filters: string[]): string {
-  return `Scan ${scanText} · ${filters.length ? `Filters: ${filters.join(', ')}` : 'No filters'}`;
+  return `Scan ${scanText}. ${filters.length ? `Filters: ${filters.join(', ')}` : 'No filters'}`;
 }
 
 /** The nodes and the links, whose curves and labels can reach past them. */

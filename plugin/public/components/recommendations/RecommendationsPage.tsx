@@ -76,7 +76,7 @@ function RecPanel({ rec, onStatus }: { rec: Recommendation; onStatus: (s: Recomm
       <div className="vmRec__head">
         {rec.tier && (
           <TierTip why={rec.reason}>
-            <Chip color={TIER_META[rec.tier].color} label={`${rec.tier}${rec.ovss != null ? ` · OVSS ${rec.ovss}` : ''}`} />
+            <Chip color={TIER_META[rec.tier].color} label={`${rec.tier}${rec.ovss != null ? `, OVSS ${rec.ovss}` : ''}`} />
           </TierTip>
         )}
         {severityChip(rec.severity)}
@@ -90,7 +90,7 @@ function RecPanel({ rec, onStatus }: { rec: Recommendation; onStatus: (s: Recomm
         <EuiText size="xs">
           <p>
             <EuiLink href={rec.reference.url} target="_blank">{rec.reference.title}</EuiLink>
-            {rec.category ? ` · ${rec.category}` : ''}
+            {rec.category ? `, ${rec.category}` : ''}
           </p>
         </EuiText>
       )}

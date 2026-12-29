@@ -12,7 +12,7 @@ const mockRefresh = jest.fn(async () => undefined);
 jest.mock('../../lib/services', () => ({ useServices: () => ({ http: { post: mockPost }, notifications: { toasts: { addSuccess: mockToast } } }) }));
 jest.mock('../../lib/graph', () => ({ useGraph: () => ({ reload: mockReload }) }));
 jest.mock('../../lib/scan', () => ({ useScan: () => ({ refresh: mockRefresh }) }));
-import { DangerZone } from './DangerZone';
+import { ResetSection } from './ResetSection';
 
 const root = document.createElement('div');
 const q = (subj: string) => document.querySelector(`[data-test-subj="${subj}"]`) as any;
@@ -22,8 +22,9 @@ beforeEach(async () => {
   jest.clearAllMocks();
   document.body.appendChild(root);
   act(() => {
-    ReactDOM.render(<DangerZone />, root);
+    ReactDOM.render(<ResetSection />, root);
   });
+  await click(root.querySelector('button')!); // opens the section
   await click(q('vmReset'));
 });
 afterEach(() => {

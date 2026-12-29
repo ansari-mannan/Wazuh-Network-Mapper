@@ -1,9 +1,8 @@
-// The graph in use, in three panels: a summary beside the scan form, how the
-// scan behind it reached devices, NVD and Wazuh, and what each of its stages
-// did (metadata.stages).
+// The scan behind the graph in use: how it reached devices, NVD and Wazuh, and
+// what each of its stages did (metadata.stages).
 import React, { ReactNode } from 'react';
 import { EuiBasicTable, EuiDescriptionList, EuiPanel, EuiSpacer, EuiText, EuiTextColor, EuiTitle } from '@elastic/eui';
-import { Metadata, ScanStageOutcome } from '../../../common';
+import { ScanStageOutcome } from '../../../common';
 import { useGraph } from '../../lib/graph';
 import { connectionSecurity, snmpSources } from '../../lib/graphWarnings';
 import { nvdKeyStatus } from '../../lib/nvdText';
@@ -65,28 +64,6 @@ function GraphPanel({ title, rows, testSubj, children }: { title: string; rows: 
   );
 }
 
-const snmpRow = (metadata?: Metadata): Row[] => {
-  const snmp = snmpSources(metadata?.snmp, metadata?.warnings);
-  return snmp ? [{ title: 'SNMP', description: snmp }] : [];
-};
-
-/** Beside the scan form: the map a new scan replaces. */
-export function GraphSource() {
-  const { graph } = useGraph();
-  return (
-    <GraphPanel
-      title="Current graph"
-      testSubj="vmGraphSource"
-      rows={[
-        { title: 'Scan time', description: formatTime(graph?.metadata?.scan_time) },
-        { title: 'Nodes', description: String(graph?.nodes.length) },
-        { title: 'Links', description: String(graph?.edges.length) },
-        ...snmpRow(graph?.metadata),
-      ]}
-    />
-  );
-}
-
 /** What the last scan used to reach the devices, NVD and Wazuh. */
 export function GraphCredentials() {
   const { graph } = useGraph();
@@ -95,7 +72,7 @@ export function GraphCredentials() {
       title="Used by the last scan"
       testSubj="vmGraphCredentials"
       rows={[
-        ...snmpRow(graph?.metadata),
+        { title: 'SNMP', description: snmpSources(graph?.metadata?.snmp, graph?.metadata?.warnings) },
         { title: 'NVD API key', description: nvdKeyStatus(graph?.metadata?.device_cves?.api_key) },
         { title: 'Connection security', description: connectionSecurity(graph?.metadata?.warnings) },
       ]}

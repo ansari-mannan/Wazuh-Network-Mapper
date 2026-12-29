@@ -20,7 +20,7 @@ interface AssetProps {
 function assetMeta(r: AssetReport) {
   const n = r.node;
   const role = n.role ? roleLabel(n.role, n.kind) : n.kind;
-  return `${role}${n.ip ? ` · ${n.ip}` : ''} · ${r.managed ? 'Managed' : 'Unmanaged'}`;
+  return `${role}${n.ip ? `, ${n.ip}` : ''}, ${r.managed ? 'Managed' : 'Unmanaged'}`;
 }
 
 function AssetHead({ report, title }: { report: AssetReport; title: React.ReactElement }) {
@@ -42,13 +42,13 @@ function AssetHead({ report, title }: { report: AssetReport; title: React.ReactE
 // and the inputs it was scored with.
 function OvssLine({ node, tiers }: { node: GraphNode; tiers: AssetReport['tiers'] }) {
   const parts = [ovssLine(node)];
-  if (node.ovss_status === 'assessed') parts.push(TIERS.map((t) => `${t} ${tiers[t]}`).join(' · '));
+  if (node.ovss_status === 'assessed') parts.push(TIERS.map((t) => `${t} ${tiers[t]}`).join(', '));
   if (node.ovss_status) {
     parts.push(`exposure ${exposureText(node.exposure, node.exposure_flag)}`);
     parts.push(`dependency ${node.dependency ?? 0}`);
     parts.push(`importance ${node.importance || 'not marked'}`);
   }
-  return <EuiText size="xs" data-test-subj="vmAssetOvss"><p>{parts.join(' · ')}</p></EuiText>;
+  return <EuiText size="xs" data-test-subj="vmAssetOvss"><p>{parts.join(', ')}</p></EuiText>;
 }
 
 // The counts, the CVE table and the configuration findings, shared by both views.

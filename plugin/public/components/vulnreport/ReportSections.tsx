@@ -21,7 +21,7 @@ export function Cover({ graph, org, exec }: { graph: GraphResponse; org: string;
       <table className="vmTable vmKeyValue">
         <tbody>
           <tr><th>Scan date</th><td>{prettyDate(graph.metadata.scan_time)}</td></tr>
-          <tr><th>Scope</th><td>{exec?.totalAssets ?? 0} assets{addressRanges(graph).length ? ` · ${addressRanges(graph).join(', ')}` : ''}</td></tr>
+          <tr><th>Scope</th><td>{exec?.totalAssets ?? 0} assets{addressRanges(graph).length ? ` in ${addressRanges(graph).join(', ')}` : ''}</td></tr>
           <tr><th>Tool</th><td>{TOOL}</td></tr>
         </tbody>
       </table>

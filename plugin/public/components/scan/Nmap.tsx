@@ -36,7 +36,7 @@ export function NmapMissing({ checking, onCheckAgain }: { checking: boolean; onC
   return (
     <EuiCallOut size="s" color="warning" iconType="alert" title="nmap is not installed on the Wazuh server" data-test-subj="vmNmapMissing">
       <p>
-        Ask an admin to run: <EuiCode>{NMAP_INSTALL}</EuiCode> (or <EuiCode>dnf install nmap</EuiCode>)
+        Ask an admin to run <EuiCode>{NMAP_INSTALL}</EuiCode> or <EuiCode>sudo dnf install nmap</EuiCode> there.
       </p>
       <EuiFlexGroup gutterSize="s" responsive={false}>
         <EuiFlexItem grow={false}>

@@ -373,7 +373,7 @@ it('after Reset scan data the pages show their empty states', () => {
   expect(html(<RecommendationsPage />)).toContain('No scan yet');
   expect(html(<AttackPathsPage />)).toContain('No attack paths yet');
   data.scan = { scan: { status: 'idle', message: null, startedAt: null, finishedAt: null } };
-  expect(html(<MemoryRouter><ScanSettingsPage /></MemoryRouter>)).toContain('No graph loaded.');
+  expect(html(<MemoryRouter><ScanSettingsPage /></MemoryRouter>)).toContain('There is no map yet.');
 });
 
 it('attack paths: says routes from Wi-Fi clients are missing when the scan skipped them', () => {

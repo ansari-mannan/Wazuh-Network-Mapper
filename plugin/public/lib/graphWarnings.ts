@@ -54,18 +54,18 @@ export function snmpFallbackText(devices: unknown, snmp?: Snmp): string {
 const devicesWord = (n: number) => `${n} ${n === 1 ? 'device' : 'devices'}`;
 
 /**
- * Scan settings' "SNMP" line: "Community you entered: 0 of 5 devices · server
- * settings: 5" when a community was typed (some device answered it, or the
- * graph has an snmp_fallback warning), else "Server settings on 5 devices";
- * null for a graph without metadata.snmp.
+ * Scan settings' "SNMP" line: which community the last scan's devices answered,
+ * the one typed for it or the server's, and whether it fell back. A graph with
+ * neither a device on the typed one nor an snmp_fallback warning had none typed.
  */
-export function snmpSources(snmp: Snmp, warnings?: GraphWarning[]): string | null {
-  if (!snmp) return null;
+export function snmpSources(snmp: Snmp, warnings?: GraphWarning[]): string {
+  if (!snmp) return 'Not recorded for this scan';
   const entered = snmp.entered?.length ?? 0;
   const server = snmp.server?.length ?? 0;
   const typed = entered > 0 || (warnings || []).some((w) => w.type === 'snmp_fallback');
-  if (!typed) return `Server settings on ${devicesWord(server)}`;
-  return `Community you entered: ${entered} of ${devicesWord(entered + server)} · server settings: ${server}`;
+  if (!typed) return server ? `The server's community, on ${devicesWord(server)}` : 'No device answered';
+  if (!server) return `The community you typed, on ${devicesWord(entered)}`;
+  return `The community you typed, on ${entered} of ${devicesWord(entered + server)}. The scan fell back to the server's on ${server}.`;
 }
 
 /** The warnings as sentences; snmp (metadata.snmp) words an SNMP fallback. */
@@ -81,7 +81,7 @@ export function wifiSkipped(warnings: GraphWarning[] | undefined): boolean {
 }
 
 export const CONNECTION_UNVERIFIED =
-  'Wazuh/Indexer certificates not verified (lab default). Set WAZUH_CA_BUNDLE / INDEXER_CA_BUNDLE to verify.';
+  'The Wazuh certificates were not checked. Set WAZUH_CA_BUNDLE and INDEXER_CA_BUNDLE to check them.';
 
 /**
  * The tls_unverified warning as an info note, or null. Its key names the kind
@@ -100,5 +100,5 @@ export function tlsNote(warnings: GraphWarning[] | undefined): { key: string; te
 
 /** The Scan settings "Connection security" line for the latest graph. */
 export function connectionSecurity(warnings: GraphWarning[] | undefined): string {
-  return tlsNote(warnings) ? CONNECTION_UNVERIFIED : 'Certificates verified, or Wazuh not contacted in this scan.';
+  return tlsNote(warnings) ? CONNECTION_UNVERIFIED : 'Certificates were checked, or the scan did not contact Wazuh.';
 }

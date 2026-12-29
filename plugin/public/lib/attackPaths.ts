@@ -76,12 +76,12 @@ export function likelihoodLabel(value: number): string {
 }
 
 /**
- * Likelihood as the word plus a percentage, e.g. "Very likely · 90%". The
+ * Likelihood as the word plus a percentage, e.g. "Very likely, 90%". The
  * percentage is the NIST IR 7788 value (a coarse three-value model), shown as a
  * percent for legibility, not a precise probability — the scoring section says so.
  */
 export function likelihoodText(value: number): string {
-  return `${likelihoodLabel(value)} · ${Math.round(value * 100)}%`;
+  return `${likelihoodLabel(value)}, ${Math.round(value * 100)}%`;
 }
 
 /**
@@ -240,25 +240,25 @@ export function stepText(step: AttackStep, nameOf: (id: string) => string): Step
     return {
       kind: 'misconfiguration',
       heading: nameOf(step.to),
-      detail: `${step.title || 'misconfiguration'} · check ${step.check || '—'}`,
+      detail: `${step.title || 'misconfiguration'}, check ${step.check || '—'}`,
     };
   }
   const complexity = step.attack_complexity ? `${step.attack_complexity.toLowerCase()} complexity` : '';
   return {
     kind: 'weakness',
     heading: nameOf(step.to),
-    detail: [step.cve, complexity].filter(Boolean).join(' · '),
+    detail: [step.cve, complexity].filter(Boolean).join(', '),
   };
 }
 
 /**
  * Spare entry ports in a map label, compact past `shown` ports
- * ("Fa1/0/7, Fa1/0/8 +3 · VLAN 20"), and in full for its tooltip.
+ * ("Fa1/0/7, Fa1/0/8 +3 in VLAN 20"), and in full for its tooltip.
  */
 export function entryPortsText(ports: string[], vlan: number, shown = 2): { short: string; full: string } {
   const more = ports.length > shown ? ` +${ports.length - shown}` : '';
   const head = ports.length ? `${ports.slice(0, shown).join(', ')}${more}` : 'spare ports';
-  return { short: `${head} · VLAN ${vlan}`, full: `${ports.length ? ports.join(', ') : 'spare ports'} · VLAN ${vlan}` };
+  return { short: `${head} in VLAN ${vlan}`, full: `${ports.length ? ports.join(', ') : 'spare ports'} in VLAN ${vlan}` };
 }
 
 /** The starting-point kind in words, for "Assumes <start> is already compromised". */

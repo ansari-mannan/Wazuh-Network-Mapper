@@ -166,14 +166,14 @@ describe('filters', () => {
   it('leaves offline hosts out by default, as a filter to see and remove', async () => {
     await open();
     expect(ids()).toEqual(['acc', 'ap', 'core', 'pc1', 'phone']);
-    expect(q('vmCounts')!.textContent).toBe('Showing 2 of 3 hosts · 3 devices');
+    expect(q('vmCounts')!.textContent).toBe('Showing 2 of 3 hosts and 3 devices');
     expect(q('vmFilter-tier')).toBeNull();
     const ticked = (v: string) => (document.getElementById(`vmFilter-status-${v}`) as HTMLInputElement).checked;
     expect(['up', 'offline', 'discovered'].map(ticked)).toEqual([true, false, true]);
-    expect(q('vmFilter-device')!.textContent).toContain('PCs (3 · 2 shown)');
+    expect(q('vmFilter-device')!.textContent).toContain('PCs (3, 2 shown)');
     click(document.querySelector('[aria-label="Remove filter: Status: Up, Discovered"]'));
     expect(ids()).toContain('pc2');
-    expect(q('vmCounts')!.textContent).toBe('Showing 3 of 3 hosts · 3 devices');
+    expect(q('vmCounts')!.textContent).toBe('Showing 3 of 3 hosts and 3 devices');
     expect(q('vmFilter-device')!.textContent).toContain('PCs (3)');
     expect(history.location.search).toBe('?status=up,offline,discovered');
     expect(document.querySelector('[aria-label^="Remove filter"]')).toBeNull();
@@ -187,7 +187,7 @@ describe('filters', () => {
     expect(['acc', 'core', 'pc1', 'ap'].map((id) => node(id).className)).toEqual(['', '', '', 'vmFaded']);
     expect(links()).toEqual(['acc-core', 'acc-pc1', 'ap-core']);
     expect(mockFlow.edges.find((e: any) => e.target === 'ap' || e.source === 'ap').style.opacity).toBe(0.55);
-    expect(q('vmCounts')!.textContent).toBe('Showing 1 of 3 hosts · 3 devices');
+    expect(q('vmCounts')!.textContent).toBe('Showing 1 of 3 hosts and 3 devices');
     expect(q('vmFilters')!.textContent).toContain('Filters (2)');
   });
 
@@ -205,7 +205,7 @@ describe('filters', () => {
     expect(['pc1', 'acc', 'core'].map((id) => node(id).className)).toEqual(['', 'vmFaded', 'vmFaded']);
     expect(node('ap')).toBeUndefined();
     expect(mockFlow.edges.every((e: any) => e.style.opacity === 0.55)).toBe(true);
-    expect(q('vmCounts')!.textContent).toBe('Showing 1 of 3 hosts · 0 devices');
+    expect(q('vmCounts')!.textContent).toBe('Showing 1 of 3 hosts and 0 devices');
   });
 
   it('says under Connection when the scan skipped Wi-Fi clients', async () => {
@@ -245,7 +245,7 @@ describe('filters', () => {
     expect(history.location.search).toBe('?os=windows&tier=p0');
     click(q('vmClearFilters'));
     expect(history.location.search).toBe('?status=up,offline,discovered'); // nothing left out
-    expect(chips()).toBe('Showing 3 of 3 hosts · 3 devices');
+    expect(chips()).toBe('Showing 3 of 3 hosts and 3 devices');
   });
 
   it('Status takes over "Hide inactive hosts"', async () => {
@@ -385,11 +385,11 @@ describe('crowded switches', () => {
   it('folds more than 12 hosts into one bubble, counted as shown', async () => {
     await open();
     expect(ids()).toEqual(['acc', 'ap', 'core', 'phone']);
-    expect(bubbles()).toEqual([[15, '1 P0 · 3 P1']]);
+    expect(bubbles()).toEqual([[15, '1 P0, 3 P1']]);
     expect(links()).toContain('acc-bubble:acc');
-    expect(q('vmCounts')!.textContent).toBe('Showing 16 of 17 hosts · 3 devices');
+    expect(q('vmCounts')!.textContent).toBe('Showing 16 of 17 hosts and 3 devices');
     check('vmFilter-status-offline'); // lets one more in, chooses none
-    expect(bubbles()).toEqual([[16, '1 P0 · 3 P1 · 1 offline']]);
+    expect(bubbles()).toEqual([[16, '1 P0, 3 P1, 1 offline']]);
   });
 
   it('leaves exactly 12 alone', async () => {
@@ -407,7 +407,7 @@ describe('crowded switches', () => {
     const { ReactFlowProvider } = jest.requireActual('react-flow-renderer');
     const Bubble = BubbleNode();
     act(() => { ReactDOM.render(<ReactFlowProvider><Bubble data={bubble.data} /></ReactFlowProvider>, at); });
-    expect(at.textContent).toBe('+15 hosts1 P0 · 3 P1');
+    expect(at.textContent).toBe('+15 hosts1 P0, 3 P1');
     click(at.querySelector('button'));
     ReactDOM.unmountComponentAtNode(at);
     expect(bubbles()).toEqual([]);
@@ -477,7 +477,7 @@ describe('export', () => {
     const viewport = await run('png');
     expect(saved).toEqual(['ntm-map-2026-12-30.png']);
     expect(drawn!.footer).toContain('RiskP0P1P2P3Not assessedLinks');
-    expect(drawn!.footer).toMatch(/Scan .*2026.* · Filters: VLAN 20, OS family: Windows, Status: Up, Discovered$/);
+    expect(drawn!.footer).toMatch(/Scan .*2026.*\. Filters: VLAN 20, OS family: Windows, Status: Up, Discovered$/);
     expect(drawn!.options.width).toBe(8000); // 12 380 px of map, scaled to what a canvas can hold
     expect(viewport.children).toHaveLength(0); // cleaned up
     viewport.remove();
@@ -544,7 +544,7 @@ describe('a big network', () => {
     const run = jest.spyOn(layout, mode === 'tree' ? 'layoutGraph' : 'layoutVlan');
     await open();
     await flush();
-    expect(q('vmCounts')!.textContent).toBe('Showing 558 of 558 hosts · 42 devices');
+    expect(q('vmCounts')!.textContent).toBe('Showing 558 of 558 hosts and 42 devices');
     expect(mockFlow.nodes.filter((n: any) => n.type === 'bubble').length).toBeGreaterThanOrEqual(40);
     expect(run).toHaveBeenCalledTimes(1);
     check('vmFilter-vlan-20'); // opens the bubbles it chooses from

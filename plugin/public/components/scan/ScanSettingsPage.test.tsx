@@ -25,10 +25,11 @@ const mockServices: any = {
 };
 jest.mock('../../lib/services', () => ({ useServices: () => mockServices }));
 jest.mock('../../lib/scan', () => ({
-  useScan: () => ({ scan: mockScan, start: mockStart }),
+  useScan: () => ({ scan: mockScan, start: mockStart, refresh: async () => {} }),
   backgroundScanText: () => '',
 }));
-jest.mock('../../lib/graph', () => ({ useGraph: () => ({ graph: null, fileTime: null }) }));
+let mockGraph: any = null;
+jest.mock('../../lib/graph', () => ({ useGraph: () => ({ graph: mockGraph, fileTime: null, reload: async () => {} }) }));
 
 import { ScanSettingsPage, tabOf } from './ScanSettingsPage';
 
@@ -52,7 +53,7 @@ it('disables the nmap switch with the install note when nmap is missing, and Che
   expect(toggle().getAttribute('aria-checked')).toBe('false');
   const note = root.querySelector('[data-test-subj="vmNmapMissing"]')!;
   expect(note.textContent).toContain('nmap is not installed on the Wazuh server');
-  expect(note.textContent).toContain('Ask an admin to run: sudo apt install nmap (or dnf install nmap)');
+  expect(note.textContent).toContain('Ask an admin to run sudo apt install nmap or sudo dnf install nmap there.');
   expect(root.querySelector('[data-test-subj="vmNmapCopy"]')).not.toBeNull();
 
   // a scan started now does not ask for nmap, even though the default is on
@@ -69,7 +70,7 @@ it('disables the nmap switch with the install note when nmap is missing, and Che
   expect(root.querySelector('[data-test-subj="vmNmapMissing"]')).toBeNull();
   expect(toggle().disabled).toBe(false);
   expect(toggle().getAttribute('aria-checked')).toBe('true');
-  expect(root.querySelector('[data-test-subj="vmNmapVersion"]')!.textContent).toBe('(nmap 7.80)');
+  expect(root.querySelector('[data-test-subj="vmNmapVersion"]')!.textContent).toBe('nmap 7.80 is installed on the server.');
   act(() => {
     ReactDOM.unmountComponentAtNode(root);
   });
@@ -88,8 +89,8 @@ describe('tabs', () => {
   });
 
   it('reads the tab from the URL; a link to one scan opens the history', () => {
-    expect(['?tab=schedule', '?tab=nope', '', '?history=x', '?tab=run&history=x'].map(tabOf)).toEqual([
-      'schedule', 'run', 'run', 'history', 'run',
+    expect(['?tab=schedule', '?tab=nope', '', '?history=x', '?tab=run&history=x', '?tab=danger', '?tab=constructor'].map(tabOf)).toEqual([
+      'schedule', 'run', 'run', 'history', 'run', 'run', 'run',
     ]);
   });
 
@@ -102,7 +103,6 @@ describe('tabs', () => {
       ['schedule', ['vmSchedule']],
       ['credentials', ['vmNvdKey']],
       ['history', ['vmScanHistory']],
-      ['danger', ['vmDangerZone']],
     ] as Array<[string, string[]]>) {
       act(() => q(`vmScanTab-${tab}`).click());
       expect(mockServices.history.location.search).toBe(`?tab=${tab}`);
@@ -110,9 +110,77 @@ describe('tabs', () => {
       expect(q('vmRunScan')).toBeNull();
     }
     act(() => mockServices.history.goBack());
-    expect(selected()).toBe('History');
+    expect(selected()).toBe('Credentials');
     act(() => q('vmScanTab-run').click());
     expect((q('vmCommunity') as HTMLInputElement).value).toBe('typed');
+  });
+
+  it('has four tabs', () => {
+    expect(Array.from(root.querySelectorAll('[role="tab"]')).map((t) => t.textContent)).toEqual([
+      'Run a scan', 'Schedule', 'Credentials', 'History',
+    ]);
+  });
+
+  it('the bar holds the community, the button and a short status', () => {
+    const status = () => q('vmRunStatus').textContent;
+    expect(q('vmRunBar').contains(q('vmCommunity'))).toBe(true);
+    expect(q('vmRunBar').contains(q('vmRunScan'))).toBe(true);
+    expect(status()).toContain('No scan has run since the server started.');
+    expect(status()).toContain('There is no map yet.');
+    mockGraph = {
+      nodes: [{}, {}, {}], edges: [{}],
+      metadata: { scan_time: '2026-12-30T09:00:00Z', snmp: { entered: ['a'], server: ['b', 'c'] }, warnings: [{ type: 'snmp_fallback', devices: ['sw1', 'sw2'] }] },
+    };
+    mockScan = { ...mockScan, finishedAt: '2026-12-30T09:00:00Z' };
+    render();
+    expect(status()).toMatch(/Last scan completed at .*2026/);
+    expect(status()).toMatch(/The map has 3 nodes and 1 link, scanned .*2026/);
+    expect(status()).toContain("SNMP fell back to the server's community on 2 devices.");
+    expect(q('vmRunSpinner')).toBeNull();
+    mockScan = { status: 'running', trigger: 'manual', stage: 'Crawling the network', startedAt: '2026-12-30T10:00:00Z' };
+    render();
+    expect(q('vmRunSpinner')).not.toBeNull();
+    expect(status()).toContain('Crawling the network…');
+    expect(q('vmRunScan').textContent).toContain('Scanning…');
+    mockScan = { status: 'idle', defaults: {} };
+    render();
+  });
+
+  it('three cards hold the options, each with one plain line', () => {
+    const options = (card: string) => Array.from(q(card).querySelectorAll('.euiSwitch__label')).map((l) => l.textContent);
+    expect(q('vmCardScope').contains(q('vmSeeds'))).toBe(true);
+    expect(options('vmCardScope')).toEqual(['Skip Wi-Fi clients', 'Replace map if no device answers']);
+    expect(q('vmCardChecks').textContent).toContain('Off by default');
+    expect(options('vmCardChecks')).toEqual(['Try default SNMP names', 'Check telnet and web admin', 'Ask unmanaged hosts by SNMP']);
+    expect(options('vmCardNmap')).toEqual(['Scan unmanaged hosts', 'Fresh scan']);
+    expect((q('vmFreshServiceScan') as HTMLButtonElement).disabled).toBe(true); // until nmap is asked for
+    act(() => q('vmNmapUnmanaged').click());
+    expect((q('vmFreshServiceScan') as HTMLButtonElement).disabled).toBe(false);
+    const help = Array.from(root.querySelectorAll('.euiFormHelpText')).map((h) => h.textContent!);
+    expect(help).toHaveLength(9);
+    for (const line of help) expect(line).not.toMatch(/[;:()–—]| - /);
+  });
+
+  it('Reset scan data is closed at the bottom until opened, and still asks for RESET', () => {
+    const section = q('vmResetSection');
+    expect(section.parentElement!.lastElementChild).toBe(section);
+    expect(section.querySelector('button')!.getAttribute('aria-expanded')).toBe('false');
+    expect(q('vmReset')).toBeNull();
+    act(() => section.querySelector('button')!.click());
+    act(() => q('vmReset').click());
+    const run = document.querySelector('[data-test-subj="vmResetRun"]') as HTMLButtonElement;
+    expect(run.disabled).toBe(true);
+    act(() => Simulate.change(document.querySelector('[data-test-subj="vmResetConfirm"]')!, { target: { value: 'RESET' } } as any));
+    expect(run.disabled).toBe(false);
+    act(() => (document.querySelector('.euiModal__closeIcon') as HTMLElement).click());
+  });
+
+  it('Credentials says which community the last scan used, and has no field for one', () => {
+    act(() => q('vmScanTab-credentials').click());
+    expect(q('vmGraphCredentials').textContent).toContain("The community you typed, on 1 of 3 devices. The scan fell back to the server's on 2.");
+    expect(q('vmGraphCredentials').textContent).toContain('Connection security');
+    expect(q('vmCommunity')).toBeNull();
+    act(() => q('vmScanTab-run').click());
   });
 
   it('a running scan spins on its tab, whichever is open', () => {

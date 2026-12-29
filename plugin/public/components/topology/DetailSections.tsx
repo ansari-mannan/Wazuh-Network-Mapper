@@ -136,7 +136,7 @@ export function CveOvss({ cve: c }: { cve: CVE }) {
       <EuiFlexItem grow={false}>
         <EuiBadge color={c.tier === 'Unrated' ? 'hollow' : TIER_META[c.tier].color}>
           {c.tier}
-          {typeof c.score === 'number' && ` · ${c.score}`}
+          {typeof c.score === 'number' && `, ${c.score}`}
         </EuiBadge>
       </EuiFlexItem>
       {c.kev && (
@@ -148,7 +148,7 @@ export function CveOvss({ cve: c }: { cve: CVE }) {
       )}
       <EuiFlexItem grow={false}>
         <EuiText size="xs" color="subdued">
-          {[epssText(c.epss), cvssSourceText(c)].filter(Boolean).join(' · ')}
+          {[epssText(c.epss), cvssSourceText(c)].filter(Boolean).join(', ')}
           {c.conflict === 1 && (
             <span className="vmConflict" title={conflictText(c)} aria-label={conflictText(c)}>
               {' '}≠
@@ -168,7 +168,7 @@ const LIVENESS_HEALTH: Record<string, { color: string; label: string }> = {
 
 export function LivenessValue({ value }: { value: NodeLiveness | undefined }) {
   if (!value) {
-    return <EuiHealth color="subdued">Unknown · not checked yet</EuiHealth>;
+    return <EuiHealth color="subdued">Unknown, not checked yet</EuiHealth>;
   }
   const health = LIVENESS_HEALTH[value.state] || LIVENESS_HEALTH.unknown;
   return (
@@ -176,7 +176,7 @@ export function LivenessValue({ value }: { value: NodeLiveness | undefined }) {
       <EuiHealth color={health.color}>{health.label}</EuiHealth>
       <EuiText size="xs" color="subdued">
         <p>
-          last seen {formatSeen(value.last_seen)} · via {livenessMethod(value)}
+          last seen {formatSeen(value.last_seen)}, via {livenessMethod(value)}
         </p>
       </EuiText>
     </span>
@@ -207,7 +207,7 @@ function CveCard({ cve: c }: { cve: CVE }) {
         <EuiFlexItem grow={false}>
           <EuiBadge color={RISK_META[sev].color}>
             {c.severity}
-            {c.cvss !== null && ` · ${c.cvss}`}
+            {c.cvss !== null && `, ${c.cvss}`}
             {c.cvss_version && ` (v${c.cvss_version})`}
           </EuiBadge>
         </EuiFlexItem>
@@ -217,7 +217,7 @@ function CveCard({ cve: c }: { cve: CVE }) {
         <EuiText size="xs" color="subdued">
           <p>
             {c.package}
-            {c.version && ` · ${c.version}`}
+            {c.version && `, ${c.version}`}
           </p>
         </EuiText>
       )}
@@ -313,7 +313,7 @@ export function OpenPorts({ node }: { node: GraphNode }) {
           data-test-subj="vmOpenPorts"
           listItems={openPorts.map((p) => ({
             title: <span className="vmMono">{`${p.port}/${p.protocol}`}</span>,
-            description: [p.service, p.product, p.version].filter(Boolean).join(' · ') || EMPTY,
+            description: [p.service, p.product, p.version].filter(Boolean).join(', ') || EMPTY,
           }))}
         />
       )}
