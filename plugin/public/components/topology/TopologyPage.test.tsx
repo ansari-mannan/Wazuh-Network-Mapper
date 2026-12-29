@@ -293,3 +293,22 @@ describe('search', () => {
     expect(node('pc1').className).toBe('vmPulse');
   });
 });
+
+describe('Colour by', () => {
+  it('changes only the outlines and the legend, without a new layout, and is remembered', async () => {
+    const run = jest.spyOn(layout, 'layoutGraph');
+    await open('/topology?highlight=pc1&route=pc1,acc');
+    const before = node('pc1');
+    act(() => {
+      Simulate.change(q('vmColourBy')!, { target: { value: 'status' } } as any);
+    });
+    const after = node('pc1');
+    expect(after.data.colour).toEqual({ color: '#22c55e', width: 2 });
+    expect({ ...after, data: { ...after.data, colour: null } }).toEqual({ ...before, data: { ...before.data, colour: null } });
+    expect(q('vmMapLegend')!.textContent).toContain('StatusUpOfflineDiscovered');
+    expect(run).toHaveBeenCalledTimes(1);
+    unmount();
+    await open();
+    expect((q('vmColourBy') as HTMLSelectElement).value).toBe('status');
+  });
+});

@@ -16,7 +16,8 @@ import ReactFlow, {
   ReactFlowInstance,
   useNodesState,
 } from 'react-flow-renderer';
-import { GraphResponse } from '../../../common';
+import { GraphResponse, LivenessResponse } from '../../../common';
+import { ColourBy, nodeColour } from './colourBy';
 import { LayoutEdge, NODE_H, NODE_W } from './layout';
 import { BaseLayout, Crowded, MapMode, placedLinks, treeBase, vlanBase } from './placement';
 import { DRAWER_WIDTH } from '../../lib/faceplate';
@@ -220,6 +221,9 @@ interface TopologyViewProps {
   focus?: { id: string } | null;
   /** the tree, or the VLAN view */
   mode?: MapMode;
+  /** what a node's outline shows */
+  colourBy?: ColourBy;
+  liveness?: LivenessResponse | null;
   /** the nodes left on the map and why (lib/mapFilters.ts); absent: all of them */
   shown?: Map<string, Shown>;
   /** node_ids of the offline hosts: the tree stands them to its right */
@@ -295,7 +299,7 @@ function useBaseLayout(graph: GraphResponse, mode: MapMode, offline: Set<string>
 
 export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
   (
-    { graph, onSelect, selectedId, focus, mode = 'tree', shown, offline = NONE, highlightKey = '', passKey = '', routeKey = '', entry },
+    { graph, onSelect, selectedId, focus, mode = 'tree', colourBy = 'risk', liveness = null, shown, offline = NONE, highlightKey = '', passKey = '', routeKey = '', entry },
     ref
   ) => {
     const highlight = useMemo(
@@ -456,14 +460,14 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
         ].filter(Boolean).join(' ');
         const route = (highlight && marks?.get(p.id)) || undefined;
         const chip = (highlight && !loop && p.id === entryAt && entryText) || undefined;
-        out.set(p.id, { className, data: { ...p.node!, route, entry: chip, filteredOut: why === 'route' } });
+        out.set(p.id, { className, data: { ...p.node!, route, entry: chip, filteredOut: why === 'route', colour: nodeColour(colourBy, p.node!, liveness) } });
         if (p.parent) inBox.set(p.parent, (inBox.get(p.parent) || 0) + 1);
       }
       for (const p of placed) {
         if (p.type === 'box' && inBox.has(p.id)) out.set(p.id, { className: '', data: { ...p, showing: inBox.get(p.id) } as any });
       }
       return out;
-    }, [placed, shown, highlight, passThrough, marks, loop, entryAt, entryText, pulsing]);
+    }, [placed, shown, highlight, passThrough, marks, loop, entryAt, entryText, pulsing, colourBy, liveness]);
 
     if (!graph.nodes || graph.nodes.length === 0) {
       return <div className="empty">The graph is empty (0 nodes).</div>;

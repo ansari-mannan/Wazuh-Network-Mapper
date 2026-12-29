@@ -1,6 +1,9 @@
-// The map's line legend; each sample is drawn with the map's own edgeStyle.
+// The map's legend: what the outlines mean under "Colour by", and the lines,
+// each sample drawn with the map's own edgeStyle.
 import React from 'react';
 import { themeVars } from '../../lib/theme';
+import { GraphResponse } from '../../../common';
+import { ColourBy, colourLegend, COLOUR_BY } from './colourBy';
 import { edgeStyle, WifiGlyph } from './TopologyView';
 
 const ENTRIES: Array<[string, Parameters<typeof edgeStyle>[0], boolean]> = [
@@ -10,9 +13,17 @@ const ENTRIES: Array<[string, Parameters<typeof edgeStyle>[0], boolean]> = [
   ['Inferred', { type: 'inferred', inferred: true }, false],
 ];
 
-export function MapLegend() {
+export function MapLegend({ colourBy, graph }: { colourBy: ColourBy; graph: GraphResponse }) {
   return (
     <div className="vmMapLegend" data-test-subj="vmMapLegend">
+      <strong>{COLOUR_BY[colourBy]}</strong>
+      {colourLegend(colourBy, graph).map(({ label, color }) => (
+        <span key={label}>
+          <i className="vmMapLegend__swatch" style={{ borderColor: color }} />
+          {label}
+        </span>
+      ))}
+      <strong>Links</strong>
       {ENTRIES.map(([text, edge, wifi]) => {
         const { stroke, strokeWidth, strokeDasharray, opacity } = edgeStyle(edge);
         return (

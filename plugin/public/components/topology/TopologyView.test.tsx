@@ -135,8 +135,8 @@ describe('map: wired and wireless clients', () => {
   });
 
   it('lists the wireless link in the legend', () => {
-    render(<MapLegend />);
-    expect(root.textContent).toBe('Device linkHost linkWireless linkInferred');
+    render(<MapLegend colourBy="status" graph={graph} />);
+    expect(root.textContent).toBe('StatusUpOfflineDiscoveredLinksDevice linkHost linkWireless linkInferred');
     expect(root.querySelectorAll('.vmWifiGlyph')).toHaveLength(1);
   });
 });

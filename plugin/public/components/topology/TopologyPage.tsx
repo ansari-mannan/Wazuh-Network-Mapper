@@ -10,6 +10,7 @@ import {
   EuiFlexItem,
   EuiLoadingSpinner,
   EuiPanel,
+  EuiSelect,
   EuiSwitch,
   EuiText,
 } from '@elastic/eui';
@@ -28,6 +29,7 @@ import { MapMode } from './placement';
 import { recall, remember } from '../../lib/mapStorage';
 import { hiddenKeyOf, offlineHosts } from './inactive';
 import { activeFilters, FilterChips, FilterPanel } from './FilterPanel';
+import { COLOUR_BY, ColourBy } from './colourBy';
 import { SearchBox } from './SearchBox';
 import { inferLinks, mapRoot } from './layout';
 import { NoScanYet } from '../layout/NoScanYet';
@@ -107,6 +109,10 @@ export function TopologyPage() {
   const [slideOpen, setSlideOpen] = useState(false);
   const view = useRef<TopologyViewHandle>(null);
   const [mode, setMode] = useState<MapMode>(() => (recall<unknown>('vlanView', false) === true ? 'vlan' : 'tree'));
+  const [colourBy, setColourBy] = useState<ColourBy>(() => {
+    const saved = recall<unknown>('colourBy', 'risk');
+    return typeof saved === 'string' && Object.keys(COLOUR_BY).includes(saved) ? (saved as ColourBy) : 'risk';
+  });
   const [confirmArrange, setConfirmArrange] = useState(false);
   const { ref, height } = useFillHeight();
   const selected = graph?.nodes.find((n) => n.node_id === selectedId) || null;
@@ -217,6 +223,20 @@ export function TopologyPage() {
           />
         </EuiFlexItem>
         <EuiFlexItem grow={false}>
+          <EuiSelect
+            compressed
+            prepend="Colour by"
+            aria-label="Colour nodes by"
+            options={Object.entries(COLOUR_BY).map(([value, text]) => ({ value, text }))}
+            value={colourBy}
+            onChange={(e) => {
+              setColourBy(e.target.value as ColourBy);
+              remember('colourBy', e.target.value);
+            }}
+            data-test-subj="vmColourBy"
+          />
+        </EuiFlexItem>
+        <EuiFlexItem grow={false}>
           <EuiButton
             size="s"
             iconType="filter"
@@ -270,7 +290,7 @@ export function TopologyPage() {
           <div className="vmMapBody">
             {panelShown && (
               <FilterPanel groups={groups} filters={filters} onChange={setFilters} over={narrow} onClose={() => setPanel(false)}>
-                <MapLegend />
+                <MapLegend colourBy={colourBy} graph={graph} />
               </FilterPanel>
             )}
             <EuiPanel paddingSize="none" className="vmTopology vmMapBody__canvas">
@@ -281,6 +301,8 @@ export function TopologyPage() {
                 onSelect={setSelectedId}
                 focus={focus}
                 mode={mode}
+                colourBy={colourBy}
+                liveness={liveness}
                 shown={shown}
                 offline={offlineIds}
                 highlightKey={highlightKey}

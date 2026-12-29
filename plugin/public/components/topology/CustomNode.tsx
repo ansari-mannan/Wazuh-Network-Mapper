@@ -5,8 +5,8 @@ import { EuiBadge } from '@elastic/eui';
 import { Handle, Position, Node, NodeProps } from 'react-flow-renderer';
 import { GraphNode } from '../../../common';
 import { iconForRole } from './icons';
-import { borderForLevel, isOffline, statusDot } from './nodeStyle';
-import { nodeLevel, RISK_META, TIER_META } from '../../lib/risk';
+import { isOffline, RiskBorder, statusDot } from './nodeStyle';
+import { RISK_META, TIER_META } from '../../lib/risk';
 import { ovssLine } from '../../lib/ovssText';
 import { findingsBadge, findingsBadgeText } from '../../lib/findingsBadge';
 import { roleLabel } from '../../lib/roleLabel';
@@ -20,7 +20,7 @@ import { Placed } from './placement';
 // on the route being shown (Attack paths "Show on map").
 // `filteredOut`: only the route keeps it on the map, a filter leaves it out.
 // `entry`: the spare ports a route enters this switch by (compact, and in full).
-export type TopologyNodeData = GraphNode & { route?: RouteMark; entry?: { short: string; full: string }; filteredOut?: boolean };
+export type TopologyNodeData = GraphNode & { route?: RouteMark; entry?: { short: string; full: string }; filteredOut?: boolean; colour: RiskBorder };
 export type TopologyFlowNode = Node<TopologyNodeData>;
 
 const END_TEXT = { start: 'Start', target: 'Target', both: 'Start · Target' };
@@ -44,7 +44,8 @@ function RouteTags({ route }: { route?: RouteMark }) {
 // One graph node. Two INDEPENDENT visual channels:
 //   * the corner dot  -> LIVENESS (statusDot): green up / grey unconfirmed / red down
 //   * the node border -> RISK     (borderForLevel): the OVSS tier, thicker + redder
-//                        = more urgent; the tier also rides as a badge
+//                        = more urgent; or what "Colour by" says (colourBy.ts).
+//                        The tier also rides as a badge
 // A stale endpoint (duplicate IP of a live host) is dimmed. Offline nodes keep
 // the dashed/dim treatment too.
 export function CustomNode({ data }: NodeProps<TopologyNodeData>) {
@@ -53,9 +54,6 @@ export function CustomNode({ data }: NodeProps<TopologyNodeData>) {
   const Icon = iconForRole(data.role);
   const dot = statusDot(data.status, liveness);
   const findings = findingsBadge(data);
-  // At-a-glance colour = the more severe of the OVSS tier and the worst config
-  // finding, so a calm tier never hides a high finding (see nodeLevel).
-  const border = borderForLevel(nodeLevel(data, findings?.severity ?? null));
   const dimmed = data.stale || isOffline(data, livenessContext);
   const label = data.hostname || data.ip || data.node_id;
 
@@ -66,8 +64,8 @@ export function CustomNode({ data }: NodeProps<TopologyNodeData>) {
       <div
         className={`node ${dimmed ? 'node--offline' : ''}`}
         style={{
-          borderColor: border.color,
-          borderWidth: border.width,
+          borderColor: data.colour.color,
+          borderWidth: data.colour.width,
           opacity: data.stale ? 0.55 : undefined,
         }}
         title={`${label} · ${data.status || '?'} · ${ovssLine(data)}`}
