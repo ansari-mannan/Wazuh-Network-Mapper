@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Optional
 
 from ..common import StageResult, plural
 from ..hosts import question_targets
+from ..osfamily import cpe_os
 from ..devicecves import families
 from ..devicecves.cache import Cache
 from ..devicecves.lookup import STATUS_OK, Lookup, lookup
@@ -97,6 +98,9 @@ def _apply_host(node: dict, scan: dict, client: NvdClient, cache: Cache,
                 out: StageResult) -> None:
     """Record one answering host's ports, name, hint and (where found) CVEs."""
     node["open_ports"] = [{k: p.get(k) for k in _PORT_KEYS} for p in scan["open_ports"]]
+    found_os = cpe_os(scan["open_ports"])
+    if found_os:
+        node["os"] = found_os
     if scan.get("netbios") and not node.get("hostname"):
         node["hostname"], node["name_source"] = scan["netbios"], "netbios"
     if scan.get("device_hint") and not node.get("role"):

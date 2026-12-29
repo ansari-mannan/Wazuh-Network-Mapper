@@ -10,6 +10,12 @@
       "firmware": null,
       "serial": null,
       "mac": null,
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "network"
+      },
       "discovery_method": "snmp_lldp",
       "status": "online",
       "role": "l3-switch",
@@ -41,6 +47,12 @@
       "firmware": null,
       "serial": null,
       "mac": null,
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "network"
+      },
       "discovery_method": "snmp_lldp",
       "status": "online",
       "role": "l2-switch",
@@ -69,6 +81,12 @@
       "firmware": null,
       "serial": null,
       "mac": "d4:be:d9:98:2e:d4",
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "unknown"
+      },
       "discovery_method": "wazuh",
       "status": "active",
       "role": "station",
@@ -94,6 +112,12 @@
       "firmware": null,
       "serial": null,
       "mac": "aa:bb:cc:00:00:09",
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "unknown"
+      },
       "discovery_method": "wazuh",
       "status": "active",
       "role": "host",
@@ -120,6 +144,12 @@
       "firmware": null,
       "serial": null,
       "mac": null,
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "unknown"
+      },
       "discovery_method": "wazuh",
       "status": "disconnected",
       "role": "host",
@@ -143,6 +173,12 @@
       "firmware": null,
       "serial": null,
       "mac": null,
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "unknown"
+      },
       "discovery_method": "wazuh",
       "status": "disconnected",
       "role": "host",

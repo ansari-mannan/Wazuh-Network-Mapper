@@ -8,6 +8,7 @@ from __future__ import annotations
 from typing import Optional
 
 from ..network.roles import decode_capabilities, derive_role
+from ..osfamily import NETWORK, agent_os, os_info
 from ..schema import (
     DISCOVERY_SNMP_LLDP,
     DISCOVERY_WAZUH,
@@ -52,6 +53,7 @@ def device_node(raw: dict) -> Node:
         firmware=raw.get("firmware"),
         serial=raw.get("serial"),
         mac=raw.get("mac"),
+        os=os_info(raw.get("vendor"), raw.get("firmware"), raw.get("software_family"), NETWORK),
         status=raw.get("status"),
         role=ROLE_ACCESS_POINT if raw.get("access_point") else derive_role(
             capabilities=raw.get("lldp_cap_enabled"),
@@ -92,6 +94,9 @@ def endpoint_node(raw: dict) -> Node:
         firmware=raw.get("firmware"),
         serial=raw.get("serial"),
         mac=raw.get("mac"),
+        # inventory.normalize_agent keeps the agent's os.platform, os.name and
+        # os.version in these three
+        os=agent_os(raw.get("vendor"), raw.get("model"), raw.get("firmware")),
         status=raw.get("status"),
         agent_id=raw.get("agent_id"),
         risk_score=raw.get("risk_score"),  # the OVSS stage sets it
@@ -119,6 +124,7 @@ def discovered_host(key: str, discovery_method: str, *, ip: Optional[str], mac: 
         discovery_method=discovery_method,
         ip=ip,
         mac=mac,
+        os=os_info(),
         status="discovered",
         role=role,
         risk_score=None,

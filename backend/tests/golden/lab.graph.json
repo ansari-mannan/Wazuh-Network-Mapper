@@ -10,6 +10,12 @@
       "firmware": "12.2(55)SE12",
       "serial": null,
       "mac": "00:23:ac:e5:74:00",
+      "os": {
+        "name": "Cisco",
+        "version": "12.2(55)SE12",
+        "platform": "cisco_ios",
+        "family": "network"
+      },
       "discovery_method": "snmp_lldp",
       "status": "online",
       "role": "l3-switch",
@@ -825,6 +831,12 @@
       "firmware": null,
       "serial": null,
       "mac": null,
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "network"
+      },
       "discovery_method": "snmp_lldp",
       "status": "unreachable",
       "role": "router",
@@ -876,6 +888,12 @@
       "firmware": "12.2(58)SE2",
       "serial": null,
       "mac": "00:17:95:be:b2:00",
+      "os": {
+        "name": "Cisco",
+        "version": "12.2(58)SE2",
+        "platform": "cisco_ios",
+        "family": "network"
+      },
       "discovery_method": "snmp_lldp",
       "status": "online",
       "role": "l2-switch",
@@ -1664,6 +1682,12 @@
       "firmware": "5.20.99 Release 1107",
       "serial": null,
       "mac": null,
+      "os": {
+        "name": "HP",
+        "version": "5.20.99 Release 1107",
+        "platform": "hp_comware",
+        "family": "network"
+      },
       "discovery_method": "snmp_lldp",
       "status": "online",
       "role": "l3-switch",
@@ -1817,6 +1841,12 @@
       "firmware": "15.3(3)JB",
       "serial": "SERIAL-PLACEHOLDER-1",
       "mac": "54:75:d0:ab:bd:1a",
+      "os": {
+        "name": "Cisco",
+        "version": "15.3(3)JB",
+        "platform": "cisco_ios",
+        "family": "network"
+      },
       "discovery_method": "snmp_cdp",
       "status": "online",
       "role": "access-point",
@@ -2087,6 +2117,12 @@
       "firmware": null,
       "serial": null,
       "mac": "7a:bd:06:18:06:2c",
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "unknown"
+      },
       "discovery_method": "snmp_wifi",
       "status": "discovered",
       "role": "host",
@@ -2101,7 +2137,8 @@
       "wifi": {
         "ssid": "BIG-CYFOR",
         "access_point": "device:54:75:d0:ab:bd:1a",
-        "radio": "Dot11Radio0"
+        "radio": "Dot11Radio0",
+        "vlan": 80
       },
       "unmanaged": true,
       "mac_type": "local",
@@ -2133,6 +2170,12 @@
       "firmware": null,
       "serial": null,
       "mac": "e4:a7:a0:25:ce:ac",
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "unknown"
+      },
       "discovery_method": "snmp_wifi",
       "status": "discovered",
       "role": "host",
@@ -2147,7 +2190,8 @@
       "wifi": {
         "ssid": "BIG-CYFOR-5G",
         "access_point": "device:54:75:d0:ab:bd:1a",
-        "radio": "Dot11Radio1"
+        "radio": "Dot11Radio1",
+        "vlan": 80
       },
       "unmanaged": true,
       "mac_type": "global",
@@ -2179,6 +2223,12 @@
       "firmware": "22.04",
       "serial": null,
       "mac": "d4:be:d9:00:00:11",
+      "os": {
+        "name": "Ubuntu",
+        "version": "22.04",
+        "platform": "ubuntu",
+        "family": "linux"
+      },
       "discovery_method": "wazuh",
       "status": "active",
       "role": "host",
@@ -2472,6 +2522,12 @@
       "firmware": "22.04",
       "serial": null,
       "mac": "d4:be:d9:00:00:12",
+      "os": {
+        "name": "Ubuntu",
+        "version": "22.04",
+        "platform": "ubuntu",
+        "family": "linux"
+      },
       "discovery_method": "wazuh",
       "status": "active",
       "role": "host",
@@ -2621,6 +2677,12 @@
       "firmware": "10.0.22631",
       "serial": null,
       "mac": "d4:be:d9:00:00:13",
+      "os": {
+        "name": "Windows 11",
+        "version": "10.0.22631",
+        "platform": "windows",
+        "family": "windows"
+      },
       "discovery_method": "wazuh",
       "status": "active",
       "role": "host",
@@ -2673,6 +2735,12 @@
       "firmware": "10.0.19045",
       "serial": null,
       "mac": "d4:be:d9:00:00:14",
+      "os": {
+        "name": "Windows 10",
+        "version": "10.0.19045",
+        "platform": "windows",
+        "family": "windows"
+      },
       "discovery_method": "wazuh",
       "status": "active",
       "role": "host",
@@ -2714,6 +2782,12 @@
       "firmware": "22.04.4 LTS",
       "serial": null,
       "mac": "d4:be:d9:00:00:02",
+      "os": {
+        "name": "Ubuntu",
+        "version": "22.04.4 LTS",
+        "platform": "ubuntu",
+        "family": "linux"
+      },
       "discovery_method": "wazuh",
       "status": "active",
       "role": "host",

@@ -162,7 +162,7 @@ class TestClientPlacement(unittest.TestCase):
         self.assertEqual((links[f"host:{PHONE}"]["confidence"], links[f"host:{PHONE}"]["local_port"]),
                          ("wifi", "Dot11Radio0"))
         self.assertEqual(phone["wifi"], {"ssid": "BIG-CYFOR", "access_point": AP_NODE,
-                                         "radio": "Dot11Radio0"})
+                                         "radio": "Dot11Radio0", "vlan": 80})
 
     def test_agent_endpoint_moves_under_the_access_point(self):
         agent = {"agent_id": "001", "hostname": "Mannan-PC", "mac": LAPTOP, "ip": "172.20.80.3",

@@ -226,6 +226,8 @@ class Node:
     serial: Optional[str] = None
     mac: Optional[str] = None
     status: Optional[str] = None
+    # {name, version, platform, family} (vulnmapper.osfamily)
+    os: Optional[dict] = None
     # ``role`` is what the node IS (l3-switch / l2-switch / router / access-point
     # / phone / station / host / "Unknown Network Device"), derived purely from
     # the LLDP capability bitmap — no vendor/model guessing. Distinct from
@@ -251,7 +253,9 @@ class Node:
     # The Wazuh server's own package list matched with OSV (endpoints.osv):
     # {status: ok|unavailable|skipped, reason, ecosystem, packages}. Emitted only when set.
     osv: Optional[dict] = None
-    # A Wi-Fi client: {ssid, access_point (node_id), radio}; None otherwise.
+    # A Wi-Fi client: {ssid, access_point (node_id), radio} and the vlan its
+    # access point reports, when it does (for the map; ``vlan`` below drives the
+    # attack paths and the liveness lookup). None otherwise.
     wifi: Optional[dict] = None
     # The VLAN its switch learned it on (from the forwarding table); lets the
     # liveness pass look the MAC up on that switch. None when not known.
@@ -290,6 +294,7 @@ class Node:
             "firmware": self.firmware,
             "serial": self.serial,
             "mac": self.mac,
+            "os": self.os,
             "discovery_method": self.discovery_method,
             "status": self.status,
             "role": self.role,

@@ -10,6 +10,12 @@
       "firmware": null,
       "serial": null,
       "mac": null,
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "network"
+      },
       "discovery_method": "snmp_lldp",
       "status": "online",
       "role": "l3-switch",
@@ -128,6 +134,12 @@
       "firmware": null,
       "serial": null,
       "mac": "00:50:56:bb:00:01",
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "unknown"
+      },
       "discovery_method": "snmp_fdb",
       "status": "discovered",
       "role": "host",
@@ -179,6 +191,12 @@
       "firmware": "12.2(58)SE2",
       "serial": null,
       "mac": "00:50:56:bb:00:02",
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "unknown"
+      },
       "discovery_method": "snmp_fdb",
       "status": "discovered",
       "role": "host",
@@ -312,6 +330,12 @@
       "firmware": "12.2(58)SE2",
       "serial": null,
       "mac": "00:17:95:be:b2:00",
+      "os": {
+        "name": "Cisco",
+        "version": "12.2(58)SE2",
+        "platform": "cisco_ios",
+        "family": "network"
+      },
       "discovery_method": "snmp_lldp",
       "status": "online",
       "role": "l2-switch",
@@ -1104,6 +1128,12 @@
       "firmware": null,
       "serial": null,
       "mac": null,
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "network"
+      },
       "discovery_method": "snmp_lldp",
       "status": "unreachable",
       "role": "l3-switch",

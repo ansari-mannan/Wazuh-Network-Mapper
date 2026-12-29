@@ -10,6 +10,12 @@
       "firmware": null,
       "serial": null,
       "mac": null,
+      "os": {
+        "name": "Cisco",
+        "version": null,
+        "platform": null,
+        "family": "network"
+      },
       "discovery_method": "snmp_lldp",
       "status": "online",
       "role": "l3-switch",
@@ -122,6 +128,12 @@
       "firmware": "22.04",
       "serial": null,
       "mac": "d4:be:d9:00:00:11",
+      "os": {
+        "name": "Ubuntu",
+        "version": "22.04",
+        "platform": "ubuntu",
+        "family": "linux"
+      },
       "discovery_method": "wazuh",
       "status": "active",
       "role": "host",
@@ -412,6 +424,12 @@
       "firmware": "22.04",
       "serial": null,
       "mac": "d4:be:d9:00:00:12",
+      "os": {
+        "name": "Ubuntu",
+        "version": "22.04",
+        "platform": "ubuntu",
+        "family": "linux"
+      },
       "discovery_method": "wazuh",
       "status": "active",
       "role": "host",
@@ -558,6 +576,12 @@
       "firmware": "10.0.22631",
       "serial": null,
       "mac": "d4:be:d9:00:00:13",
+      "os": {
+        "name": "Windows 11",
+        "version": "10.0.22631",
+        "platform": "windows",
+        "family": "windows"
+      },
       "discovery_method": "wazuh",
       "status": "active",
       "role": "host",
@@ -607,6 +631,12 @@
       "firmware": "10.0.19045",
       "serial": null,
       "mac": "d4:be:d9:00:00:14",
+      "os": {
+        "name": "Windows 10",
+        "version": "10.0.19045",
+        "platform": "windows",
+        "family": "windows"
+      },
       "discovery_method": "wazuh",
       "status": "active",
       "role": "host",
@@ -648,6 +678,12 @@
       "firmware": null,
       "serial": null,
       "mac": "0c:00:00:00:99:aa",
+      "os": {
+        "name": null,
+        "version": null,
+        "platform": null,
+        "family": "unknown"
+      },
       "discovery_method": "snmp_fdb",
       "status": "discovered",
       "role": "host",
@@ -728,7 +764,7 @@
     }
   ],
   "metadata": {
-    "scan_time": "2026-10-14T10:52:52.634422+00:00",
+    "scan_time": "2026-12-29T20:41:43.356395+00:00",
     "network_scan_time": "2026-10-07T08:00:00+00:00",
     "seed": "10.10.0.1",
     "warnings": [
@@ -835,14 +871,15 @@
       "endpoint_collect_s": null,
       "endpoint_score_s": null,
       "network_crawl_s": null,
-      "assemble_s": 0.06861858701449819,
+      "assemble_s": 0.07537687700096285,
       "device_cves_s": null,
-      "total_s": 0.07371060902369209,
-      "started_at": "2026-10-14T10:52:52.560725+00:00",
-      "finished_at": "2026-10-14T10:52:52.634422+00:00",
-      "checklist_s": 0.0002578900021035224,
-      "ovss_s": 0.003886260004946962,
-      "attack_paths_s": 0.0014674220001325011
+      "total_s": 0.08262090999960492,
+      "started_at": "2026-12-29T20:41:43.273790+00:00",
+      "finished_at": "2026-12-29T20:41:43.356395+00:00",
+      "alongside_device_cves_s": 0.0001378699998895172,
+      "checklist_s": 0.0002842720004991861,
+      "ovss_s": 0.0025986420005210675,
+      "attack_paths_s": 0.0012299019999773009
     },
     "stages": [
       {
@@ -897,7 +934,7 @@
         "name": "OVSS scoring",
         "status": "ran",
         "seconds": 0.0,
-        "note": "17 findings scored on 2 assets; KEV unavailable, EPSS unavailable"
+        "note": "17 findings scored on 2 assets; KEV unavailable, EPSS unavailable; records fetch 0.0 s, 0 fetched, 0 cached; scoring 0.0 s"
       },
       {
         "name": "Attack paths",

@@ -67,6 +67,11 @@ export type CveSummary = {
   max_cvss: number | null;
 };
 
+// A node's operating system (backend/vulnmapper/osfamily.py): from the Wazuh
+// agent, else an nmap service result; a network device's is its vendor and firmware.
+export type OsFamily = 'windows' | 'linux' | 'macos' | 'network' | 'other' | 'unknown';
+export type NodeOs = { name: string | null; version: string | null; platform: string | null; family: OsFamily };
+
 // Common fields shared by both kinds of node.
 type GraphNodeBase = OvssNode & {
   node_id: string;
@@ -78,6 +83,7 @@ type GraphNodeBase = OvssNode & {
   firmware: string | null;
   serial: string | null;
   mac: string | null;
+  os?: NodeOs; // absent in older graphs
   discovery_method: string;
   status: string;
   risk_score: number | null;
@@ -293,7 +299,8 @@ export type Coverage = {
   managed_share: number | null;
 };
 
-export type WifiInfo = { ssid: string | null; access_point: string; radio: string | null };
+// vlan: the client's VLAN as the access point reports it, when it does.
+export type WifiInfo = { ssid: string | null; access_point: string; radio: string | null; vlan?: number };
 
 export type GraphNode = DeviceNode | EndpointNode;
 

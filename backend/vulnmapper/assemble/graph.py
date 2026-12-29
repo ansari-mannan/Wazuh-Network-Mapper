@@ -451,6 +451,8 @@ class GraphAssembler:
                 self.unparented_reason.pop(node.node_id, None)
                 node.wifi = {"ssid": client.get("ssid"), "access_point": ap.node_id,
                              "radio": client.get("radio")}
+                if client.get("vlan") is not None:
+                    node.wifi["vlan"] = client["vlan"]
 
     @property
     def _new_hosts(self) -> list[Node]:
