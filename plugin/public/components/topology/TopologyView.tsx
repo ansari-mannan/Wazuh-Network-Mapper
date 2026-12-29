@@ -18,6 +18,7 @@ import ReactFlow, {
 } from 'react-flow-renderer';
 import { GraphResponse, LivenessResponse } from '../../../common';
 import { bubbleColour, ColourBy, nodeColour } from './colourBy';
+import { MapOverview } from './MapOverview';
 import { exportMap, ImageKind } from './exportMap';
 import { LayoutEdge, NODE_H, NODE_W } from './layout';
 import { BaseLayout, breakdown, Crowded, MapMode, placedLinks, treeBase, vlanBase } from './placement';
@@ -570,6 +571,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
         >
           <Background color={themeVars.euiColorLightShade} gap={22} size={1} />
           <Controls showInteractive={false} />
+          <MapOverview map={instance} />
         </ReactFlow>
       </div>
     );
