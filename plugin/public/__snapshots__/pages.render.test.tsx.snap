@@ -10992,6 +10992,9 @@ exports[`page rendering on the golden lab outputs scan settings, credentials tab
 <button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
 <span class=\\"euiTab__content\\">History</span>
 </button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-danger\\">
+<span class=\\"euiTab__content\\">Danger zone</span>
+</button>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
@@ -11081,6 +11084,9 @@ exports[`page rendering on the golden lab outputs scan settings, history tab 1`]
 </button>
 <button role=\\"tab\\" aria-selected=\\"true\\" type=\\"button\\" class=\\"euiTab euiTab-isSelected\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
 <span class=\\"euiTab__content\\">History</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-danger\\">
+<span class=\\"euiTab__content\\">Danger zone</span>
 </button>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
@@ -11397,6 +11403,9 @@ exports[`page rendering on the golden lab outputs scan settings, schedule tab 1`
 <button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
 <span class=\\"euiTab__content\\">History</span>
 </button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-danger\\">
+<span class=\\"euiTab__content\\">Danger zone</span>
+</button>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
@@ -11431,6 +11440,9 @@ exports[`page rendering on the golden lab outputs scan settings: done 1`] = `
 </button>
 <button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
 <span class=\\"euiTab__content\\">History</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-danger\\">
+<span class=\\"euiTab__content\\">Danger zone</span>
 </button>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
@@ -11716,6 +11728,9 @@ exports[`page rendering on the golden lab outputs scan settings: failed 1`] = `
 <button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
 <span class=\\"euiTab__content\\">History</span>
 </button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-danger\\">
+<span class=\\"euiTab__content\\">Danger zone</span>
+</button>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
@@ -11977,6 +11992,9 @@ exports[`page rendering on the golden lab outputs scan settings: idle 1`] = `
 <button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
 <span class=\\"euiTab__content\\">History</span>
 </button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-danger\\">
+<span class=\\"euiTab__content\\">Danger zone</span>
+</button>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
@@ -12228,6 +12246,9 @@ exports[`page rendering on the golden lab outputs scan settings: none 1`] = `
 <button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
 <span class=\\"euiTab__content\\">History</span>
 </button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-danger\\">
+<span class=\\"euiTab__content\\">Danger zone</span>
+</button>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
@@ -12475,6 +12496,9 @@ exports[`page rendering on the golden lab outputs scan settings: running 1`] = `
 </button>
 <button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
 <span class=\\"euiTab__content\\">History</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-danger\\">
+<span class=\\"euiTab__content\\">Danger zone</span>
 </button>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">

@@ -16,7 +16,7 @@ const graph = {
 let mockState: any = { graph, loading: false, error: null, noGraph: false, reload: async () => {} };
 jest.mock('../../lib/graph', () => ({ useGraph: () => mockState }));
 jest.mock('../../lib/services', () => ({ useServices: () => ({ history: { push: () => {} } }) }));
-jest.mock('./SinceLastScan', () => ({ SinceLastScan: () => null }));
+jest.mock('./SinceLastScan', () => ({ SinceLastScan: () => <i data-test-subj="vmSinceLastScan" /> }));
 jest.mock('./SummaryPanels', () => ({ SummaryPanels: () => null }));
 jest.mock('../layout/ThemeToggle', () => ({ ThemeToggle: () => null }));
 
@@ -57,5 +57,7 @@ it('shows a neutral empty state, not an error, before the first scan', () => {
   expect(empty?.textContent).toContain('Run one from Scan settings.');
   expect(empty?.querySelector('button')?.textContent).toBe('Scan settings');
   expect(root.textContent).not.toContain('Could not load the graph');
+  // the history may outlive a reset; what it last said is about no map now
+  expect(root.querySelector('[data-test-subj="vmSinceLastScan"]')).toBeNull();
   ReactDOM.unmountComponentAtNode(root);
 });

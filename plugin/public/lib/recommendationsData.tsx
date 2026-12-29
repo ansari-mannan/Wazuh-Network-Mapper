@@ -3,6 +3,7 @@
 // comes back as { statuses: {} }.
 import React, { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { RecommendationStatus, RecommendationsFile } from '../../common';
+import { useGraph } from './graph';
 import { useServices } from './services';
 
 interface RecommendationsState {
@@ -49,9 +50,11 @@ export function RecommendationsProvider({ children }: { children: ReactNode }) {
     [http]
   );
 
+  // read again when the graph goes (a reset takes the statuses too) or comes back
+  const { noGraph } = useGraph();
   useEffect(() => {
     reload();
-  }, [reload]);
+  }, [reload, noGraph]);
 
   const value = useMemo(() => ({ file, loading, error, reload, setStatus }), [file, loading, error, reload, setStatus]);
   return <RecommendationsContext.Provider value={value}>{children}</RecommendationsContext.Provider>;

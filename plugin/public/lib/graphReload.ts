@@ -1,6 +1,6 @@
 // Whether the UI should re-read the graph: the files route reports the graph
 // file's modified time, and a scan the browser did not start (scheduled,
-// automatic, another analyst's) changes it. Each new file time is tried once,
+// automatic, another analyst's) or a reset changes it. Each new file time is tried once,
 // so a graph that cannot be read does not loop.
 import { FileTimes } from '../../common';
 
@@ -9,6 +9,7 @@ export function shouldReloadGraph(
   shownFileTime: string | null,
   lastTried: string | null
 ): boolean {
+  if (graphMtime === null) return shownFileTime !== null; // the graph was reset
   return Boolean(graphMtime) && graphMtime !== shownFileTime && graphMtime !== lastTried;
 }
 

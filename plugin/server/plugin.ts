@@ -54,7 +54,7 @@ export class VulnmapperPlugin implements Plugin<VulnmapperPluginSetup, Vulnmappe
       });
     }
     const router = core.http.createRouter();
-    defineRoutes(router, this.config, this.logger, this.scheduler);
+    defineRoutes(router, this.config, this.logger, this.scheduler, undefined, core.http.auth);
     return {};
   }
 

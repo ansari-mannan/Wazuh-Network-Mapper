@@ -43,6 +43,8 @@ data/nmap-cache.json
 data/schedule.json
 # scan history: copies of each scan's files (MACs, serials) and their index
 data/history/
+# what Reset scan data moved away (plugin)
+data/backups/
 # the liveness check's last state (plugin, vulnmapper.liveness)
 data/liveness.json
 # the recommendations tracker (plugin)

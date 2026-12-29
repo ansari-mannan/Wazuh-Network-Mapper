@@ -420,6 +420,10 @@ export type ScanState = {
   refining?: boolean;
 };
 
+// POST /api/vulnmapper/reset: the files and folders taken away, and the backup
+// folder that holds them (null: deleted, or there was nothing to back up).
+export type ResetResponse = { removed: string[]; backup: string | null };
+
 // Scheduled scans (schedule.json beside the graph; GET/POST /api/vulnmapper/schedule).
 // Every N minutes or hours runs on the server's local minutes or hours
 // divisible by N; daily at dailyHour:00.

@@ -43,6 +43,7 @@ fake() {
   case "$1" in
     full|leftovers)
       mkdir -p "$F/var/lib/vulnmapper" "$F/etc/vulnmapper"
+      mkdir -p "$F/var/lib/vulnmapper/backups/reset-2026-12-30T09-00-00-000Z"   # Reset scan data's
       echo '{}' > "$F/var/lib/vulnmapper/graph.json"
       echo 'WAZUH_PASS=x' > "$F/etc/vulnmapper/vulnmapper.env" ;;
   esac
@@ -74,6 +75,7 @@ check "installed: the drop-in goes" 'grep -q "would run: rm -f .*/vulnmapper.con
 check "installed: reload, restart, then wait" 'grep -A2 "daemon-reload" "$T/full.out" | grep -q "systemctl restart wazuh-dashboard" && grep -q "Would wait up to 5 minutes" "$T/full.out"'
 check "installed: /opt/vulnmapper goes" 'grep -q "would run: rm -rf .*/opt/vulnmapper$" "$T/full.out"'
 check "installed: data and credentials stay" '! grep -q "rm -rf .*\(/var/lib/vulnmapper\|/etc/vulnmapper\)" "$T/full.out" && grep -q "Kept the data in" "$T/full.out"'
+check "installed: the backups of Reset scan data are left alone" '! grep -q backups "$T/full.out"'
 check "installed: status lines are timestamped" 'grep -Eq "^[0-9]{2}/[0-9]{2}/[0-9]{4} [0-9:]{8} INFO: Removing the plugin$" "$T/full.out"'
 check "installed: Wazuh and packages are left alone" '! grep -E "would run: .*(apt|dnf|yum|plugins/wazuh|rm -rf .*/usr/share)" "$T/full.out"'
 

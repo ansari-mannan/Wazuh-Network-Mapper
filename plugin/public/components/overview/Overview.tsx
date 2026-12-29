@@ -134,7 +134,7 @@ export function Overview() {
             <EuiSpacer size="m" />
           </>
         )}
-        <SinceLastScan />
+        {!noGraph && <SinceLastScan />}
         {noGraph && <NoScanYet />}
         {graph ? (
           <SummaryPanels graph={graph} />

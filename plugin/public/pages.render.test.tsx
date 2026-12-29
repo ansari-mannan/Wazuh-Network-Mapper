@@ -24,18 +24,20 @@ const mockHttp = { get: () => new Promise(() => undefined) };
 jest.mock('./lib/services', () => ({
   useServices: () => ({ http: mockHttp, history: data.history }),
 }));
+jest.mock('./lib/recommendationsData', () => ({ useRecommendations: () => data.recommendations }));
 jest.mock('./lib/scan', () => ({ useScan: () => data.scan }));
 jest.mock('./lib/liveness', () => {
   const { offlineHosts } = jest.requireActual('./components/topology/inactive');
   return {
     useLiveness: () => ({ liveness: data.liveness }),
-    useOfflineHosts: () => offlineHosts(data.graph.graph, data.liveness),
+    useOfflineHosts: () => (data.graph.graph ? offlineHosts(data.graph.graph, data.liveness) : []), // as the real one
   };
 });
 
 import { VulnerabilityReportPage } from './components/vulnreport/VulnerabilityReportPage';
 import { DeviceDetail } from './components/topology/DeviceDetail';
 import { ScanSettingsPage } from './components/scan/ScanSettingsPage';
+import { RecommendationsPage } from './components/recommendations/RecommendationsPage';
 import { AttackPathsPage } from './components/attackpaths/AttackPathsPage';
 import { ON_PATH_HELP } from './components/vulnreport/ReportControls';
 import { DRAWER_PAD, DRAWER_WIDTH, drawerWidth } from './lib/faceplate';
@@ -359,6 +361,19 @@ describe('attack paths: the selected route card', () => {
     key('ArrowDown');
     expect(selected()).toEqual(['2']);
   });
+});
+
+it('after Reset scan data the pages show their empty states', () => {
+  data.graph = { graph: null, fileTime: null, loading: false, error: null, noGraph: true };
+  data.vulns = { doc: { metadata: { state: 'absent' }, cves: {}, hosts: {} }, loading: false, error: null };
+  data.paths = { doc: { metadata: { state: 'absent' }, targets: [], starting_points: [], per_asset: [], not_placed: [] }, loading: false, error: null, reload: async () => {} };
+  data.liveness = { ...liveness, checkedAt: null, nodes: {} };
+  data.recommendations = { file: { statuses: {} }, loading: false, error: null };
+  expect(html(<VulnerabilityReportPage />)).toContain('No scan yet');
+  expect(html(<RecommendationsPage />)).toContain('No scan yet');
+  expect(html(<AttackPathsPage />)).toContain('No attack paths yet');
+  data.scan = { scan: { status: 'idle', message: null, startedAt: null, finishedAt: null } };
+  expect(html(<MemoryRouter><ScanSettingsPage /></MemoryRouter>)).toContain('No graph loaded.');
 });
 
 it('attack paths: says routes from Wi-Fi clients are missing when the scan skipped them', () => {

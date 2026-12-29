@@ -555,3 +555,10 @@ describe('a big network', () => {
     expect(run).toHaveBeenCalledTimes(1);
   });
 });
+
+it('shows the empty state when there is no graph (before a scan, after a reset)', async () => {
+  mockData.graph = { ...mockData.graph, graph: null, noGraph: true };
+  await open();
+  expect(q('vmNoScanYet')).not.toBeNull();
+  expect(q('vmCounts')).toBeNull();
+});

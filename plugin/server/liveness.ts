@@ -13,7 +13,7 @@ import { configuredChecks } from './config';
 import { getLastChecks, getLastCommunity, getScan, runExclusive, skippedWifi, startScan } from './scan';
 import { createLivenessRecompute } from './livenessRecompute';
 import { recomputeAttackPaths } from './targets';
-import { writeFileAtomic } from './fsutil';
+import { withFileLock, writeFileAtomic } from './fsutil';
 
 
 let timer: NodeJS.Timeout | null = null;
@@ -87,8 +87,15 @@ async function runPass(config: VulnmapperConfig, logger: Logger, onPass: (doc: u
     let doc: unknown;
     try {
       doc = JSON.parse(out.toString()); // validate before replacing the good file
-      await writeFileAtomic(outPath, out);
+      // A reset during the pass took the graph away: its result describes
+      // nothing any more. Under the file's lock, which the reset takes too.
+      const current = await withFileLock(outPath, async () => {
+        if (!(await fs.stat(graphPath).catch(() => null))) return false;
+        await writeFileAtomic(outPath, out);
+        return true;
+      });
       done();
+      if (!current) return;
       logger.debug(`liveness pass saved to ${outPath}`);
     } catch (e) {
       done(`could not save liveness state: ${(e as Error).message}`);

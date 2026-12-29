@@ -3,24 +3,33 @@
 // recommendation statuses.
 import { promises as fs } from 'fs';
 import { schema } from '@osd/config-schema';
-import { IRouter, Logger } from '../../../../src/core/server';
-import { LivenessResponse, ScanState } from '../../common';
+import { HttpAuth, IRouter, Logger, OpenSearchDashboardsRequest } from '../../../../src/core/server';
+import { LivenessResponse, ResetResponse, ScanState } from '../../common';
 import { configuredChecks, VulnmapperConfig } from '../config';
 import { livenessPath } from '../liveness';
-import { getScan, nmapStatus, runExclusive, startScan, stopBackgroundScan } from '../scan';
+import { forgetScan, getScan, nmapStatus, runExclusive, startScan, stopBackgroundScan } from '../scan';
 import { scheduleBody, Scheduler } from '../schedule';
 import { historyDir, historyParams, readChanges, readIndex } from '../history';
 import { attackPathsFilePath, fileTimes, recomputeAttackPaths, targetsFilePath, updateTarget, vulnerabilitiesFilePath } from '../targets';
 import { applyRecommendationStatus, readRecommendations, recommendationsFilePath } from '../recommendations';
+import { resetBody, resetRefusal, resetScanData } from '../reset';
 import { withFileLock, writeFileAtomic } from '../fsutil';
 import { NVD_KEY_SHAPE, NVD_TEST_URL, nvdKeyStatus, removeNvdKey, saveNvdKey, testNvdKey, withNvdKey } from '../nvdKey';
+
+/** Who sent the request, when the security plugin says so; one line, for the log. */
+function userName(auth: Pick<HttpAuth, 'get'> | null, request: OpenSearchDashboardsRequest): string | null {
+  const state = auth?.get(request).state as { authInfo?: { user_name?: unknown } } | null | undefined;
+  const name = state?.authInfo?.user_name;
+  return typeof name === 'string' && name ? name.replace(/[^\x20-\x7e]/g, '?').slice(0, 128) : null;
+}
 
 export function defineRoutes(
   router: IRouter,
   config: VulnmapperConfig,
   logger: Logger,
   scheduler: Scheduler | null = null,
-  nvdTestUrl = NVD_TEST_URL // tests: a fake NVD
+  nvdTestUrl = NVD_TEST_URL, // tests: a fake NVD
+  auth: Pick<HttpAuth, 'get'> | null = null
 ) {
   const notConfigured = (key: string) => ({
     statusCode: 500,
@@ -324,6 +333,34 @@ export function defineRoutes(
         });
       }
       return response.accepted({ body: scanBody() });
+    }
+  );
+
+  // Reset scan data: under the scan lock, so nothing writes the files meanwhile.
+  router.post(
+    { path: '/api/vulnmapper/reset', validate: { body: resetBody } },
+    async (context, request, response) => {
+      const { graphPath } = config;
+      if (!graphPath) return response.customError(notConfigured('graphPath'));
+      const { history, backup } = request.body;
+      let result: ResetResponse | undefined;
+      const refused = resetRefusal(getScan(), false);
+      const run = refused
+        ? null
+        : runExclusive(async () => {
+            result = await resetScanData({ graphPath, livenessFile: livenessPath(config), history, backup });
+            forgetScan();
+          });
+      if (!run) return response.conflict({ body: { message: refused ?? resetRefusal(getScan(), true)! } });
+      try {
+        await run;
+      } catch (e) {
+        logger.warn(`scan data not reset: ${(e as Error).message}`);
+        return response.customError({ statusCode: 500, body: { message: `Could not reset the scan data: ${(e as Error).message}` } });
+      }
+      const by = userName(auth, request);
+      logger.info(`scan data reset (history: ${history ? 'yes' : 'no'}, backup: ${result!.backup ?? 'none'})${by ? ` by ${by}` : ''}`);
+      return response.ok({ body: result! });
     }
   );
 

@@ -27,6 +27,7 @@ import { useGraph } from '../../lib/graph';
 import { useServices } from '../../lib/services';
 import { GraphCredentials, GraphSource, LastScan } from './GraphSource';
 import { ScanStatus } from './ScanStatus';
+import { DangerZone } from './DangerZone';
 import { ScheduledScans } from './ScheduledScans';
 import { SkipWifiSwitch } from './SkipWifiSwitch';
 import { ScanHistory } from './ScanHistory';
@@ -61,7 +62,7 @@ const ACTIVE_CHECKS: Array<{ key: keyof ActiveChecks; label: string; help: strin
   },
 ];
 
-const TABS = { run: 'Run a scan', schedule: 'Schedule', credentials: 'Credentials', history: 'History' };
+const TABS = { run: 'Run a scan', schedule: 'Schedule', credentials: 'Credentials', history: 'History', danger: 'Danger zone' };
 type Tab = keyof typeof TABS;
 
 /** The tab a URL asks for; ?history=<scan id> alone is a link to that scan. */
@@ -252,6 +253,7 @@ export function ScanSettingsPage() {
         <LastScan />
       </>
     ),
+    danger: () => <DangerZone />,
   };
 
   return (

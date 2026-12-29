@@ -102,6 +102,7 @@ describe('tabs', () => {
       ['schedule', ['vmSchedule']],
       ['credentials', ['vmNvdKey']],
       ['history', ['vmScanHistory']],
+      ['danger', ['vmDangerZone']],
     ] as Array<[string, string[]]>) {
       act(() => q(`vmScanTab-${tab}`).click());
       expect(mockServices.history.location.search).toBe(`?tab=${tab}`);
@@ -109,7 +110,7 @@ describe('tabs', () => {
       expect(q('vmRunScan')).toBeNull();
     }
     act(() => mockServices.history.goBack());
-    expect(selected()).toBe('Credentials');
+    expect(selected()).toBe('History');
     act(() => q('vmScanTab-run').click());
     expect((q('vmCommunity') as HTMLInputElement).value).toBe('typed');
   });

@@ -36,6 +36,7 @@ export function GraphProvider({ children }: { children: ReactNode }) {
     } catch (e) {
       if (e.response?.status === 404) {
         setGraph(null);
+        setFileTime(null);
         setNoGraph(true);
       } else setError(e.body?.message || e.message);
     } finally {

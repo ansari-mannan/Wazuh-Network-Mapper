@@ -11,7 +11,8 @@ import { writeFileAtomic } from './fsutil';
 import { withNvdKey } from './nvdKey';
 
 // One module-level state object: the server process runs one scan at a time.
-let scan: ScanState = { status: 'idle', message: null, startedAt: null, finishedAt: null };
+const NO_SCAN: ScanState = { status: 'idle', message: null, startedAt: null, finishedAt: null };
+let scan: ScanState = NO_SCAN;
 // The last community a scan was started with, for the liveness pass's SNMP
 // probes. Memory only: never logged, written to disk or placed in argv.
 let lastCommunity: string | undefined;
@@ -25,6 +26,11 @@ let stopRunning: (() => Promise<void>) | null = null;
 
 export function getScan(): ScanState {
   return scan;
+}
+
+/** Forget how the last scan ended (its data was reset); call it while no scan runs. */
+export function forgetScan(): void {
+  scan = NO_SCAN;
 }
 
 // A file-only task that must not overlap a scan or another such task: the

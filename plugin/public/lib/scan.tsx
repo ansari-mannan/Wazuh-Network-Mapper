@@ -19,6 +19,8 @@ interface ScanContextValue {
   /** start a scan; the community is sent once with this request only. replaceEmpty swaps
    * the map in even when the crawl polled no device. */
   start: (community: string, checks?: ScanChoices) => Promise<void>;
+  /** ask the server for the scan state now */
+  refresh: () => Promise<void>;
 }
 
 // The scan form's switches: the active checks, what to leave out, and how the scan is kept or reused.
@@ -122,7 +124,7 @@ export function ScanProvider({ children }: { children: ReactNode }) {
     [http, notifications, fetchStatus]
   );
 
-  return <ScanContext.Provider value={{ scan, start }}>{children}</ScanContext.Provider>;
+  return <ScanContext.Provider value={{ scan, start, refresh: fetchStatus }}>{children}</ScanContext.Provider>;
 }
 
 export function useScan(): ScanContextValue {

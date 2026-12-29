@@ -16,8 +16,12 @@ describe('shouldReloadGraph', () => {
     expect(shouldReloadGraph(T1, T1, null)).toBe(false);
   });
 
-  it('does not reload without a file time', () => {
-    expect(shouldReloadGraph(null, T1, null)).toBe(false);
+  it('reloads once when the graph is gone (reset)', () => {
+    expect(shouldReloadGraph(null, T1, null)).toBe(true);
+    expect(shouldReloadGraph(null, null, null)).toBe(false);
+  });
+
+  it('does not reload without an answer', () => {
     expect(shouldReloadGraph(undefined, T1, null)).toBe(false);
   });
 
