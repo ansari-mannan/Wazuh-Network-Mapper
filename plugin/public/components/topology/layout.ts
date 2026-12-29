@@ -1,6 +1,8 @@
-// Where every node goes on the map: a top-down layered layout from dagre.
+// Where every node goes on the map: a top-down layered layout from dagre, and
+// for the VLAN view a band of devices above the VLAN boxes, from ELK.
 import * as dagre from "@dagrejs/dagre";
 import { GraphNode, GraphEdge, GraphResponse } from "../../../common";
+import { elkLayout, ElkNode } from "./elk";
 
 // React Flow does NOT auto-layout — it renders whatever x/y you hand it. So we
 // run dagre over the graph to compute a top-down hierarchy before rendering.
@@ -11,8 +13,8 @@ import { GraphNode, GraphEdge, GraphResponse } from "../../../common";
 //   - DEPTH is the hop distance from the root over the ACTUAL edges, so the
 //     diagram reflects real cabling instead of an assumed firewall→L3→L2→host
 //     textbook order. A firewall wired below an L2 switch will be drawn below it.
-const NODE_W = 184;
-const NODE_H = 84;
+export const NODE_W = 184;
+export const NODE_H = 84;
 
 type Adjacency = Map<string, Set<string>>;
 
@@ -248,4 +250,76 @@ export function layoutGraph(
   }));
 
   return { nodes: outNodes, edges: [...confirmed, ...inferred] };
+}
+
+export type Rect = { x: number; y: number; width: number; height: number };
+export type Size = { id: string; width: number; height: number };
+
+/** Room inside a VLAN view box: its title on top, a margin around its nodes. */
+export const BOX_PAD = { top: 52, side: 28, bottom: 28 };
+export const CORE_BOX = "box:core";
+const BOX_GAP = 56;
+
+/**
+ * The VLAN view. Input: the network devices with the links between them, and the
+ * size of each VLAN box. Output (absolute): the Core box on top with every device
+ * placed in it, and the boxes packed in rows below, in the order given.
+ * The same input always gives the same output (ELK's own seed is fixed).
+ */
+export async function layoutVlan(
+  devices: string[],
+  links: Array<{ source: string; target: string }>,
+  boxes: Size[]
+): Promise<Map<string, Rect>> {
+  const padding = `[top=${BOX_PAD.top},left=${BOX_PAD.side},bottom=${BOX_PAD.bottom},right=${BOX_PAD.side}]`;
+  const core: ElkNode = {
+    id: CORE_BOX,
+    layoutOptions: {
+      "elk.algorithm": "layered",
+      "elk.direction": "DOWN",
+      "elk.padding": padding,
+      "elk.spacing.nodeNode": "40",
+      "elk.layered.spacing.nodeNodeBetweenLayers": "72",
+      // wrap a wide row of access switches instead of one very long band
+      "elk.layered.layering.strategy": "COFFMAN_GRAHAM",
+      "elk.layered.layering.coffmanGraham.layerBound": String(Math.max(6, Math.ceil(Math.sqrt(devices.length) * 1.6))),
+      // the map draws its own links, so ELK need not leave room to route them
+      "elk.layered.nodePlacement.strategy": "SIMPLE",
+      "elk.spacing.edgeNode": "0",
+      "elk.spacing.edgeEdge": "0",
+    },
+    children: devices.map((id) => ({ id, width: NODE_W, height: NODE_H })),
+    edges: links.map((l, i) => ({ id: `l${i}`, sources: [l.source], targets: [l.target] })),
+  };
+  const area: ElkNode = {
+    id: "boxes",
+    layoutOptions: {
+      "elk.algorithm": "rectpacking",
+      "elk.aspectRatio": "2",
+      "elk.spacing.nodeNode": String(BOX_GAP),
+      "elk.padding": "[top=0,left=0,bottom=0,right=0]",
+    },
+    children: boxes.map(({ id, width, height }) => ({ id, width, height })),
+  };
+  const both = devices.length > 0 && boxes.length > 0;
+  const result = await elkLayout({
+    id: "map",
+    layoutOptions: {
+      "elk.algorithm": "layered",
+      "elk.direction": "DOWN",
+      "elk.layered.spacing.nodeNodeBetweenLayers": "96",
+    },
+    children: [...(devices.length ? [core] : []), ...(boxes.length ? [area] : [])],
+    edges: both ? [{ id: "down", sources: [CORE_BOX], targets: ["boxes"] }] : [],
+  });
+
+  const out = new Map<string, Rect>();
+  for (const top of result.children || []) {
+    const rect = { x: top.x || 0, y: top.y || 0, width: top.width || 0, height: top.height || 0 };
+    if (top.id === CORE_BOX) out.set(CORE_BOX, rect);
+    for (const n of top.children || []) {
+      out.set(n.id, { x: rect.x + (n.x || 0), y: rect.y + (n.y || 0), width: n.width || 0, height: n.height || 0 });
+    }
+  }
+  return out;
 }

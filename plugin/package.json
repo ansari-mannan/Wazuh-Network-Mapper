@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@dagrejs/dagre": "2.0.4",
+    "elkjs": "0.9.3",
     "lucide-react": "0.303.0",
     "react-flow-renderer": "10.3.17"
   },
