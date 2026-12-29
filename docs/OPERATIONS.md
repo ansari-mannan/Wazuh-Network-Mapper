@@ -90,6 +90,21 @@ and an uninstall leave them; an uninstall with `--purge` deletes them with the
 data folder. Each reset writes one line to the dashboard log, with the user's
 name when the security plugin gives it.
 
+## Getting findings out
+
+- **The vulnerability report**: Export on its page writes CSV, JSON or print/PDF,
+  each with what changed since the scan before. The changes need two scans in the
+  history (`history/`), so a reset that deletes it starts them again. The files hold
+  host names and addresses; treat them like the graph.
+- **A link to one device**: `/app/vulnmapper/topology?node=<node id>&tab=vulnerabilities`
+  opens the map on it with its CVEs. The node id is in `graph.json` and in the
+  JSON export.
+- **Work for one asset**: Recommendations filtered by asset, with the filter in
+  the URL.
+- **Attack paths** are grouped by how an attacker gets in: an infected PC, an
+  unmanaged host or a spare switch port. An empty spare-port group after shutting
+  ports down (and a rescan) means that way in is closed.
+
 ## Which SNMP credential a device answered
 
 A community typed in the scan form is tried first on every device, then the

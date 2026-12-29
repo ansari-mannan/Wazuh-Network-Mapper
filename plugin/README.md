@@ -8,7 +8,8 @@ as **Network Topology Mapper** and has:
   devices by OVSS tier, failed device configuration checks by severity, how
   many hosts have a Wazuh agent, and cards for every page.
 - **Topology map**: the graph as a tree or by VLAN, with search, filters,
-  colour modes, a minimap and image export (see "The map"), and a detail flyout for each device or endpoint. A link between two devices shows
+  colour modes, a minimap and image export (see "The map"), and a
+  drawer for each device or endpoint (see "The device drawer"). A link between two devices shows
   each device's port next to that device; a host link shows the switch port.
 - **Scan settings**, in tabs (`/scan?tab=run`, `schedule`, `credentials`
   or `history`): run a scan, with its options in three cards, the button and
@@ -19,7 +20,7 @@ as **Network Topology Mapper** and has:
   configuration findings per asset (see below).
 - **Recommendations**: a network-wide, prioritised and trackable action plan
   (see below).
-- Attack paths.
+- **Attack paths**: the likely routes to the assets you protect (see below).
 
 The server side reads the graph file and runs the scanner; the scanner itself
 is unchanged.
@@ -99,7 +100,7 @@ the community you entered or the server's SNMP settings".
 ## Device CVEs
 
 Switches, firewalls and access points get their CVEs from NVD by software
-version (see "Device CVEs" in `../backend/README.md`). In the detail flyout a
+version (see "Device CVEs" in `../backend/README.md`). In the drawer a
 device shows, like a host, its risk summary and its Vulnerabilities, plus a
 Software row with the product it was matched as and one line saying what the
 findings rest on, e.g. "Potential: matched by software version (Cisco IOS
@@ -145,6 +146,38 @@ report: it only changes what the map shows.
   filters, as `ntm-map-<scan date>.png` or `.svg`. A very large map is scaled
   down to 8000 px in a PNG; the SVG is not.
 
+## The device drawer
+
+A click on a node opens its drawer. The header names the device, its tier and
+why; the rest is in four tabs, and the open one stays from one device to the
+next:
+
+- **Overview**: a device's front panel, then status, role, addresses, vendor,
+  model, OS, VLAN and tier, how many CVEs, configuration findings and open ports
+  there are (each a link to its tab), and "Protect this asset".
+- **Vulnerabilities**: the risk figures and the CVE list.
+- **Configuration**: a network device's configuration checks.
+- **Details**: every other fact: the full identity, a host's open ports, and
+  the ports the topology uses.
+
+`/topology?node=<node id>` opens the map zoomed to a device with its drawer, and
+`&tab=overview`, `vulnerabilities`, `configuration` or `details` picks the tab.
+
+## Attack paths
+
+Mark the assets to protect at the top of the page or in a device's drawer. The
+routes to them are grouped by what the attacker starts from: "From infected
+PCs" (hosts with a Wazuh agent, assumed taken over), "From unmanaged hosts" and
+"From spare switch ports". A group without routes is not shown; the collapsed ones
+are kept in the URL (`?closed=managed_host`). In a group the routes to the most
+important asset come first, then the most likely.
+
+A card shows its route as a chain, for example "Spare port Gi1/0/12 on HP-Switch
+→ L3-Switch → db-01", with every switch and router the traffic crosses. A hop
+opens that device's drawer. A route of more than 6 hops shows the first two and
+the last two, and all of them in a tooltip. "Show on map" draws the route on the
+topology map. The panel on the right explains the selected route step by step.
+
 ## OVSS on the pages
 
 Every node carries its OVSS (`risk_score`) and tier (`node_tier`, P0 to P3; see
@@ -155,7 +188,7 @@ configuration finding when that is more severe (a high finding in the P1
 colour, medium in P2's), so a calm tier never hides a high finding. A node
 with no tier but with configuration findings takes the colour of its worst
 finding, so it never falls back to grey; anything else is grey. The flyout's Risk
-panel shows the OVSS line ("P1, OVSS 6.125", or "Unassessed: cpe match
+panel, on the Vulnerabilities tab, shows the OVSS line ("P1, OVSS 6.125", or "Unassessed: cpe match
 returned 0 CVEs" — Unassessed is not clean), the tier histogram, exposure,
 dependency, importance and KEV count. Each CVE keeps its CVSS severity and
 adds its tier and score, a KEV badge, EPSS, where its CVSS score came from
@@ -169,7 +202,7 @@ no tiers; its nodes show as not scored.
 
 Each polled device is checked against a short list of configuration rules
 over SNMP (see "Configuration checks" in `../backend/README.md`). The detail
-flyout shows a **Configuration checks** section below the vulnerabilities:
+drawer shows them on its **Configuration** tab:
 
 - a summary line, e.g. "5 of 8 checks failed (3 medium, 2 advisory); 2
   unknown, 1 not checked.";
@@ -281,36 +314,45 @@ The **Vulnerability report** page turns the three files a scan produces
 on screen and as an A4 PDF. It only displays data the scan produced; it changes
 no scanner or engine.
 
-Two modes, chosen by a switch at the top:
+The report ranks the assets worst first (by node OVSS, then how many P0, P1, P2
+and P3 findings, then total CVEs). Each has its OVSS line, its counts by severity
+split into confirmed and potential, its CVEs in OVSS order (tier, KEV/EPSS and
+CVSS source on each) and its configuration findings. Choosing a device in the
+filter bar shows that one alone in full: identity, open ports and detected
+services, every CVE and every configuration finding.
 
-- **Most vulnerable assets**: assets ranked worst-first (by node OVSS, then
-  how many P0, P1, P2 and P3 findings, then total CVEs), each a compact block
-  with its OVSS line, its counts by severity split into confirmed and
-  potential, its CVEs in OVSS order (tier, KEV/EPSS and CVSS source on each)
-  and its configuration findings. A configurable top N (default 10) shows;
-  the rest are collapsed.
-- **Single asset**: one asset's full detail — identity, open ports and detected
-  services, every CVE, every configuration finding with its remediation, and
-  whether it lies on an attack path.
+A finding is **confirmed** when a Wazuh agent reports it from the host, and
+**potential** when it is only matched by version.
 
-A finding is **confirmed** when a Wazuh agent reports from the host, and
-**potential** when it is matched against the NVD by software version (network
-devices, hosts without an agent, and services detected by nmap). Three filters
-apply on screen and carry into the PDF: severity (critical/high/medium/low/
-unknown), confidence (all / confirmed only / potential only) and on-path (only
-assets a route passes through). Because a host can carry thousands of CVEs, each
-asset shows its worst 10 with "show all N" on demand, and the PDF caps each
-asset's CVE table at a configurable number (default 200) with a "showing the
-200 worst of N" line.
+The filter bar, applied with Apply or Enter:
 
-**Export PDF** calls the browser's print; its "Save as PDF" writes a multi-page
-A4 file with a cover, executive summary (with findings per tier, and a "Most
-CVEs" chart by CVE count), methodology and sources (including how OVSS is
-computed and its sources: CISA KEV, FIRST EPSS and CVE records), findings and
-remediation. A print stylesheet hides the dashboard and plugin chrome, forces a
-light document, and starts each section on its own page. Keep the print
-dialog's "Headers and footers" on for page numbers. The organisation name on
-the cover comes from `vulnmapper.reportOrg`.
+- **Search**: an asset by name or IP, or a CVE, package or configuration finding.
+- **Severity**: critical, high, medium, low, unknown.
+- **Source**: Wazuh agent (the confirmed findings), NVD version match, nmap
+  service scan, OSV package match.
+- **Device**: one asset.
+- **More**: only assets on an attack path, how many assets to list (Top N,
+  default 10) and how many CVEs per asset to print (default 200).
+
+The contents under it link to each section with its count, and stay in view on a
+wide screen. **Changes since the last scan** compares the two newest scans of the
+history: new and fixed CVEs, changed risk tiers, new and removed devices, and Wi-Fi
+clients left out on purpose as "Skipped (Wi-Fi clients off)". Without an earlier
+scan it says "No earlier scan to compare with."
+
+**Export** writes what the filters show, changes included:
+
+- **CSV**: one row per CVE, configuration finding and change; the `record`
+  column says which. It holds every matching asset and CVE, not only those listed.
+  A cell a spreadsheet would run as a formula starts with an apostrophe.
+- **JSON**: the same as one document, with the filters used.
+- **Print/PDF**: the browser's print; its "Save as PDF" writes an A4 file with a
+  cover, executive summary, changes, methodology and sources (including how OVSS
+  is computed), findings and remediation. A print stylesheet hides the dashboard
+  and plugin chrome, forces a light document and starts each section on its own
+  page. Keep the print dialog's "Headers and footers" on for page numbers.
+
+The organisation name on the cover comes from `vulnmapper.reportOrg`.
 
 ## Recommendations
 
@@ -325,8 +367,10 @@ invents nothing: configuration fixes use the checklist's stored remediation text
 verbatim, and CVE guidance stays generic and never names an invented fixed
 version. There is no PDF export; it is on screen only.
 
-A header shows progress ("5 of 14 addressed") and filters by status and
-severity. Each item carries a status — Open, In progress, Done or Accepted risk
+A header shows progress ("5 of 14 addressed") and filters by status,
+severity and asset. The asset filter takes several, says how many items each has,
+and is kept in the URL (`/recommendations?asset=<node id>`). An asset's badge opens
+the map on that device, with its drawer. Each item carries a status — Open, In progress, Done or Accepted risk
 — set from the page. Statuses are a **shared tracker** kept in
 `recommendations.json` beside the graph (the same place as `targets.json`),
 written through a server route, so every viewer sees the same statuses and they
