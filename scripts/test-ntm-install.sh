@@ -91,7 +91,7 @@ check "no packages are touched when the zip is missing" '! grep -q "Checking req
 echo '{"name":"opensearch-dashboards","version":"2.19.6"}' > "$F/usr/share/wazuh-dashboard/package.json"
 
 # checksums
-cp -r "$R" "$T/bad"
+cp -R "$R" "$T/bad"
 echo x >> "$T/bad/vulnmapper-2.19.6.zip"
 boot -i --offline "$T/bad" > "$T/sum.out" 2>&1
 check "a changed zip is refused" '[ $? -ne 0 ] && grep -q "Checksum mismatch for vulnmapper-2.19.6.zip" "$T/sum.out"'
@@ -172,7 +172,7 @@ echo '{"name":"opensearch-dashboards","version":"2.19.6"}' > "$F/usr/share/wazuh
 
 # refusals
 cp "$R/ntm-v9.9.9.tar.gz" "$T/ntm-v9.9.8.tar.gz"
-cp -r "$R" "$T/two" && cp "$T/ntm-v9.9.8.tar.gz" "$T/two/"
+cp -R "$R" "$T/two" && cp "$T/ntm-v9.9.8.tar.gz" "$T/two/"
 boot -i --offline "$T/two" > "$T/two.out" 2>&1
 check "two bundles need --version" '[ $? -ne 0 ] && grep -q "pick one with --version" "$T/two.out"'
 boot -i --offline "$T/two" --version v9.9.9 > "$T/two.out" 2>&1
