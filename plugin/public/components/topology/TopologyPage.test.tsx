@@ -33,9 +33,14 @@ jest.mock('../../lib/graph', () => ({ useGraph: () => mockData.graph }));
 jest.mock('../../lib/liveness', () => ({ useLiveness: () => ({ liveness: mockData.liveness }) }));
 jest.mock('../../lib/services', () => ({ useServices: () => ({ history: mockData.history }) }));
 jest.mock('./DeviceDetail', () => ({
-  DeviceDetail: ({ node }: any) => <div data-test-subj="vmDrawer">{node.node_id}</div>,
+  DeviceDetail: ({ node, tab, onTab }: any) => (
+    <div data-test-subj="vmDrawer" data-tab={tab} onClick={() => onTab('configuration')}>
+      {node.node_id}
+    </div>
+  ),
 }));
 
+import { nodeUrl } from '../../lib/drawer';
 import * as layout from './layout';
 import { TopologyPage } from './TopologyPage';
 
@@ -343,7 +348,7 @@ describe('search', () => {
   it('moves to the node and pulses it', async () => {
     await open();
     const setCenter = jest.fn();
-    act(() => mockFlow.onInit({ getNode: node, setCenter, fitView: jest.fn() }));
+    act(() => mockFlow.onInit({ getNode: (id: string) => ({ ...node(id), width: 184 }), setCenter, fitView: jest.fn() }));
     type('E4-A7-A0-25-CE-AD');
     key('Enter');
     await act(async () => { await new Promise((r) => setTimeout(r, 50)); });
@@ -561,4 +566,46 @@ it('shows the empty state when there is no graph (before a scan, after a reset)'
   await open();
   expect(q('vmNoScanYet')).not.toBeNull();
   expect(q('vmCounts')).toBeNull();
+});
+
+describe('the drawer and its tabs', () => {
+  it('a link opens a device on the map, in the tab it names', async () => {
+    await open(nodeUrl('pc1', 'vulnerabilities'));
+    expect(q('vmDrawer')!.textContent).toBe('pc1');
+    expect(q('vmDrawer')!.dataset.tab).toBe('vulnerabilities');
+  });
+
+  it('a link zooms to the device, but only once the map has measured it', async () => {
+    const setCenter = jest.fn();
+    let width: number | undefined;
+    await open(nodeUrl('pc1'));
+    act(() => mockFlow.onInit({ getNode: (id: string) => ({ ...node(id), width }), setCenter, fitView: jest.fn() }));
+    const wait = () => act(async () => { await new Promise((r) => setTimeout(r, 60)); });
+    await wait();
+    expect(setCenter).not.toHaveBeenCalled();
+    width = 184;
+    await wait();
+    expect(setCenter).toHaveBeenCalledTimes(1);
+  });
+
+  it('a link reveals a host the filters leave out, and is followed once', async () => {
+    await open(nodeUrl('pc2'));
+    expect(ids()).toContain('pc2');
+    expect(q('vmDrawer')!.dataset.tab).toBe('overview');
+    act(() => mockFlow.onPaneClick());
+    mockData.graph = { ...mockData.graph, graph: graph() };
+    render();
+    expect(q('vmDrawer')).toBeNull();
+    unmount();
+    await open(nodeUrl('gone'));
+    expect(q('vmDrawer')).toBeNull();
+  });
+
+  it('the open tab stays from one device to the next', async () => {
+    await open();
+    act(() => mockFlow.onNodeClick({}, node('pc1')));
+    click(q('vmDrawer'));
+    act(() => mockFlow.onNodeClick({}, node('core')));
+    expect([q('vmDrawer')!.textContent, q('vmDrawer')!.dataset.tab]).toEqual(['core', 'configuration']);
+  });
 });

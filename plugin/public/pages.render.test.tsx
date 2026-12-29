@@ -39,6 +39,7 @@ import { DeviceDetail } from './components/topology/DeviceDetail';
 import { ScanSettingsPage } from './components/scan/ScanSettingsPage';
 import { RecommendationsPage } from './components/recommendations/RecommendationsPage';
 import { AttackPathsPage } from './components/attackpaths/AttackPathsPage';
+import { DRAWER_TABS, DrawerTab } from './lib/drawer';
 import { ON_PATH_HELP } from './components/vulnreport/ReportControls';
 import { DRAWER_PAD, DRAWER_WIDTH, drawerWidth } from './lib/faceplate';
 import { accessPoint, fortigate, smallGraph, switch24, switch48, switchHp1920 } from './lib/faceplate.fixtures';
@@ -105,10 +106,18 @@ describe('page rendering on the golden lab outputs', () => {
     for (const node of graph.nodes) {
       it(`device detail: ${name} ${node.node_id}`, () => {
         load(graph);
-        const out = html(<DeviceDetail node={node} onClose={() => {}} />);
+        const tab = (id: DrawerTab) => html(<DeviceDetail node={node} onClose={() => {}} tab={id} onTab={() => {}} />);
+        const headings = (out: string) => Array.from(out.matchAll(/euiFlyoutBody|<h3[^>]*>([^<]*)<\/h3>/g), (m) => m[1]).filter(Boolean);
         // a device's front panel is the first section of its drawer
-        const first = /euiFlyoutBody[\s\S]*?<h3[^>]*>([^<]*)<\/h3>/.exec(out)![1];
-        expect(first).toBe(node.kind === 'device' ? 'Ports' : 'Protect this asset');
+        expect(headings(tab('overview'))[0]).toBe(node.kind === 'device' ? 'Ports' : 'At a glance');
+        const out = (Object.keys(DRAWER_TABS) as DrawerTab[]).map(tab).join('\n');
+        // every section the drawer had before the tabs is still under one of them
+        const had = ['Protect this asset', 'Identity'];
+        if (node.cve_summary || node.ovss_status) had.push('Risk');
+        if (node.kind === 'device') had.push('Ports', 'Configuration checks', 'Ports');
+        else had.push('Vulnerabilities');
+        if (node.open_ports) had.push('Open ports');
+        for (const title of had) expect(headings(out).some((h) => h.startsWith(title))).toBe(true);
         expect(out).toMatchSnapshot();
       });
     }
@@ -161,7 +170,7 @@ describe('device drawer width', () => {
     const root = document.createElement('div');
     document.body.appendChild(root);
     act(() => {
-      ReactDOM.render(<DeviceDetail node={node} onClose={() => {}} />, root);
+      ReactDOM.render(<DeviceDetail node={node} onClose={() => {}} tab="overview" onTab={() => {}} />, root);
     });
     const flyout = document.querySelector('[data-test-subj="vmDetailFlyout"]') as HTMLElement;
     const svg = flyout.querySelector('[data-test-subj="vmFaceplate"]')!;
@@ -650,7 +659,7 @@ describe('attack paths: spare-port starts', () => {
     const l3 = labGraph.nodes.find((n: any) => n.node_id === L3) as any;
     const entry = { switch: L3, vlan: 20, ports: ['Fa1/0/2', 'Fa1/0/3'] };
     act(() => {
-      ReactDOM.render(<DeviceDetail node={l3} onClose={() => {}} route={[L3]} entry={entry} />, root);
+      ReactDOM.render(<DeviceDetail node={l3} onClose={() => {}} route={[L3]} entry={entry} tab="overview" onTab={() => {}} />, root);
     });
     const flyout = document.querySelector('[data-test-subj="vmDetailFlyout"]')!;
     expect(flyout.querySelector('h3')!.textContent).toBe('Ports');

@@ -20,6 +20,7 @@ import { useLiveness } from '../../lib/liveness';
 import { useServices } from '../../lib/services';
 import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
 import { plural } from '../../lib/deviceCveText';
+import { DrawerTab, drawerTabOf } from '../../lib/drawer';
 import { DEFAULT_STATUS, filterGroups, MapFilters, readFilters, shownCounts, shownNodes, uplinks, writeFilters } from '../../lib/mapFilters';
 import { ROUTE_DASH, TopologyView, TopologyViewHandle } from './TopologyView';
 import { RouteEntry } from './highlight';
@@ -135,6 +136,7 @@ export function TopologyPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   // hosts a search or the drawer led to, shown whatever the filters say until they change
   const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>(() => drawerTabOf(location.search) ?? 'overview');
   const [focus, setFocus] = useState<{ id: string } | null>(null);
   const [panelOpen, setPanelOpen] = useState(() => recall<unknown>('filtersOpen', true) !== false);
   // emptied by Clear view, until a reload or a new scan's graph
@@ -223,6 +225,20 @@ export function TopologyPage() {
     if (sw) setOpened(new Map(opened).set(sw, true));
     setSelectedId(id);
   };
+
+  // A link to one device (lib/drawer.ts) zooms to it and opens its drawer, once
+  // per link: what the user does next stays, and so it does on a new graph.
+  const linked = params.get('node');
+  const link = `${linked} ${params.get('tab')}`;
+  const followed = useRef<string | null>(null);
+  useEffect(() => {
+    if (!linked || followed.current === link || !graph?.nodes.some((n) => n.node_id === linked)) return;
+    followed.current = link;
+    setDrawerTab(drawerTabOf(location.search) ?? 'overview');
+    select(linked);
+    setFocus({ id: linked });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [link, graph]);
 
   const width = useWindowWidth();
   const narrow = width < NARROW;
@@ -463,6 +479,8 @@ export function TopologyPage() {
           route={routeKey ? routeKey.split(',') : undefined}
           entry={entry}
           onSelect={select}
+          tab={drawerTab}
+          onTab={setDrawerTab}
         />
       )}
     </>

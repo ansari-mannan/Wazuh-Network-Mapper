@@ -1,6 +1,6 @@
-// The detail flyout for one node: identity, risk and CVE list (endpoints from
-// Wazuh, devices from NVD), configuration checks and port grid for devices.
-// The panels themselves are in DetailSections.tsx.
+// The detail flyout for one node, in tabs: an overview, its CVEs (endpoints
+// from Wazuh, devices from NVD), a device's configuration checks, and every
+// other fact. The panels themselves are in DetailSections.tsx.
 import React, { ReactNode, useMemo } from 'react';
 import {
   EuiBadge,
@@ -10,7 +10,10 @@ import {
   EuiFlyout,
   EuiFlyoutBody,
   EuiFlyoutHeader,
+  EuiLink,
   EuiSpacer,
+  EuiTab,
+  EuiTabs,
   EuiText,
   EuiTitle,
 } from '@elastic/eui';
@@ -18,7 +21,9 @@ import { GraphNode, NodeLiveness } from '../../../common';
 import { useGraph } from '../../lib/graph';
 import { useLiveness } from '../../lib/liveness';
 import { clientCountText, wifiClientText } from '../../lib/wifiText';
-import { hasDeviceFindings, unscoredReason } from '../../lib/deviceCveText';
+import { DRAWER_TABS, DrawerTab } from '../../lib/drawer';
+import { vlanOf } from '../../lib/mapFilters';
+import { hasDeviceFindings, plural, unscoredReason } from '../../lib/deviceCveText';
 import { deviceHintText, manufacturerText, nameSourceText, unmanagedText } from '../../lib/hostText';
 import { NODE_LEVEL_META, nodeLevel } from '../../lib/risk';
 import { findingsBadge } from '../../lib/findingsBadge';
@@ -34,6 +39,23 @@ import { ProtectControl } from './ProtectControl';
 import { RouteEntry } from './highlight';
 
 type Rows = Array<[string, ReactNode]>;
+
+/** The rows of the Overview tab: what one asks first. */
+function overviewRows(node: GraphNode, liveness: Rows): Rows {
+  const vlan = vlanOf(node);
+  return [
+    ['Status', node.status],
+    ...liveness,
+    ['Role', node.role && roleLabel(node.role, node.kind)],
+    ['IP', node.ip],
+    ['MAC', node.mac],
+    ['Vendor', node.vendor],
+    ['Model', node.model],
+    ['OS', [node.os?.name, node.os?.version].filter(Boolean).join(' ')],
+    ...((node.kind === 'endpoint' ? [['VLAN', vlan]] : []) as Rows),
+    ['Tier', node.node_tier],
+  ];
+}
 
 // The identity rows, in display order; host-only and Wi-Fi rows only where they apply.
 function identityRows(node: GraphNode, nameOf: (id: string) => string, liveness: Rows): Rows {
@@ -77,6 +99,8 @@ export function DeviceDetail({
   route,
   entry,
   onSelect,
+  tab,
+  onTab,
 }: {
   node: GraphNode;
   onClose: () => void;
@@ -86,6 +110,9 @@ export function DeviceDetail({
   entry?: RouteEntry;
   /** select another node on the map */
   onSelect?: (nodeId: string) => void;
+  /** the open tab, kept by the page so it stays from one device to the next */
+  tab: DrawerTab;
+  onTab: (tab: DrawerTab) => void;
 }) {
   const { graph } = useGraph();
   const nameOf = (id: string) => {
@@ -115,6 +142,8 @@ export function DeviceDetail({
   const showCves = !isDevice || hasDeviceFindings(lookup);
   const reason = node.node_tier ? '' : unscoredReason(node);
   const why = tierReason(node.node_tier, cves);
+  const configFailed = node.kind === 'device' && node.config_findings ? node.config_findings.length : null;
+  const openPorts = node.kind === 'endpoint' && node.open_ports ? node.open_ports.length : null;
   const livenessRow: Rows = livenessOn ? [['Liveness', <LivenessValue value={nodeLiveness} />]] : [];
 
   return (
@@ -175,51 +204,105 @@ export function DeviceDetail({
             <p>{unmanaged}</p>
           </EuiText>
         )}
+        <EuiSpacer size="s" />
+        <EuiTabs size="s" display="condensed">
+          {(Object.keys(DRAWER_TABS) as DrawerTab[]).map((id) => (
+            <EuiTab
+              key={id}
+              id={`vmDrawerTab-${id}`}
+              isSelected={id === tab}
+              aria-controls="vmDrawerPanel"
+              onClick={() => onTab(id)}
+              data-test-subj={`vmDrawerTab-${id}`}
+            >
+              {DRAWER_TABS[id]}
+            </EuiTab>
+          ))}
+        </EuiTabs>
       </EuiFlyoutHeader>
       <EuiFlyoutBody>
-        {/* a device's front panel comes first, straight under the header */}
-        {node.kind === 'device' && (
-          <>
-            <DevicePorts node={node} edges={graph?.edges} route={route} entry={entry} onSelectNode={onSelect} />
-            <EuiSpacer size="m" />
-          </>
-        )}
-        <ProtectControl nodeId={node.node_id} />
-        <EuiSpacer size="m" />
-        <Section title="Identity">
-          <EuiDescriptionList
-            type="column"
-            compressed
-            className="vmFields"
-            listItems={fields(identityRows(node, nameOf, livenessRow))}
-          />
-        </Section>
-        <EuiSpacer size="m" />
-
-        {(summary || node.ovss_status) && (
-          <>
-            <RiskSummary node={node} summary={summary} />
-            <EuiSpacer size="m" />
-          </>
-        )}
-
-        {showCves && <Vulnerabilities node={node} cves={cves} total={cveTotal} unscored={!summary} lookup={lookup} />}
-
-        {node.kind === 'endpoint' && node.open_ports && (
-          <>
-            {showCves && <EuiSpacer size="m" />}
-            <OpenPorts node={node} />
-          </>
-        )}
-
-        {node.kind === 'device' && (
-          <>
-            {showCves && <EuiSpacer size="m" />}
-            <ConfigChecks node={node} meta={graph?.metadata} />
-            <EuiSpacer size="m" />
-            <TopologyPorts node={node} />
-          </>
-        )}
+        <div role="tabpanel" id="vmDrawerPanel" aria-labelledby={`vmDrawerTab-${tab}`}>
+          {tab === 'overview' && (
+            <>
+              {/* a device's front panel comes first, straight under the header */}
+              {node.kind === 'device' && (
+                <>
+                  <DevicePorts node={node} edges={graph?.edges} route={route} entry={entry} onSelectNode={onSelect} />
+                  <EuiSpacer size="m" />
+                </>
+              )}
+              <Section title="At a glance">
+                <EuiDescriptionList type="column" compressed className="vmFields" listItems={fields(overviewRows(node, livenessRow))} />
+                <EuiSpacer size="s" />
+                <EuiFlexGroup gutterSize="s" wrap responsive={false} data-test-subj="vmQuickCounts">
+                  {([
+                    ['vulnerabilities', showCves ? cveTotal : null, 'CVE'],
+                    ['configuration', configFailed, 'configuration finding'],
+                    ['details', openPorts, 'open port'],
+                  ] as Array<[DrawerTab, number | null, string]>).map(
+                    ([to, count, word]) =>
+                      count !== null && (
+                        <EuiFlexItem grow={false} key={to}>
+                          <EuiLink onClick={() => onTab(to)}>{plural(count, word)}</EuiLink>
+                        </EuiFlexItem>
+                      )
+                  )}
+                </EuiFlexGroup>
+              </Section>
+              <EuiSpacer size="m" />
+              <ProtectControl nodeId={node.node_id} />
+            </>
+          )}
+          {tab === 'vulnerabilities' && (
+            <>
+              {(summary || node.ovss_status) && (
+                <>
+                  <RiskSummary node={node} summary={summary} />
+                  <EuiSpacer size="m" />
+                </>
+              )}
+              {showCves ? (
+                <Vulnerabilities node={node} cves={cves} total={cveTotal} unscored={!summary} lookup={lookup} />
+              ) : (
+                <EuiText size="s" color="subdued" data-test-subj="vmNoCveList">
+                  <p>There is no CVE list for this device. {reason}</p>
+                </EuiText>
+              )}
+            </>
+          )}
+          {tab === 'configuration' &&
+            (node.kind === 'device' ? (
+              <ConfigChecks node={node} meta={graph?.metadata} />
+            ) : (
+              <EuiText size="s" color="subdued" data-test-subj="vmNoConfig">
+                <p>Configuration checks run on network devices only.</p>
+              </EuiText>
+            ))}
+          {tab === 'details' && (
+            <>
+              <Section title="Identity">
+                <EuiDescriptionList
+                  type="column"
+                  compressed
+                  className="vmFields"
+                  listItems={fields(identityRows(node, nameOf, livenessRow))}
+                />
+              </Section>
+              {node.kind === 'endpoint' && node.open_ports && (
+                <>
+                  <EuiSpacer size="m" />
+                  <OpenPorts node={node} />
+                </>
+              )}
+              {node.kind === 'device' && (
+                <>
+                  <EuiSpacer size="m" />
+                  <TopologyPorts node={node} />
+                </>
+              )}
+            </>
+          )}
+        </div>
       </EuiFlyoutBody>
     </EuiFlyout>
   );

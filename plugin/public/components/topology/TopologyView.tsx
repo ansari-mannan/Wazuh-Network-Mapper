@@ -22,7 +22,7 @@ import { MapOverview } from './MapOverview';
 import { exportMap, ImageKind } from './exportMap';
 import { LayoutEdge, NODE_H, NODE_W } from './layout';
 import { BaseLayout, breakdown, Crowded, MapMode, placedLinks, treeBase, vlanBase } from './placement';
-import { DRAWER_WIDTH } from '../../lib/faceplate';
+import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
 import { Shown } from '../../lib/mapFilters';
 import { recallPositions, rememberPositions } from '../../lib/mapStorage';
 import { highlightClass, RouteEntry, routeArrows, routeMarks } from './highlight';
@@ -37,6 +37,7 @@ const nodeTypes = { device: CustomNode, box: BoxNode, bubble: BubbleNode };
 
 const FOCUS_ZOOM = 1.1;
 const PULSE_MS = 2400;
+const FOCUS_TRIES = 120;
 
 const NONE = new Set<string>();
 const NO_CROWDS: Crowded = new Map();
@@ -438,16 +439,29 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
     const focused = useRef<{ id: string } | null>(null);
     useEffect(() => {
       if (!focus || focused.current === focus || !base) return;
-      const frame = window.requestAnimationFrame(() => {
+      let frame = 0;
+      let tries = 0;
+      // The page may ask before React Flow has started and measured the node;
+      // moving earlier would be undone by its own first fit.
+      const move = () => {
         const n = instance.current?.getNode(focus.id);
-        if (!n) return;
+        if (!n?.width) {
+          tries += 1;
+          if (tries < FOCUS_TRIES) frame = window.requestAnimationFrame(move);
+          return;
+        }
         focused.current = focus;
         const { x, y } = n.positionAbsolute || n.position;
-        // left of the middle, so the drawer it opens does not cover it
-        const aside = window.innerWidth > 2 * DRAWER_WIDTH ? DRAWER_WIDTH / 2 / FOCUS_ZOOM : 0;
+        const box = canvas.current!.getBoundingClientRect();
+        const node = graph.nodes.find((g) => g.node_id === focus.id)!;
+        const drawerLeft = window.innerWidth - (drawerWidth(node, window.innerWidth) ?? DRAWER_WIDTH);
+        // the middle of what the drawer leaves free, unless that is next to nothing
+        const covered = drawerLeft > box.left + NODE_W ? Math.max(0, box.right - drawerLeft) : 0;
+        const aside = covered / 2 / FOCUS_ZOOM;
         instance.current!.setCenter(x + NODE_W / 2 + aside, y + NODE_H / 2, { zoom: FOCUS_ZOOM, duration: 500 });
         setPulsing(focus.id);
-      });
+      };
+      frame = window.requestAnimationFrame(move);
       return () => window.cancelAnimationFrame(frame);
     }, [focus, base, placed, shown]);
     useEffect(() => {

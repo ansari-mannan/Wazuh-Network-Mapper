@@ -22,6 +22,7 @@ import { AttackRoute, AttackStartKind, AttackStartingPoint, AttackTarget, GraphR
 import { useAttackPaths } from '../../lib/attackPathsData';
 import { useGraph } from '../../lib/graph';
 import { WIFI_SKIPPED, wifiSkipped } from '../../lib/graphWarnings';
+import { DrawerTab } from '../../lib/drawer';
 import { useServices } from '../../lib/services';
 import {
   chainText,
@@ -182,6 +183,7 @@ export function AttackPathsPage() {
   const { search } = useLocation();
   // the entry types whose group is collapsed, kept in the URL
   const closed = useMemo(() => new Set((new URLSearchParams(search).get(CLOSED) || '').split(',')), [search]);
+  const [drawerTab, setDrawerTab] = useState<DrawerTab>('overview');
   const [drawer, setDrawer] = useState<{ id: string; route: AttackRoute } | null>(null);
 
   const nameOf = useMemo(
@@ -406,6 +408,8 @@ export function AttackPathsPage() {
         route={routePath(drawer.route, starts, graph)}
         onClose={() => setDrawer(null)}
         onSelect={(id) => openDrawer(id, drawer.route)}
+        tab={drawerTab}
+        onTab={setDrawerTab}
       />
     )}
     </>
