@@ -3,6 +3,7 @@
 // layout engine places a crowded switch's hosts as one bubble; opening a bubble
 // only moves things aside (place), so it never runs the engine again.
 import { GraphEdge, GraphNode, GraphResponse } from '../../../common';
+import { vlanOf } from '../../lib/mapFilters';
 import { isWireless } from '../../lib/wireless';
 import {
   BOX_PAD, confirmedLinks, CORE_BOX, inferLinks, LayoutEdge, layoutGraph, layoutVlan, NODE_H, NODE_W, Rect, subnet24,
@@ -30,11 +31,6 @@ export type Placed = Rect & {
 };
 
 export type BaseLayout = { inferred: LayoutEdge[]; place: (expanded: Set<string>, offline: Set<string>) => Placed[] };
-
-/** A host's VLAN: where its switch learned it, or what its access point reports. */
-export function vlanOf(n: GraphNode): number | null {
-  return n.kind === 'endpoint' ? n.vlan ?? n.wifi?.vlan ?? null : null;
-}
 
 const mostCommon = (values: string[]): string | null => {
   const count = new Map<string, number>();

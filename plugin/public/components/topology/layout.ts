@@ -180,6 +180,11 @@ function rankNodes(nodes: GraphNode[], rawEdges: GraphEdge[]): Ranking {
   return { root, tier, inferredEdges, bottomLane, maxTier };
 }
 
+/** The node the tree hangs from. */
+export function mapRoot(graph: Pick<GraphResponse, "nodes" | "edges">): string | null {
+  return pickRoot(graph.nodes, buildAdjacency(graph.nodes, graph.edges));
+}
+
 /** Links drawn dashed as "inferred": an unlinked host under the device of its /24. */
 export function inferLinks(graph: Pick<GraphResponse, "nodes" | "edges">): LayoutEdge[] {
   return inferredLinks(rankNodes(graph.nodes, graph.edges).inferredEdges);

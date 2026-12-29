@@ -105,6 +105,17 @@
   .react-flow__node.vmDim {
     opacity: 0.18;
   }
+  // a device kept only to connect what the filters show to the rest
+  .react-flow__node.vmContext .nodeWrap { opacity: 0.4; }
+  // on the route, though a filter leaves it out
+  .react-flow__node.vmFilteredOut .node { opacity: 0.6; outline: 2px dashed $euiColorDarkShade; outline-offset: 8px; }
+  .node__filtered {
+    position: absolute; top: -9px; right: 10px;
+    padding: 0 7px; border-radius: 9px;
+    font-size: 11px; line-height: 17px;
+    color: $euiTextColor; background: $euiColorEmptyShade; border: 1px dashed $euiColorDarkShade;
+    pointer-events: none;
+  }
   .react-flow__node.vmOnRoute .node {
     box-shadow: 0 0 0 3px $euiColorEmptyShade, 0 0 0 6px var(--vm-route), 0 0 14px 6px var(--vm-route),
       var(--vm-shadow);
@@ -188,18 +199,22 @@
   gap: $euiSizeXS $euiSizeM;
 }
 
-// liveness: discovered hosts that left the network, beside the canvas
-.vmInactivePanel {
-  width: 240px;
-  height: 100%;
-  overflow-y: auto;
-  // offline hosts read as greyed, set apart from the live topology
-  .euiListGroupItem {
-    opacity: 0.6;
-  }
+// The filters, left of the canvas; over it on a narrow screen.
+.vmMapBody { position: relative; display: flex; gap: $euiSizeS; height: 100%; }
+.vmMapBody__canvas { flex: 1; min-width: 0; }
+.vmFilterPanel { width: 232px; flex: none; height: 100%; overflow-y: auto; }
+.vmFilterPanel--over {
+  position: absolute; z-index: 10; top: 0; left: 0; bottom: 0;
+  max-width: 85%;
+  @include euiBottomShadowMedium;
+  animation: vmSlideIn 0.15s ease-out;
 }
+@keyframes vmSlideIn { from { transform: translateX(-100%); } }
+@media (prefers-reduced-motion: reduce) { .vmFilterPanel--over { animation: none; } }
+.vmFilterPanel__count { color: $euiTextSubduedColor; }
+.vmFilterPanel fieldset { margin-bottom: $euiSizeM; }
 
-/* line legend above the map (MapLegend.tsx) */
+/* the map's legend, at the end of the filter panel (MapLegend.tsx) */
 .vmMapLegend {
   display: flex; flex-wrap: wrap; gap: 4px 16px;
   color: $euiTextSubduedColor; font-size: 12px;

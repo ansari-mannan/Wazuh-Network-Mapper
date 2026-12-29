@@ -19,6 +19,7 @@ import ReactFlow, {
 import { GraphResponse } from '../../../common';
 import { LayoutEdge } from './layout';
 import { BaseLayout, Crowded, MapMode, placedLinks, treeBase, vlanBase } from './placement';
+import { Shown } from '../../lib/mapFilters';
 import { recallPositions, rememberPositions } from '../../lib/mapStorage';
 import { highlightClass, RouteEntry, routeArrows, routeMarks } from './highlight';
 import { BoxNode, CustomNode, TopologyFlowNode } from './CustomNode';
@@ -213,7 +214,9 @@ interface TopologyViewProps {
   selectedId: string | null;
   /** the tree, or the VLAN view */
   mode?: MapMode;
-  /** node_ids of the offline hosts, left off the canvas */
+  /** the nodes left on the map and why (lib/mapFilters.ts); absent: all of them */
+  shown?: Map<string, Shown>;
+  /** node_ids of the offline hosts: the tree stands them to its right */
   offline?: Set<string>;
   /**
    * node_ids of one route to spotlight (comma-separated), from Attack paths
@@ -286,7 +289,7 @@ function useBaseLayout(graph: GraphResponse, mode: MapMode, offline: Set<string>
 
 export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
   (
-    { graph, onSelect, selectedId, mode = 'tree', offline = NONE, highlightKey = '', passKey = '', routeKey = '', entry },
+    { graph, onSelect, selectedId, mode = 'tree', shown, offline = NONE, highlightKey = '', passKey = '', routeKey = '', entry },
     ref
   ) => {
     const highlight = useMemo(
@@ -406,6 +409,32 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
       onNodesChange(changes);
     };
 
+    // How each node left on the map looks. Spotlight one route (highlight.ts):
+    // its nodes ringed and numbered in travel order, every node off it faded.
+    // A filter never hides a route's nodes, only marks them. A box goes with
+    // the last of its nodes.
+    const looks = useMemo(() => {
+      const out = new Map<string, { className: string; data: TopologyFlowNode['data'] }>();
+      const inBox = new Map<string, number>();
+      for (const p of placed) {
+        const why = shown ? shown.get(p.id) : 'match';
+        if (p.type !== 'device' || !why) continue;
+        const className = [
+          highlightClass(p.id, highlight, passThrough, marks),
+          why === 'context' && 'vmContext',
+          why === 'route' && 'vmFilteredOut',
+        ].filter(Boolean).join(' ');
+        const route = (highlight && marks?.get(p.id)) || undefined;
+        const chip = (highlight && !loop && p.id === entryAt && entryText) || undefined;
+        out.set(p.id, { className, data: { ...p.node!, route, entry: chip, filteredOut: why === 'route' } });
+        if (p.parent) inBox.set(p.parent, (inBox.get(p.parent) || 0) + 1);
+      }
+      for (const p of placed) {
+        if (p.type === 'box' && inBox.has(p.id)) out.set(p.id, { className: '', data: { ...p, showing: inBox.get(p.id) } as any });
+      }
+      return out;
+    }, [placed, shown, highlight, passThrough, marks, loop, entryAt, entryText]);
+
     if (!graph.nodes || graph.nodes.length === 0) {
       return <div className="empty">The graph is empty (0 nodes).</div>;
     }
@@ -424,34 +453,27 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
       );
     }
 
-    // Spotlight one route (highlight.ts): its nodes ringed and numbered in
-    // travel order, its links pointing the way it travels; every node off it
-    // fades.
-    const lit = (id: string) => highlight!.has(id) || passThrough.has(id);
-    const displayNodes = nodes.filter((n) => !offline.has(n.id)).map((n) => {
-      if (n.type === 'box') return n;
-      const sel = n.id === selectedId;
-      const className = highlightClass(n.id, highlight, passThrough, marks);
-      const route = (highlight && marks?.get(n.id)) || undefined;
-      const chip = (highlight && !loop && n.id === entryAt && entryText) || undefined;
-      return n.selected === sel && (n.className || '') === className && n.data.route === route && n.data.entry === chip
-        ? n
-        : { ...n, selected: sel, className, data: { ...n.data, route, entry: chip } };
-    });
+    const displayNodes = nodes
+      .filter((n) => looks.has(n.id))
+      .map((n) => ({ ...n, ...looks.get(n.id)!, selected: n.id === selectedId }));
     const loopEdges: Edge[] =
       highlight && loop
         ? [routeEdge({ id: 'vmEntryLoop', source: entryAt!, target: entryAt!, type: 'loop', data: entryText }, 'end')]
         : [];
-    const shownEdges = edges.filter((e) => !offline.has(e.source) && !offline.has(e.target));
-    const displayEdges = !highlight
-      ? shownEdges
-      : shownEdges.map((e) => {
-          const arrow = arrows?.get(e.id);
-          if (arrow) return routeEdge(e, arrow);
-          // a link off the route fades; an old link without the walk lights
-          // every edge between two lit nodes instead
-          return !arrows && lit(e.source) && lit(e.target) ? e : { ...e, style: { ...e.style, opacity: 0.12 } };
-        }).concat(loopEdges);
+    const lit = (id: string) => highlight!.has(id) || passThrough.has(id);
+    const displayEdges = edges
+      .filter((e) => looks.has(e.source) && looks.has(e.target))
+      .map((e) => {
+        const arrow = highlight && arrows?.get(e.id);
+        if (arrow) return routeEdge(e, arrow);
+        // a link off the route fades; an old link without the walk lights
+        // every edge between two lit nodes instead
+        if (highlight && (arrows || !lit(e.source) || !lit(e.target))) return { ...e, style: { ...e.style, opacity: 0.12 } };
+        // a link to a device kept only to connect what the filters show
+        const faded = [e.source, e.target].some((id) => shown && shown.get(id) === 'context');
+        return faded ? { ...e, style: { ...e.style, opacity: 0.35 } } : e;
+      })
+      .concat(loopEdges);
 
     return (
       <div

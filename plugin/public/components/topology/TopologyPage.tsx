@@ -1,5 +1,5 @@
-// The topology page: the map, its toolbar and counts, the inactive hosts
-// column and the detail flyout of the selected node.
+// The topology page: the map, its toolbar, filters and counts, and the detail
+// flyout of the selected node.
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
@@ -8,21 +8,17 @@ import {
   EuiConfirmModal,
   EuiFlexGroup,
   EuiFlexItem,
-  EuiListGroup,
-  EuiListGroupItem,
   EuiLoadingSpinner,
   EuiPanel,
-  EuiSpacer,
   EuiSwitch,
   EuiText,
-  EuiTextColor,
-  EuiTitle,
 } from '@elastic/eui';
-import { GraphNode, GraphResponse, LivenessResponse } from '../../../common';
+import { GraphResponse } from '../../../common';
 import { useGraph } from '../../lib/graph';
 import { useLiveness } from '../../lib/liveness';
 import { useServices } from '../../lib/services';
-import { formatSeen, livenessMethod } from '../../lib/livenessText';
+import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
+import { filterGroups, MapFilters, readFilters, shownNodes, uplinks, writeFilters } from '../../lib/mapFilters';
 import { ROUTE_DASH, TopologyView, TopologyViewHandle } from './TopologyView';
 import { RouteEntry } from './highlight';
 import { graphColors } from '../../lib/theme';
@@ -30,7 +26,9 @@ import { DeviceDetail } from './DeviceDetail';
 import { MapLegend } from './MapLegend';
 import { MapMode } from './placement';
 import { recall, remember } from '../../lib/mapStorage';
-import { hiddenKeyOf, offlineHosts, visibleSelection } from './inactive';
+import { hiddenKeyOf, offlineHosts } from './inactive';
+import { activeFilters, FilterChips, FilterPanel } from './FilterPanel';
+import { inferLinks, mapRoot } from './layout';
 import { NoScanYet } from '../layout/NoScanYet';
 
 // Counts line, all from the loaded graph. "Unparented" = endpoints the scanner
@@ -64,57 +62,22 @@ function useFillHeight() {
   return { ref, height };
 }
 
-// Where an offline host's state came from: liveness when it checked the host,
-// else its Wazuh agent's status.
-function offlineVia(n: GraphNode, liveness: LivenessResponse | null): string {
-  const l = liveness?.enabled ? liveness.nodes[n.node_id] : undefined;
-  if (l) return livenessMethod(l);
-  return n.kind === 'endpoint' && n.agent_id ? `Wazuh agent ${(n.status || '').replace('_', ' ')}` : 'not checked';
+// Below this window width the filters slide over the map instead of beside it.
+const NARROW = 900;
+const PANEL_WIDTH = 240;
+
+function useWindowWidth() {
+  const [width, setWidth] = useState(window.innerWidth);
+  useEffect(() => {
+    const update = () => setWidth(window.innerWidth);
+    window.addEventListener('resize', update);
+    return () => window.removeEventListener('resize', update);
+  }, []);
+  return width;
 }
 
-function InactivePanel({ hosts, liveness, onSelect }: {
-  hosts: GraphNode[];
-  liveness: LivenessResponse | null;
-  onSelect: (nodeId: string) => void;
-}) {
-  return (
-    <EuiPanel paddingSize="s" className="vmInactivePanel" data-test-subj="vmInactivePanel">
-      <EuiTitle size="xxs">
-        <h3>Inactive ({hosts.length})</h3>
-      </EuiTitle>
-      <EuiSpacer size="xs" />
-      <EuiListGroup flush gutterSize="none" maxWidth={false}>
-        {hosts.map((n) => {
-          const l = liveness?.nodes[n.node_id];
-          return (
-            <EuiListGroupItem
-              key={n.node_id}
-              size="xs"
-              wrapText
-              onClick={() => onSelect(n.node_id)}
-              data-test-subj="vmInactiveHost"
-              label={
-                <span>
-                  {n.hostname ? <strong>{n.hostname}</strong> : <span className="vmMono">{n.ip || '—'}</span>}
-                  <br />
-                  <EuiTextColor color="subdued">
-                    <small>
-                      <span className="vmMono">{n.mac || '—'}</span>
-                      <br />
-                      last seen {formatSeen(l?.last_seen)}
-                      <br />
-                      via {offlineVia(n, liveness)}
-                    </small>
-                  </EuiTextColor>
-                </span>
-              }
-            />
-          );
-        })}
-      </EuiListGroup>
-    </EuiPanel>
-  );
-}
+// The query parameters of "Show on map" (Attack paths).
+const ROUTE_PARAMS = ['highlight', 'pass', 'route', 'entry', 'entryVlan', 'ports'];
 
 export function TopologyPage() {
   const { graph, loading, error, noGraph, reload } = useGraph();
@@ -130,30 +93,75 @@ export function TopologyPage() {
   const entry = useMemo<RouteEntry | undefined>(
     () =>
       entryId
-        ? { switch: entryId, vlan: Number(params.get('vlan')), ports: (params.get('ports') || '').split(',').filter(Boolean) }
+        ? { switch: entryId, vlan: Number(params.get('entryVlan') ?? params.get('vlan')), ports: (params.get('ports') || '').split(',').filter(Boolean) }
         : undefined,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [location.search]
   );
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [hideInactive, setHideInactive] = useState(true);
+  // hosts a search or the drawer led to, shown whatever the filters say until they change
+  const [revealed, setRevealed] = useState<Set<string>>(() => new Set());
+  const [panelOpen, setPanelOpen] = useState(() => recall<unknown>('filtersOpen', true) !== false);
+  const [slideOpen, setSlideOpen] = useState(false);
   const view = useRef<TopologyViewHandle>(null);
   const [mode, setMode] = useState<MapMode>(() => (recall<unknown>('vlanView', false) === true ? 'vlan' : 'tree'));
   const [confirmArrange, setConfirmArrange] = useState(false);
   const { ref, height } = useFillHeight();
   const selected = graph?.nodes.find((n) => n.node_id === selectedId) || null;
 
-  // Offline hosts (the shared rule) never sit in the topology: hidden, they
-  // are gone; shown, they are grouped greyed in a column on the right.
+  // Offline hosts (the shared rule) are filtered out until Status includes them.
   const offline = useMemo(() => (graph ? offlineHosts(graph, liveness) : []), [graph, liveness]);
   // The canvas re-lays out only when this key changes, not on every poll.
   const offlineKey = hiddenKeyOf(offline);
   const offlineIds = useMemo(() => new Set(offlineKey ? offlineKey.split('\n') : []), [offlineKey]);
-  const column = hideInactive ? [] : offline;
+
+  const groups = useMemo(() => (graph ? filterGroups(graph, liveness) : []), [graph, liveness]);
+  const filters = useMemo(() => readFilters(location.search, groups), [location.search, groups]);
+  const setFilters = (next: MapFilters) => {
+    setRevealed(new Set());
+    history.replace(`/topology${writeFilters(location.search, next)}`);
+  };
+  const up = useMemo(
+    () => (graph ? uplinks(graph, mapRoot(graph), [...graph.edges, ...inferLinks(graph)]) : new Map<string, string>()),
+    [graph]
+  );
+  const onRoute = useMemo(
+    () => new Set([highlightKey, passKey, routeKey].join(',').split(',').filter(Boolean)),
+    [highlightKey, passKey, routeKey]
+  );
+  const shown = useMemo(
+    () => (graph ? shownNodes(graph, filters, liveness, up, onRoute, revealed) : new Map()),
+    [graph, filters, liveness, up, onRoute, revealed]
+  );
+  const matches = [...shown.values()].filter((why) => why === 'match').length;
+  // the drawer of a node that leaves the map closes
   useEffect(() => {
-    const keep = visibleSelection(selectedId, hideInactive ? offline : []);
-    if (keep !== selectedId) setSelectedId(keep);
-  }, [selectedId, hideInactive, offline]);
+    if (selectedId && !shown.has(selectedId)) setSelectedId(null);
+  }, [selectedId, shown]);
+  /** Select a node, bringing it back when a filter leaves it out. */
+  const select = (id: string | null) => {
+    if (id && !shown.has(id) && graph?.nodes.some((n) => n.node_id === id)) setRevealed(new Set([...revealed, id]));
+    setSelectedId(id);
+  };
+
+  const width = useWindowWidth();
+  const narrow = width < NARROW;
+  const drawer = selected ? drawerWidth(selected, width) ?? DRAWER_WIDTH : 0;
+  // never under the drawer: the panel gives way while the two do not fit
+  const panelRoom = !drawer || (ref.current?.getBoundingClientRect().left ?? 0) + PANEL_WIDTH < width - drawer;
+  const panelShown = (narrow ? slideOpen : panelOpen) && panelRoom;
+  const setPanel = (open: boolean) => {
+    if (narrow) setSlideOpen(open);
+    else {
+      setPanelOpen(open);
+      remember('filtersOpen', open);
+    }
+  };
+  const clearHighlight = () => {
+    const rest = new URLSearchParams(writeFilters(location.search, filters));
+    ROUTE_PARAMS.forEach((k) => rest.delete(k));
+    history.push(`/topology${writeFilters(rest.toString(), filters)}`);
+  };
 
   return (
     <>
@@ -196,20 +204,23 @@ export function TopologyPage() {
           />
         </EuiFlexItem>
         <EuiFlexItem grow={false}>
-          <EuiSwitch
-            compressed
-            label="Hide inactive hosts"
-            checked={hideInactive}
-            onChange={(e) => setHideInactive(e.target.checked)}
-            data-test-subj="vmHideInactive"
-          />
+          <EuiButton
+            size="s"
+            iconType="filter"
+            isDisabled={!graph}
+            onClick={() => setPanel(!panelShown)}
+            aria-expanded={panelShown}
+            data-test-subj="vmFilters"
+          >
+            Filters ({activeFilters({ groups, filters }).length})
+          </EuiButton>
         </EuiFlexItem>
         {highlightKey && (
           <EuiFlexItem grow={false}>
             <EuiButton
               size="s"
               iconType="cross"
-              onClick={() => history.push('/topology')}
+              onClick={clearHighlight}
               data-test-subj="vmClearHighlight"
             >
               Clear highlight
@@ -219,14 +230,15 @@ export function TopologyPage() {
         <EuiFlexItem>
           {graph && (
             <EuiText size="s" color="subdued" data-test-subj="vmCounts">
-              <p>{counts(graph)}</p>
+              <p title={counts(graph)}>
+                Showing {matches} of {graph.nodes.length}
+              </p>
             </EuiText>
           )}
         </EuiFlexItem>
       </EuiFlexGroup>
       <div style={{ height: 8 }} />
-      <MapLegend />
-      <div style={{ height: 8 }} />
+      <FilterChips groups={groups} filters={filters} onChange={setFilters} />
       {routeKey && (
         <>
           <EuiText size="xs" color="subdued" data-test-subj="vmRouteLegend">
@@ -242,30 +254,28 @@ export function TopologyPage() {
       {error && <EuiCallOut color="danger" iconType="alert" title={error} />}
       <div ref={ref} style={{ height }}>
         {graph ? (
-          // The canvas, plus the offline hosts beside it unless they are hidden.
-          <EuiFlexGroup gutterSize="s" responsive={false} style={{ height: '100%' }}>
-            <EuiFlexItem style={{ minWidth: 0 }}>
-              <EuiPanel paddingSize="none" className="vmTopology" style={{ height: '100%' }}>
-                <TopologyView
-                  ref={view}
-                  graph={graph}
-                  selectedId={selectedId}
-                  onSelect={setSelectedId}
-                  mode={mode}
-                  offline={offlineIds}
-                  highlightKey={highlightKey}
-                  passKey={passKey}
-                  routeKey={routeKey}
-                  entry={entry}
-                />
-              </EuiPanel>
-            </EuiFlexItem>
-            {column.length > 0 && (
-              <EuiFlexItem grow={false}>
-                <InactivePanel hosts={column} liveness={liveness} onSelect={setSelectedId} />
-              </EuiFlexItem>
+          <div className="vmMapBody">
+            {panelShown && (
+              <FilterPanel groups={groups} filters={filters} onChange={setFilters} over={narrow} onClose={() => setPanel(false)}>
+                <MapLegend />
+              </FilterPanel>
             )}
-          </EuiFlexGroup>
+            <EuiPanel paddingSize="none" className="vmTopology vmMapBody__canvas">
+              <TopologyView
+                ref={view}
+                graph={graph}
+                selectedId={selectedId}
+                onSelect={setSelectedId}
+                mode={mode}
+                shown={shown}
+                offline={offlineIds}
+                highlightKey={highlightKey}
+                passKey={passKey}
+                routeKey={routeKey}
+                entry={entry}
+              />
+            </EuiPanel>
+          </div>
         ) : noGraph ? (
           <NoScanYet />
         ) : (
@@ -293,7 +303,7 @@ export function TopologyPage() {
           onClose={() => setSelectedId(null)}
           route={routeKey ? routeKey.split(',') : undefined}
           entry={entry}
-          onSelect={setSelectedId}
+          onSelect={select}
         />
       )}
     </>

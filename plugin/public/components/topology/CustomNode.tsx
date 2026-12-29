@@ -18,8 +18,9 @@ import { Placed } from './placement';
 
 // A React Flow node whose `data` payload is a real graph node, plus its place
 // on the route being shown (Attack paths "Show on map").
+// `filteredOut`: only the route keeps it on the map, a filter leaves it out.
 // `entry`: the spare ports a route enters this switch by (compact, and in full).
-export type TopologyNodeData = GraphNode & { route?: RouteMark; entry?: { short: string; full: string } };
+export type TopologyNodeData = GraphNode & { route?: RouteMark; entry?: { short: string; full: string }; filteredOut?: boolean };
 export type TopologyFlowNode = Node<TopologyNodeData>;
 
 const END_TEXT = { start: 'Start', target: 'Target', both: 'Start · Target' };
@@ -94,6 +95,11 @@ export function CustomNode({ data }: NodeProps<TopologyNodeData>) {
           Entry: {data.entry.short}
         </span>
       )}
+      {data.filteredOut && (
+        <span className="node__filtered" title="A filter leaves this node out; it is shown because it is on the route">
+          hidden by filter
+        </span>
+      )}
       {data.unmanaged && (
         <span className="node__badge" title="No Wazuh agent reports from this machine">
           Unmanaged
@@ -104,12 +110,13 @@ export function CustomNode({ data }: NodeProps<TopologyNodeData>) {
 }
 
 /** A box of the VLAN view: its title and how many hosts it holds; moving it moves them. */
-export function BoxNode({ id, data }: NodeProps<Placed>) {
+export function BoxNode({ id, data }: NodeProps<Placed & { showing: number }>) {
   return (
     <div className={`mapBox ${id === CORE_BOX ? 'mapBox--core' : ''}`}>
       <div className="mapBox__title">
         {data.title}
-        {data.hosts && ` · ${plural(data.hosts.length, 'host')}`}
+        {data.hosts &&
+          ` · ${data.showing < data.hosts.length ? `${data.showing} of ` : ''}${plural(data.hosts.length, 'host')}`}
       </div>
     </div>
   );

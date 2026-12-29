@@ -431,7 +431,7 @@ describe('attack paths: spare-port starts', () => {
   it('one hop: the map walks the target alone, entered by its own spare ports', () => {
     const q = showOnMap(0);
     expect(q.get('route')).toBe(L3);
-    expect([q.get('entry'), q.get('vlan'), q.get('ports')]).toEqual([L3, '20', l3Ports.join(',')]);
+    expect([q.get('entry'), q.get('entryVlan'), q.get('ports')]).toEqual([L3, '20', l3Ports.join(',')]);
     expect(firstStep()).toBe(`Plug into a spare port in VLAN 20 on L3-SwitchPorts: ${l3Ports.join(', ')}`);
   });
 
@@ -450,7 +450,7 @@ describe('attack paths: spare-port starts', () => {
   it('two hops: the map walks L2 -> L3, entered by the spare ports on L2', () => {
     const q = showOnMap(1);
     expect(q.get('route')).toBe(`${L2},${L3}`);
-    expect([q.get('entry'), q.get('vlan'), q.get('ports')]).toEqual([L2, '10', l2Ports.join(',')]);
+    expect([q.get('entry'), q.get('entryVlan'), q.get('ports')]).toEqual([L2, '10', l2Ports.join(',')]);
     expect(firstStep()).toBe(`Plug into a spare port in VLAN 10 on L2-SwitchPorts: ${l2Ports.join(', ')}`);
   });
 });

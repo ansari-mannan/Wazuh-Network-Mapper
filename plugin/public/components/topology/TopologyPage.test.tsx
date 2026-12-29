@@ -31,6 +31,7 @@ jest.mock('./DeviceDetail', () => ({
   DeviceDetail: ({ node }: any) => <div data-test-subj="vmDrawer">{node.node_id}</div>,
 }));
 
+import * as layout from './layout';
 import { TopologyPage } from './TopologyPage';
 
 const host = (id: string, extra: Record<string, unknown> = {}): any => ({
@@ -96,6 +97,7 @@ const click = (el: Element | null) => act(() => {
   (el as HTMLElement).click();
 });
 const node = (id: string) => mockFlow.nodes.find((n: any) => n.id === id);
+const ids = () => mockFlow.nodes.filter((n: any) => n.type === 'device').map((n: any) => n.id).sort();
 const drag = (id: string, x: number, y: number) => act(() => {
   mockFlow.onNodesChange([{ id, type: 'position', dragging: true, position: { x, y } }]);
   mockFlow.onNodesChange([{ id, type: 'position', dragging: false }]);
@@ -147,5 +149,99 @@ describe('VLAN view', () => {
     click(q('vmVlanView'));
     await flush();
     expect(node('pc1').parentNode).toBe('box:vlan:20');
+  });
+});
+
+const check = (id: string) => act(() => {
+  (document.getElementById(id) as HTMLInputElement).click();
+});
+const links = () => mockFlow.edges.map((e: any) => [e.source, e.target].sort().join('-')).sort();
+
+describe('filters', () => {
+  it('shows today\'s map by default: offline hosts left out, no chips', async () => {
+    await open();
+    expect(ids()).toEqual(['acc', 'ap', 'core', 'pc1', 'phone']);
+    expect(q('vmFilterChips')).toBeNull();
+    expect(q('vmCounts')!.textContent).toBe('Showing 5 of 6');
+    expect(q('vmFilter-tier')).toBeNull();
+  });
+
+  it('a VLAN filter keeps the linking devices faded, hides other links and goes in the URL', async () => {
+    await open();
+    check('vmFilter-vlan-20');
+    expect(history.location.search).toBe('?vlan=20');
+    expect(ids()).toEqual(['acc', 'core', 'pc1']);
+    expect([node('acc').className, node('core').className, node('pc1').className]).toEqual(['vmContext', 'vmContext', '']);
+    expect(links()).toEqual(['acc-core', 'acc-pc1']);
+    expect(q('vmCounts')!.textContent).toBe('Showing 1 of 6');
+    expect(q('vmFilters')!.textContent).toContain('Filters (1)');
+  });
+
+  it('reads the URL; chips remove one filter or all', async () => {
+    await open('/topology?vlan=20,99&os=windows,beos&tier=p0');
+    const chips = () => q('vmFilterChips')?.textContent;
+    expect(chips()).toBe('VLAN 20OS family: WindowsRisk tier: P0Clear all');
+    expect(q('vmFilter-tier')).not.toBeNull(); // in the panel once set
+    click(document.querySelector('[aria-label="Remove filter: VLAN 20"]'));
+    expect(history.location.search).toBe('?os=windows&tier=p0');
+    click(q('vmClearFilters'));
+    expect(history.location.search).toBe('');
+    expect(chips()).toBeUndefined();
+  });
+
+  it('Status takes over "Hide inactive hosts"', async () => {
+    await open();
+    check('vmFilter-status-offline');
+    expect(ids()).toContain('pc2');
+    expect(q('vmFilterChips')!.textContent).toContain('offline included');
+  });
+
+  it('never runs the layout again', async () => {
+    const run = jest.spyOn(layout, 'layoutGraph');
+    await open();
+    expect(run).toHaveBeenCalledTimes(1);
+    check('vmFilter-vlan-20');
+    check('vmFilter-status-offline');
+    check('vmFilter-os-windows');
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+
+  it('a highlighted route shows through filters, marked, and Clear highlight keeps the filters', async () => {
+    await open('/topology?highlight=phone,pc1&pass=ap,core,acc&route=phone,ap,core,acc,pc1&vlan=20');
+    expect(ids()).toEqual(['acc', 'ap', 'core', 'pc1', 'phone']);
+    expect(node('phone').className).toBe('vmOnRoute vmFilteredOut');
+    expect(node('phone').data.filteredOut).toBe(true);
+    expect(node('pc1').className).toBe('vmOnRoute');
+    expect(links()).toHaveLength(4);
+    click(q('vmClearHighlight'));
+    expect(history.location.search).toBe('?vlan=20');
+    expect(ids()).toEqual(['acc', 'core', 'pc1']);
+  });
+
+  it('counts what a VLAN box shows', async () => {
+    window.localStorage.setItem('vulnmapper.map.vlanView', 'true');
+    await open('/topology?vlan=20');
+    expect(mockFlow.nodes.filter((n: any) => n.type === 'box').map((n: any) => [n.id, n.data.showing])).toEqual([
+      ['box:core', 2],
+      ['box:vlan:20', 1],
+    ]);
+  });
+
+  it('remembers a closed panel, slides over on a narrow screen and makes way for the drawer', async () => {
+    await open();
+    expect(q('vmMapLegend')!.closest('.vmFilterPanel')).not.toBeNull();
+    click(q('vmCloseFilters'));
+    unmount();
+    await open();
+    expect(q('vmFilterPanel')).toBeNull();
+    const width = window.innerWidth;
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 600 });
+    act(() => { window.dispatchEvent(new Event('resize')); });
+    click(q('vmFilters'));
+    expect(q('vmFilterPanel')!.className).toContain('vmFilterPanel--over');
+    act(() => mockFlow.onNodeClick({}, node('pc1')));
+    expect(q('vmDrawer')!.textContent).toBe('pc1');
+    expect(q('vmFilterPanel')).toBeNull();
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: width });
   });
 });
