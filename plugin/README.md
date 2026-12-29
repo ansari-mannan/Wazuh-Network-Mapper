@@ -4,11 +4,11 @@ An OpenSearch Dashboards plugin that shows the network topology graph produced
 by the Python scanner in `../backend`. It appears in the dashboard's left menu
 as **Network Topology Mapper** and has:
 
-- **Overview**: network devices by type, endpoints by status, endpoints and
+- **Overview** (each count opens the map on what it counts): network devices by type, endpoints by status, endpoints and
   devices by OVSS tier, failed device configuration checks by severity, how
   many hosts have a Wazuh agent, and cards for every page.
-- **Topology map**: the graph, with draggable nodes, reload and reset, and a
-  detail flyout for each device or endpoint. A link between two devices shows
+- **Topology map**: the graph as a tree or by VLAN, with search, filters,
+  colour modes, a minimap and image export (see "The map"), and a detail flyout for each device or endpoint. A link between two devices shows
   each device's port next to that device; a host link shows the switch port.
 - **Scan settings**: run a scan with an SNMP community string (and,
   optionally, three active checks that are off by default), follow its
@@ -39,7 +39,9 @@ Packages added by the plugin, pinned in `package.json`:
 | Package | Version | Note |
 |---|---|---|
 | react-flow-renderer | 10.3.17 | React 16 release of React Flow |
-| @dagrejs/dagre | 2.0.4 | graph layout |
+| @dagrejs/dagre | 2.0.4 | layout of the tree |
+| elkjs | 0.9.3 | layout of the VLAN view, in a web worker loaded on first use |
+| html-to-image | 1.11.11 | the map as PNG or SVG; the version React Flow's docs pin |
 | lucide-react | 0.303.0 | newest release whose typings parse under TypeScript 4.0 |
 | @types/d3-dispatch | 3.0.1 | resolution: typings for TypeScript 4.0 |
 | @types/d3-selection | 3.0.3 | resolution: typings for TypeScript 4.0 |
@@ -105,6 +107,35 @@ sentence: its software could not be identified, it was never polled, NVD
 could not be reached, NVD does not list its version, or (for a product with no
 exact identifier) no NVD entry names it. A result served from an old cached
 answer because NVD could not be reached is marked stale.
+
+## The map
+
+Nothing here changes the scan's files, the scores, the attack paths or the
+report: it only changes what the map shows.
+
+- **VLAN view**: network devices in a Core box on top, every host in the box of
+  its VLAN; without one, its SSID's (Wi-Fi), its /24's or "Unknown VLAN".
+- **Filters** (left panel): VLAN, device, connection, role, OS family and
+  status; the Overview's links add risk tier, Wazuh agent, endpoint status and
+  configuration finding. They are kept in the URL
+  (`/topology?vlan=20,30&os=windows&status=up`; values the graph does not have
+  are ignored). The devices that link a match to the rest stay, faded, and
+  "Showing X of Y" does not count them. An attack route always shows in full,
+  its filtered-out nodes marked "hidden by filter".
+- **Search** ("/"): name, IP, MAC in any notation, or node id. It also finds
+  hosts a filter or a bubble hides, and brings the chosen one back until the
+  filters change.
+- **Colour by** risk, status, OS family or VLAN. There are ten VLAN colours, so
+  two VLANs of a large network can share one.
+- A switch or access point with more than 12 hosts shows them as one
+  "+N hosts" bubble (in the VLAN view, one per box). A click opens it, "−" on
+  the switch folds it; a route, a filter or a search opens it by itself.
+- **Re-arrange** forgets the dragged positions of the view shown. Each view
+  keeps its own, in this browser, for the current scan.
+- **Clear view** empties the canvas until Reload or a new scan.
+- **Export** saves everything the map shows, with the legend, scan time and
+  filters, as `ntm-map-<scan date>.png` or `.svg`. A very large map is scaled
+  down to 8000 px in a PNG; the SVG is not.
 
 ## OVSS on the pages
 
@@ -395,10 +426,8 @@ shows its client count, or for a client its SSID, access point and radio.
 
 On the map, inactive devices stay on the canvas, dimmed. An offline host (its
 Wazuh agent disconnected or never connected, or liveness reports it inactive)
-leaves the topology: with "Hide inactive hosts" on it is not shown at all (an
-open detail flyout on it closes); with it off it is listed greyed in an
-"Inactive (n)" column on the right with its name or IP, MAC, last seen time
-and how it was checked. The detail flyout shows a Liveness row, for example
+is left out until the Status filter includes "Offline"; the tree then stands
+it, greyed, to the right of the rest. The detail flyout shows a Liveness row, for example
 "via Wazuh agent check-in, 8 s ago". The same offline rule leaves those hosts
 out of the vulnerability report and the recommendations.
 
