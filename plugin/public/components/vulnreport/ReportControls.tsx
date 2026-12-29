@@ -1,37 +1,40 @@
-// The report's controls: mode, the staged filters, and PDF export. Screen
-// only; the print stylesheet hides them from the PDF. The filters edit a
-// draft that reaches the report on Apply (or Enter); the mode and the PDF cap
-// are views and settings, and act at once.
-import React from 'react';
+// The report's filter bar and its Export menu. Screen only; the print
+// stylesheet hides it. The filters edit a draft that reaches the report on
+// Apply (or Enter); the limit on printed CVEs is a setting and acts at once.
+import React, { useState } from 'react';
 import {
   EuiButton,
   EuiButtonEmpty,
-  EuiButtonGroup,
-  EuiCheckboxGroup,
   EuiComboBox,
   EuiFieldNumber,
+  EuiFieldSearch,
+  EuiFilterGroup,
   EuiFlexGroup,
   EuiFlexItem,
   EuiFormRow,
   EuiPanel,
-  EuiSelect,
+  EuiPopover,
   EuiSwitch,
   EuiText,
   EuiToolTip,
 } from '@elastic/eui';
-import { Severity, SEVERITIES } from '../../lib/report';
-import { Confidence, StagedFilters } from '../../lib/reportFilters';
+import { Severity, SEVERITIES, Source, SOURCE_LABEL, SOURCES } from '../../lib/report';
+import { StagedFilters } from '../../lib/reportFilters';
+import { ExportMenu } from '../layout/ExportMenu';
+import { MultiSelect } from '../layout/MultiSelect';
 import { SEV_META } from './format';
 
-export type ReportMode = 'ranked' | 'single';
-export type { Confidence };
+export type ReportFormat = 'csv' | 'json' | 'print';
+const FORMATS: Array<{ id: ReportFormat; label: string }> = [
+  { id: 'csv', label: 'CSV' },
+  { id: 'json', label: 'JSON' },
+  { id: 'print', label: 'Print/PDF' },
+];
 
 export const ON_PATH_HELP =
   'Only assets on a route to a protected asset. Mark protected assets on the map or the Attack paths page.';
 
 interface Props {
-  mode: ReportMode;
-  onMode: (mode: ReportMode) => void;
   assetOptions: Array<{ label: string; value: string }>;
   /** the filters as edited, not yet applied */
   draft: StagedFilters;
@@ -44,140 +47,131 @@ interface Props {
   hasProtected: boolean;
   pdfCap: number;
   onPdfCap: (n: number) => void;
-  onExport: () => void;
+  canExport: boolean;
+  onExport: (format: ReportFormat) => void;
+}
+
+const atLeastOne = (text: string) => Math.max(1, Number(text) || 1);
+
+// What does not fit the one row: which assets and how many.
+function MoreFilters({ draft, onDraft, hasProtected, pdfCap, onPdfCap }: Props) {
+  const [open, setOpen] = useState(false);
+  const onPathSwitch = (
+    <EuiSwitch
+      label="On an attack path"
+      checked={draft.onPath}
+      disabled={!hasProtected}
+      onChange={(e) => onDraft({ onPath: e.target.checked })}
+      data-test-subj="vmOnPathSwitch"
+    />
+  );
+  return (
+    <EuiPopover
+      isOpen={open}
+      closePopover={() => setOpen(false)}
+      button={
+        <EuiButtonEmpty size="s" iconType="arrowDown" iconSide="right" onClick={() => setOpen(!open)} data-test-subj="vmMoreFilters">
+          More
+        </EuiButtonEmpty>
+      }
+    >
+      <div className="vmMoreFilters">
+        {/* with nothing protected there are no routes to filter by */}
+        <EuiFormRow helpText={ON_PATH_HELP}>
+          {hasProtected ? onPathSwitch : <EuiToolTip content={ON_PATH_HELP}>{onPathSwitch}</EuiToolTip>}
+        </EuiFormRow>
+        <EuiFormRow label="Top N" helpText="How many assets the report lists.">
+          <EuiFieldNumber value={draft.topN} min={1} onChange={(e) => onDraft({ topN: atLeastOne(e.target.value) })} data-test-subj="vmTopN" />
+        </EuiFormRow>
+        <EuiFormRow label="CVEs per asset in print">
+          <EuiFieldNumber value={pdfCap} min={1} onChange={(e) => onPdfCap(atLeastOne(e.target.value))} data-test-subj="vmPdfCap" />
+        </EuiFormRow>
+      </div>
+    </EuiPopover>
+  );
 }
 
 export function ReportControls(p: Props) {
-  const { draft } = p;
-  const severityCheckboxes = SEVERITIES.map((s) => ({ id: s, label: SEV_META[s].label }));
-  const severitySelection = Object.fromEntries(SEVERITIES.map((s) => [s, draft.severities.includes(s)]));
-  const toggleSeverity = (s: Severity) =>
-    p.onDraft({ severities: draft.severities.includes(s) ? draft.severities.filter((x) => x !== s) : [...draft.severities, s] });
-  // Enter in a field, list or checkbox applies the draft; a button (Apply,
-  // Reset, the mode, the switch) does its own thing on Enter
+  const { draft, onDraft } = p;
+  // Enter in a field or list applies the draft; a button does its own thing on
+  // Enter. The popovers are elsewhere in the page but still inside this handler.
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !(e.target as Element).closest('button')) {
       e.preventDefault();
       p.onApply();
     }
   };
-  const onPathSwitch = (
-    <EuiSwitch
-      label="On an attack path"
-      checked={draft.onPath}
-      disabled={!p.hasProtected}
-      onChange={(e) => p.onDraft({ onPath: e.target.checked })}
-      data-test-subj="vmOnPathSwitch"
-    />
-  );
   return (
-    <EuiPanel paddingSize="m" hasBorder className="vmReportControls vmScreenOnly" data-test-subj="vmReportControls">
+    <EuiPanel paddingSize="s" hasBorder className="vmReportControls vmScreenOnly" data-test-subj="vmReportControls">
       <div onKeyDown={onKeyDown}>
-        <EuiFlexGroup gutterSize="m" alignItems="flexEnd" wrap>
+        <EuiFlexGroup gutterSize="s" alignItems="center" wrap responsive={false}>
+          <EuiFlexItem className="vmReportControls__search">
+            <EuiFieldSearch
+              compressed
+              fullWidth
+              placeholder="Asset, IP, CVE or package"
+              aria-label="Search the report"
+              value={draft.search}
+              onChange={(e) => onDraft({ search: e.target.value })}
+              data-test-subj="vmReportSearch"
+            />
+          </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <EuiFormRow label="Report mode">
-              <EuiButtonGroup
-                legend="Report mode"
-                idSelected={p.mode}
-                onChange={(id) => p.onMode(id as ReportMode)}
-                options={[
-                  { id: 'ranked', label: 'Most vulnerable assets' },
-                  { id: 'single', label: 'Single asset' },
-                ]}
+            <EuiFilterGroup>
+              <MultiSelect
+                label="Severity"
+                options={SEVERITIES.map((s) => ({ value: s, label: SEV_META[s].label }))}
+                selected={draft.severities}
+                active={draft.severities.length < SEVERITIES.length}
+                onChange={(severities) => onDraft({ severities: severities as Severity[] })}
+                data-test-subj="vmSeverity"
               />
-            </EuiFormRow>
-          </EuiFlexItem>
-          {p.mode === 'single' && (
-            <EuiFlexItem style={{ minWidth: 260 }}>
-              <EuiFormRow label="Asset">
-                <EuiComboBox
-                  singleSelection={{ asPlainText: true }}
-                  options={p.assetOptions}
-                  selectedOptions={p.assetOptions.filter((o) => o.value === draft.assetId)}
-                  onChange={(sel) => p.onDraft({ assetId: sel[0]?.value ?? null })}
-                  placeholder="Pick an asset"
-                  isClearable={false}
-                />
-              </EuiFormRow>
-            </EuiFlexItem>
-          )}
-          {p.mode === 'ranked' && (
-            <EuiFlexItem grow={false}>
-              <EuiFormRow label="Top N">
-                <EuiFieldNumber
-                  value={draft.topN}
-                  min={1}
-                  onChange={(e) => p.onDraft({ topN: Math.max(1, Number(e.target.value) || 1) })}
-                  style={{ width: 90 }}
-                  data-test-subj="vmTopN"
-                />
-              </EuiFormRow>
-            </EuiFlexItem>
-          )}
-          <EuiFlexItem grow={false}>
-            <EuiFormRow label="Confidence">
-              <EuiSelect
-                value={draft.confidence}
-                onChange={(e) => p.onDraft({ confidence: e.target.value as Confidence })}
-                options={[
-                  { value: 'all', text: 'All' },
-                  { value: 'confirmed', text: 'Confirmed only' },
-                  { value: 'potential', text: 'Potential only' },
-                ]}
-                data-test-subj="vmConfidence"
+              <MultiSelect
+                label="Source"
+                options={SOURCES.map((s) => ({ value: s, label: SOURCE_LABEL[s] }))}
+                selected={draft.sources}
+                active={draft.sources.length < SOURCES.length}
+                onChange={(sources) => onDraft({ sources: sources as Source[] })}
+                data-test-subj="vmSource"
               />
-            </EuiFormRow>
+            </EuiFilterGroup>
+          </EuiFlexItem>
+          <EuiFlexItem className="vmReportControls__device">
+            <EuiComboBox
+              compressed
+              fullWidth
+              singleSelection={{ asPlainText: true }}
+              options={p.assetOptions}
+              selectedOptions={p.assetOptions.filter((o) => o.value === draft.assetId)}
+              onChange={(chosen) => onDraft({ assetId: chosen[0]?.value ?? null })}
+              placeholder="All devices"
+              aria-label="Device"
+              data-test-subj="vmReportDevice"
+            />
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <EuiFormRow label="Severity">
-              <EuiCheckboxGroup
-                options={severityCheckboxes}
-                idToSelectedMap={severitySelection}
-                onChange={(id) => toggleSeverity(id as Severity)}
-                className="vmSeverityGroup"
-              />
-            </EuiFormRow>
-          </EuiFlexItem>
-          {/* with nothing protected there are no routes to filter by: disabled, the help as tooltip */}
-          <EuiFlexItem grow={false} style={{ maxWidth: 280 }}>
-            <EuiFormRow label="Attack paths" helpText={ON_PATH_HELP}>
-              {p.hasProtected ? onPathSwitch : <EuiToolTip content={ON_PATH_HELP}>{onPathSwitch}</EuiToolTip>}
-            </EuiFormRow>
+            <MoreFilters {...p} />
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <EuiFormRow hasEmptyLabelSpace>
-              <EuiFlexGroup gutterSize="s" alignItems="center" responsive={false}>
-                <EuiFlexItem grow={false}>
-                  <EuiButton
-                    fill
-                    iconType="check"
-                    onClick={p.onApply}
-                    isDisabled={!p.dirty}
-                    className={p.dirty ? 'vmApply vmApply--dirty' : 'vmApply'}
-                    data-test-subj="vmApplyFilters"
-                  >
-                    Apply
-                  </EuiButton>
-                </EuiFlexItem>
-                <EuiFlexItem grow={false}>
-                  <EuiButtonEmpty size="s" onClick={p.onReset} data-test-subj="vmResetFilters">
-                    Reset
-                  </EuiButtonEmpty>
-                </EuiFlexItem>
-              </EuiFlexGroup>
-            </EuiFormRow>
+            <EuiButton
+              size="s"
+              fill
+              iconType="check"
+              onClick={p.onApply}
+              isDisabled={!p.dirty}
+              className={p.dirty ? 'vmApply vmApply--dirty' : 'vmApply'}
+              data-test-subj="vmApplyFilters"
+            >
+              Apply
+            </EuiButton>
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <EuiFormRow label="Per-asset CVE cap (PDF)">
-              <EuiFieldNumber value={p.pdfCap} min={1} onChange={(e) => p.onPdfCap(Math.max(1, Number(e.target.value) || 1))} style={{ width: 110 }} />
-            </EuiFormRow>
+            <EuiButtonEmpty size="s" onClick={p.onReset} data-test-subj="vmResetFilters">
+              Reset
+            </EuiButtonEmpty>
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <EuiFormRow hasEmptyLabelSpace>
-              <EuiButton iconType="document" fill onClick={p.onExport} data-test-subj="vmExportPdf">
-                Export PDF
-              </EuiButton>
-            </EuiFormRow>
+            <ExportMenu formats={FORMATS} disabled={!p.canExport} onExport={p.onExport} />
           </EuiFlexItem>
         </EuiFlexGroup>
         {p.dirty && (

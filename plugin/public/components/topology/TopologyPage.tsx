@@ -32,7 +32,7 @@ import { formatTime } from '../scan/ScanStatus';
 import { hiddenKeyOf, offlineHosts } from './inactive';
 import { activeFilters, FilterChips, FilterPanel } from './FilterPanel';
 import { COLOUR_BY, ColourBy } from './colourBy';
-import { ExportMenu } from './ExportMenu';
+import { ExportMenu } from '../layout/ExportMenu';
 import { exportCaption, exportName, ImageKind } from './exportMap';
 import { SearchBox } from './SearchBox';
 import { inferLinks, mapRoot } from './layout';
@@ -348,7 +348,14 @@ export function TopologyPage() {
           </EuiButton>
         </EuiFlexItem>
         <EuiFlexItem grow={false}>
-          <ExportMenu disabled={!graph || cleared} onExport={exportImage} />
+          <ExportMenu
+            formats={[
+              { id: 'png', label: 'PNG' },
+              { id: 'svg', label: 'SVG' },
+            ]}
+            disabled={!graph || cleared}
+            onExport={exportImage}
+          />
         </EuiFlexItem>
         {highlightKey && (
           <EuiFlexItem grow={false}>

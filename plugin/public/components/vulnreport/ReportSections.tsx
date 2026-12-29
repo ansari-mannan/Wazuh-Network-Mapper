@@ -3,13 +3,13 @@
 import React from 'react';
 import { EuiLink, EuiSpacer, EuiText, EuiTitle } from '@elastic/eui';
 import { AttackPathsDoc, GraphNode, GraphResponse } from '../../../common';
-import { NodeLevel } from '../../lib/risk';
+import { NODE_LEVEL_META, NodeLevel } from '../../lib/risk';
+import { ChangeItem, NO_EARLIER_SCAN, ReportChanges } from '../../lib/reportChanges';
 import { addressRanges, AssetReport, ExecutiveSummary, remediationActions } from '../../lib/report';
 import { AssetBlock, AssetDetail } from './AssetSections';
 import { MostAtRisk, SeverityBar, StatBand, TierRow } from './charts';
 import { prettyDate, TOOL } from './format';
 import { CountRow, Remediation, Section } from './parts';
-import { ReportMode } from './ReportControls';
 
 export function Cover({ graph, org, exec }: { graph: GraphResponse; org: string; exec: ExecutiveSummary | null }) {
   return (
@@ -43,7 +43,7 @@ interface SummaryProps {
 
 export function ExecutiveSummarySection({ exec, offline, topRisk }: SummaryProps) {
   return (
-    <Section title="Executive summary">
+    <Section id="vmReport-summary" title="Executive summary">
       {exec && (
         <>
           <StatBand exec={exec} />
@@ -95,7 +95,7 @@ export function ExecutiveSummarySection({ exec, offline, topRisk }: SummaryProps
 export function Methodology({ attackPaths }: { attackPaths: AttackPathsDoc | null }) {
   const meta = attackPaths?.metadata;
   return (
-    <Section title="Methodology and sources">
+    <Section id="vmReport-methodology" title="Methodology and sources">
       <EuiText size="s">
         <p>
           Findings reported by a Wazuh agent on the host are <strong>confirmed</strong>. Findings matched against the
@@ -155,8 +155,51 @@ export function Methodology({ attackPaths }: { attackPaths: AttackPathsDoc | nul
   );
 }
 
+const changeText = ({ asset, cve, from, to }: ChangeItem) =>
+  cve ? `${cve} on ${asset.name}` : from && to ? `${asset.name}: ${NODE_LEVEL_META[from].label} to ${NODE_LEVEL_META[to].label}` : asset.name;
+
+/** What the last scan changed, from the scan history. */
+export function ChangesSection({ changes }: { changes: ReportChanges }) {
+  const line = (text: string) => (
+    <EuiText size="s" color="subdued">
+      <p>{text}</p>
+    </EuiText>
+  );
+  return (
+    <Section id="vmReport-changes" title="Changes since the last scan">
+      <div data-test-subj="vmReportChanges">
+        {changes.state === 'loading' && line('Reading the scan history…')}
+        {changes.state === 'none' && line(NO_EARLIER_SCAN)}
+        {changes.state === 'error' && line(`The scan history could not be read: ${changes.message}`)}
+        {changes.state === 'ready' && (
+          <>
+            {line(
+              `Compared with the scan of ${prettyDate(changes.since)}.` +
+                (changes.cvesCompared ? '' : ' One of the two has no vulnerabilities file, so CVEs are not compared.')
+            )}
+            {changes.groups.length === 0 && line('Nothing changed.')}
+            {changes.groups.map((g) => (
+              <div key={g.title} className="vmChangeGroup">
+                <EuiText size="s">
+                  <h4>
+                    {g.title} ({g.items.length})
+                  </h4>
+                  <ul>
+                    {g.items.map((item) => (
+                      <li key={changeText(item)}>{changeText(item)}</li>
+                    ))}
+                  </ul>
+                </EuiText>
+              </div>
+            ))}
+          </>
+        )}
+      </div>
+    </Section>
+  );
+}
+
 interface FindingsProps {
-  mode: ReportMode;
   ranked: AssetReport[];
   hiddenCount: number;
   single: AssetReport | null;
@@ -164,23 +207,20 @@ interface FindingsProps {
   expandAll: boolean;
 }
 
-export function Findings({ mode, ranked, hiddenCount, single, cap, expandAll }: FindingsProps) {
-  const assets = mode === 'ranked' ? ranked : single ? [single] : [];
+export function Findings({ ranked, hiddenCount, single, cap, expandAll }: FindingsProps) {
   return (
-    <Section title="Findings">
-      {mode === 'single' && !single ? (
-        <EuiText color="subdued"><p>Pick an asset above to see its detail.</p></EuiText>
-      ) : assets.length === 0 ? (
+    <Section id="vmReport-findings" title="Findings">
+      {single ? (
+        <AssetDetail report={single} cap={cap} expandAll={expandAll} />
+      ) : ranked.length === 0 ? (
         <EuiText color="subdued"><p>No assets match the current filters.</p></EuiText>
-      ) : mode === 'ranked' ? (
+      ) : (
         <>
           {ranked.map((r) => (<AssetBlock key={r.id} report={r} cap={cap} expandAll={expandAll} />))}
           {hiddenCount > 0 && (
             <EuiText size="xs" color="subdued"><p>and {hiddenCount} more asset{hiddenCount === 1 ? '' : 's'} (raise Top N to include them).</p></EuiText>
           )}
         </>
-      ) : (
-        single && <AssetDetail report={single} cap={cap} expandAll={expandAll} />
       )}
     </Section>
   );
@@ -188,7 +228,7 @@ export function Findings({ mode, ranked, hiddenCount, single, cap, expandAll }: 
 
 export function RemediationSection({ assets }: { assets: AssetReport[] }) {
   return (
-    <Section title="Remediation">
+    <Section id="vmReport-remediation" title="Remediation">
       {assets.length === 0 ? (
         <EuiText color="subdued"><p>No assets in scope.</p></EuiText>
       ) : (

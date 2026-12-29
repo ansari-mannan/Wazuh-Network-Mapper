@@ -207,15 +207,23 @@ describe('filters', () => {
     expect(out[0].counts.total).toBe(1);
   });
 
-  it('confidence filter keeps only confirmed or only potential', () => {
-    const confirmed = reportAssets(reports, { ...ALL_FILTERS, confidence: 'confirmed' }).map((r) => r.id);
+  it('source filter keeps what an agent reported, or what was only matched', () => {
+    const confirmed = reportAssets(reports, { ...ALL_FILTERS, sources: ['wazuh'] }).map((r) => r.id);
     expect(confirmed).toEqual(['endpoint:web', 'endpoint:db']); // the two managed hosts
-    const potential = reportAssets(reports, { ...ALL_FILTERS, confidence: 'potential' }).map((r) => r.id);
+    const potential = reportAssets(reports, { ...ALL_FILTERS, sources: ['nvd', 'nmap', 'osv'] }).map((r) => r.id);
     expect(potential).toEqual(['device:sw', 'endpoint:printer']);
   });
 
   it('on-path filter keeps only assets a route passes through', () => {
     expect(reportAssets(reports, { ...ALL_FILTERS, onPath: true }).map((r) => r.id)).toEqual(['endpoint:web']);
+  });
+
+  it('search finds an asset by name, or CVEs by id and package', () => {
+    const find = (search: string) => reportAssets(reports, { ...ALL_FILTERS, search }).map((r) => [r.id, r.cves.length]);
+    const web = byId('endpoint:web');
+    expect(find(web.name.toUpperCase())).toContainEqual(['endpoint:web', web.cves.length]);
+    expect(find('cve-a').every(([, n]) => n === 1)).toBe(true);
+    expect(find('no such thing')).toEqual([]);
   });
 
   it('with no narrowing filter an asset with no CVEs still appears', () => {

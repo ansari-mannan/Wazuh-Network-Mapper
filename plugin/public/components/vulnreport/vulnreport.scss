@@ -205,6 +205,7 @@
   margin-bottom: $euiSizeM;
 }
 
+/* sections */
 .vmReportSection {
   margin-bottom: $euiSizeL;
 }
@@ -213,11 +214,27 @@
   color: $euiTextSubduedColor;
 }
 
-.vmSeverityGroup {
+/* the filter bar: one row where it fits, the search taking the room left */
+.vmReportControls__search { min-width: 180px; }
+.vmReportControls .vmReportControls__device { flex: 0 1 240px; min-width: 160px; }
+.vmMoreFilters { width: 260px; }
+
+/* the contents: one line of links above the report, in view on a wide screen */
+.vmContents {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 $euiSizeM;
+  gap: $euiSizeXS $euiSizeL;
+  padding: $euiSizeS 0;
+  margin-bottom: $euiSizeM;
+  font-size: $euiFontSizeS;
+  background: $euiPageBackgroundColor;
+  border-bottom: 1px solid $euiBorderColor;
 }
+@media (min-width: 1000px) {
+  .vmContents { position: sticky; top: var(--vm-header, 0); z-index: $euiZLevel2; }
+}
+.vmReportSection { scroll-margin-top: 110px; }
+.vmChangeGroup { margin-top: $euiSizeM; }
 
 /* footer only exists for print */
 .vmPrintFooter {

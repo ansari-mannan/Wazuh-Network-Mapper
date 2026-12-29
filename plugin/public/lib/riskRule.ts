@@ -36,6 +36,18 @@ export const TIERS: Tier[] = ['P0', 'P1', 'P2', 'P3'];
  */
 export type NodeLevel = Tier | 'high' | 'medium' | 'low' | 'none';
 
+/** Each level in words, where there is no colour to show it. */
+export const NODE_LEVEL_LABELS: Record<NodeLevel, string> = {
+  P0: 'P0',
+  P1: 'P1',
+  P2: 'P2',
+  P3: 'P3',
+  high: 'High finding',
+  medium: 'Medium finding',
+  low: 'Low finding',
+  none: 'Not assessed',
+};
+
 export interface TierNode {
   kind: string;
   node_tier?: Tier | null;

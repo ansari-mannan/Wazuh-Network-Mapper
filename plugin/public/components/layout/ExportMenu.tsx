@@ -1,15 +1,18 @@
-// The toolbar's Export menu: the map as a PNG or an SVG file.
+// A toolbar's Export menu: one entry per format.
 import React, { useState } from 'react';
 import { EuiButton, EuiContextMenuItem, EuiContextMenuPanel, EuiPopover } from '@elastic/eui';
-import { ImageKind } from './exportMap';
 
-export function ExportMenu({ disabled, onExport }: { disabled: boolean; onExport: (kind: ImageKind) => Promise<void> }) {
+export function ExportMenu<T extends string>({ formats, disabled, onExport }: {
+  formats: Array<{ id: T; label: string }>;
+  disabled: boolean;
+  onExport: (format: T) => Promise<void> | void;
+}) {
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const run = async (kind: ImageKind) => {
+  const run = async (format: T) => {
     setOpen(false);
     setBusy(true);
-    await onExport(kind);
+    await onExport(format);
     setBusy(false);
   };
   return (
@@ -26,9 +29,9 @@ export function ExportMenu({ disabled, onExport }: { disabled: boolean; onExport
     >
       <EuiContextMenuPanel
         size="s"
-        items={(['png', 'svg'] as ImageKind[]).map((kind) => (
-          <EuiContextMenuItem key={kind} onClick={() => run(kind)} data-test-subj={`vmExport-${kind}`}>
-            {kind.toUpperCase()}
+        items={formats.map(({ id, label }) => (
+          <EuiContextMenuItem key={id} onClick={() => run(id)} data-test-subj={`vmExport-${id}`}>
+            {label}
           </EuiContextMenuItem>
         ))}
       />

@@ -80,6 +80,7 @@ function load(graph: any) {
   data.vulns = { doc: labVulns, loading: false, error: null };
   data.paths = { doc: labPaths, loading: false, error: null, reload: async () => {} };
   data.liveness = liveness;
+  data.scan = { scan: null, start: async () => {} };
 }
 
 describe('page rendering on the golden lab outputs', () => {
@@ -224,25 +225,25 @@ describe('vulnerability report: staged filters', () => {
     document.body.innerHTML = '';
   });
 
-  const q = (subj: string) => root.querySelector(`[data-test-subj="${subj}"]`) as HTMLElement | null;
+  const q = (subj: string) => document.querySelector(`[data-test-subj="${subj}"]`) as HTMLElement | null;
   const result = () => q('vmReportResultText')!.textContent;
   const report = () => q('vmReport')!.innerHTML;
-  const confidence = () => q('vmConfidence') as HTMLSelectElement;
-  const pick = (value: string) =>
-    act(() => {
-      Simulate.change(confidence(), { target: { value } } as any);
-    });
   const click = (el: HTMLElement) =>
     act(() => {
       el.click();
     });
+  // ticks one source off or on in its list
+  const pick = (source: string) => {
+    if (!q(`vmSource-${source}`)) click(q('vmSource')!);
+    click(q(`vmSource-${source}`)!);
+  };
   const applyButton = () => q('vmApplyFilters') as HTMLButtonElement;
 
   it('a changed filter does not change the report until Apply', () => {
     const before = { result: result(), report: report() };
     expect(applyButton().disabled).toBe(true);
     expect(q('vmFiltersChanged')).toBeNull();
-    pick('confirmed');
+    pick('nvd');
     // the draft changed, the report did not
     expect(result()).toBe(before.result);
     expect(report()).toBe(before.report);
@@ -252,44 +253,51 @@ describe('vulnerability report: staged filters', () => {
     click(applyButton());
     expect(report()).not.toBe(before.report);
     expect(result()).not.toBe(before.result);
-    expect(q('vmFilterBadge-confidence')!.textContent).toContain('Confirmed only');
+    expect(q('vmFilterBadge-sources')!.textContent).toContain('Source: Wazuh agent, nmap');
     expect(applyButton().disabled).toBe(true);
     expect(q('vmFiltersChanged')).toBeNull();
   });
 
   it('Enter in a control applies the draft', () => {
     const before = result();
-    pick('potential');
+    pick('wazuh');
     expect(result()).toBe(before);
     act(() => {
-      Simulate.keyDown(confidence(), { key: 'Enter' });
+      Simulate.keyDown(q('vmReportSearch')!, { key: 'Enter' });
     });
     expect(result()).not.toBe(before);
-    expect(q('vmFilterBadge-confidence')!.textContent).toContain('Potential only');
+    expect(q('vmFilterBadge-sources')!.textContent).toContain('Source: NVD');
   });
 
   it('Reset restores the defaults and applies them', () => {
     const before = { result: result(), report: report() };
-    pick('confirmed');
+    pick('nvd');
     click(applyButton());
     expect(result()).not.toBe(before.result);
     click(q('vmResetFilters')!);
     expect(result()).toBe(before.result);
     expect(report()).toBe(before.report);
-    expect(confidence().value).toBe('all');
-    expect(q('vmFilterBadge-confidence')).toBeNull();
+    expect(q('vmFilterBadge-sources')).toBeNull();
   });
 
   it('removing a badge applies at once', () => {
     const before = result();
-    pick('confirmed');
+    pick('nvd');
     click(applyButton());
-    const remove = q('vmFilterBadge-confidence')!.querySelector('button')!;
-    expect(remove.getAttribute('aria-label')).toBe('Remove filter: Confirmed only');
+    const remove = q('vmFilterBadge-sources')!.querySelector('button')!;
+    expect(remove.getAttribute('aria-label')).toBe('Remove filter: Source: Wazuh agent, nmap service scan, OSV package match');
     click(remove);
     expect(result()).toBe(before);
-    expect(q('vmFilterBadge-confidence')).toBeNull();
-    expect(confidence().value).toBe('all');
+    expect(q('vmFilterBadge-sources')).toBeNull();
+  });
+
+  it('the search and the device narrow it too', () => {
+    act(() => {
+      Simulate.change(q('vmReportSearch')!, { target: { value: 'web-01' } } as any);
+    });
+    click(applyButton());
+    expect(result()).toMatch(/^Showing 1 asset,/);
+    expect(q('vmFilterBadge-search')!.textContent).toContain('Search: web-01');
   });
 
   it('shows what the applied filters show', () => {
@@ -297,7 +305,8 @@ describe('vulnerability report: staged filters', () => {
   });
 
   it('explains the attack path switch, and disables it with no protected asset', () => {
-    expect(root.textContent).toContain(ON_PATH_HELP);
+    click(q('vmMoreFilters')!);
+    expect(document.body.textContent).toContain(ON_PATH_HELP);
     const enabled = q('vmOnPathSwitch') as HTMLButtonElement;
     expect(enabled.disabled).toBe(false);
     act(() => {
@@ -307,10 +316,121 @@ describe('vulnerability report: staged filters', () => {
     act(() => {
       ReactDOM.render(<VulnerabilityReportPage />, root);
     });
+    click(q('vmMoreFilters')!);
     const disabled = q('vmOnPathSwitch') as HTMLButtonElement;
     expect(disabled.disabled).toBe(true);
     // the help is the tooltip on the disabled switch
     expect(disabled.closest('.euiToolTipAnchor')).not.toBeNull();
+  });
+});
+
+describe('vulnerability report: contents, changes and export', () => {
+  beforeAll(() => jest.spyOn(Date, 'now').mockReturnValue(Date.parse('2026-10-12T12:00:00Z')));
+  afterAll(() => jest.restoreAllMocks());
+  const pending = mockHttp.get;
+  const root = document.createElement('div');
+  const saved: Array<{ name: string; blob: Blob }> = [];
+  const q = (subj: string) => document.querySelector(`[data-test-subj="${subj}"]`) as HTMLElement;
+  const click = (el: HTMLElement) => act(() => el.click());
+  const entry = (id: string) => ({ id, time: '2026-10-07T08:00:00.000Z', trigger: 'manual', files: [], counts: {}, stages: [] });
+  const noNvd = { ...labVulns, hosts: { ...labVulns.hosts, 'endpoint:102': { ...(labVulns.hosts as any)['endpoint:102'], findings: [] } } };
+
+  async function open(scans: number) {
+    load(labGraph);
+    (mockHttp as any).get = async (url: string) =>
+      url === '/api/vulnmapper/history'
+        ? [entry('b'), entry('a')].slice(0, scans)
+        : {
+            current: { entry: entry('b'), graph: labGraph, vulns: labVulns, attackPaths: null },
+            previous: {
+              entry: entry('a'),
+              graph: { ...labGraph, nodes: labGraph.nodes.filter((n) => n.node_id !== 'endpoint:103') },
+              vulns: noNvd,
+              attackPaths: null,
+            },
+          };
+    document.body.appendChild(root);
+    await act(async () => {
+      ReactDOM.render(<VulnerabilityReportPage />, root);
+    });
+    await act(async () => undefined);
+  }
+  async function exported(format: string) {
+    click(q('vmExport'));
+    click(q(`vmExport-${format}`));
+    await act(async () => undefined);
+    const { name, blob } = saved.pop()!;
+    const text = await new Promise<string>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.readAsText(blob);
+    });
+    return { name, text };
+  }
+  beforeEach(() => {
+    (URL as any).createObjectURL = (blob: Blob) => {
+      saved.push({ name: '', blob });
+      return 'blob:x';
+    };
+    (URL as any).revokeObjectURL = () => {};
+    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      if (this.download) saved[saved.length - 1].name = this.download;
+    });
+  });
+  afterEach(() => {
+    act(() => {
+      ReactDOM.unmountComponentAtNode(root);
+    });
+    document.body.innerHTML = '';
+    mockHttp.get = pending;
+  });
+
+  it('one Export menu, with the three formats', async () => {
+    await open(1);
+    click(q('vmExport'));
+    const items = Array.from(document.querySelectorAll('[data-test-subj^="vmExport-"]'));
+    expect(items.map((i) => i.textContent)).toEqual(['CSV', 'JSON', 'Print/PDF']);
+    expect(q('vmExportPdf')).toBeNull();
+  });
+
+  it('the contents link to every section, with counts', async () => {
+    await open(2);
+    const links = Array.from(q('vmContents').querySelectorAll('a'));
+    expect(links.map((a) => a.getAttribute('href')!.slice(1)).map((id) => document.getElementById(id)?.tagName)).toEqual(
+      links.map(() => 'SECTION')
+    );
+    const findings = /, (\d+) findings/.exec(q('vmReportResultText').textContent!)![1];
+    expect(links.map((a) => a.textContent)).toContain(`Findings (${findings})`);
+    const items = q('vmReportChanges').querySelectorAll('li').length;
+    expect(items).toBeGreaterThan(1);
+    expect(links.map((a) => a.textContent)).toContain(`Changes since the last scan (${items})`);
+  });
+
+  it('lists the changes on the page, in print and in both files', async () => {
+    await open(2);
+    const text = q('vmReportChanges').textContent!;
+    expect(text).toContain('New devices (1)kiosk-01');
+    expect(text).toMatch(/New CVEs \(\d+\)CVE-\d+-\d+ on db-01/);
+    // print shows the report element, less what is screen only
+    expect(q('vmReport').contains(q('vmReportChanges'))).toBe(true);
+    expect(q('vmReportChanges').closest('.vmScreenOnly')).toBeNull();
+
+    const csv = await exported('csv');
+    expect(csv.name).toMatch(/^ntm-apa-mapper-vuln-report-.*\.csv$/);
+    expect(csv.text).toContain('\r\nchange,New devices,kiosk-01,');
+    expect(csv.text).toMatch(/\r\nchange,New CVEs,db-01,.*CVE-/);
+    const json = JSON.parse((await exported('json')).text);
+    expect(json.changes.groups.map((g: any) => g.title)).toEqual(expect.arrayContaining(['New CVEs', 'New devices']));
+    // every asset assessed (two hosts are offline), whatever Top N shows
+    expect(json.assets).toHaveLength(labGraph.nodes.length - 2);
+  });
+
+  it('says so everywhere when there is no earlier scan', async () => {
+    await open(1);
+    const none = 'No earlier scan to compare with.';
+    expect(q('vmReportChanges').textContent).toBe(none);
+    expect((await exported('csv')).text).toContain(none);
+    expect(JSON.parse((await exported('json')).text).changes).toEqual({ note: none });
   });
 });
 

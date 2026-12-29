@@ -4,6 +4,7 @@ import React, { ReactNode } from 'react';
 import { EuiButton, EuiFieldPassword, EuiFlexGroup, EuiFlexItem, EuiFormRow, EuiIconTip, EuiLoadingSpinner, EuiPanel, EuiText, EuiTextColor } from '@elastic/eui';
 import { GraphResponse, ScanState } from '../../../common';
 import { plural } from '../../lib/deviceCveText';
+import { fixedHeaderHeight } from '../../lib/pageHeader';
 import { formatTime } from './ScanStatus';
 
 /** One line on the scan in progress or the last one. */
@@ -38,7 +39,7 @@ export function RunBar({ scan, graph, community, onCommunity, onRun, busy, child
 }) {
   const fallback = fallbackLine(scan, graph);
   // under the dashboard's fixed header, whose height it leaves free at the top of the page
-  const top = window.getComputedStyle(document.body).paddingTop || 0;
+  const top = fixedHeaderHeight();
   return (
     <EuiPanel paddingSize="m" className="vmRunBar" style={{ top }} data-test-subj="vmRunBar">
       <EuiFlexGroup gutterSize="l" alignItems="center">

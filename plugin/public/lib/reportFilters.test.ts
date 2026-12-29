@@ -12,25 +12,25 @@ describe('staged report filters', () => {
   });
 
   it('gives no badge for the defaults', () => {
-    expect(filterBadges(DEFAULT_FILTERS, 'ranked', name)).toEqual([]);
+    expect(filterBadges(DEFAULT_FILTERS, name)).toEqual([]);
   });
 
-  it('gives one badge per narrowing filter, for the view shown', () => {
-    const f = { ...DEFAULT_FILTERS, assetId: 'a1', topN: 5, severities: ['high' as const, 'critical' as const], confidence: 'confirmed' as const, onPath: true };
-    expect(filterBadges(f, 'ranked', name).map((b) => b.label)).toEqual([
+  it('gives one badge per narrowing filter, Top N only without a device', () => {
+    const f = { ...DEFAULT_FILTERS, topN: 5, search: ' web ', severities: ['high' as const, 'critical' as const], sources: ['wazuh' as const], onPath: true };
+    expect(filterBadges(f, name).map((b) => b.label)).toEqual([
+      'Search: web',
       'Top 5',
       'Severity: Critical, High',
-      'Confirmed only',
+      'Source: Wazuh agent',
       'On an attack path',
     ]);
-    expect(filterBadges(f, 'single', name).map((b) => b.label)[0]).toBe('Asset: A1');
+    expect(filterBadges({ ...f, assetId: 'a1' }, name).map((b) => b.label).slice(0, 3)).toEqual(['Search: web', 'Device: A1', 'Severity: Critical, High']);
   });
 
   it('removes one filter back to its default', () => {
-    const f = { ...DEFAULT_FILTERS, severities: ['low' as const], confidence: 'potential' as const };
-    expect(withoutFilter(f, 'confidence')).toEqual({ ...f, confidence: 'all' });
+    const f = { ...DEFAULT_FILTERS, severities: ['low' as const], sources: ['nvd' as const] };
+    expect(withoutFilter(f, 'sources')).toEqual({ ...f, sources: DEFAULT_FILTERS.sources });
     expect(withoutFilter(f, 'severities').severities).toEqual(DEFAULT_FILTERS.severities);
-    expect(withoutFilter(f, 'severities').severities).not.toBe(DEFAULT_FILTERS.severities);
   });
 
   it('counts what is shown', () => {

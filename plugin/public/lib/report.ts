@@ -18,6 +18,16 @@ export const SEVERITIES: Severity[] = ['critical', 'high', 'medium', 'low', 'unk
 
 export type Confidence = 'confirmed' | 'potential';
 
+/** Where a CVE on an asset was found: only an agent's own report is confirmed. */
+export type Source = 'wazuh' | 'nvd' | 'nmap' | 'osv';
+export const SOURCES: Source[] = ['wazuh', 'nvd', 'nmap', 'osv'];
+export const SOURCE_LABEL: Record<Source, string> = {
+  wazuh: 'Wazuh agent',
+  nvd: 'NVD version match',
+  nmap: 'nmap service scan',
+  osv: 'OSV package match',
+};
+
 const SEVERITY_RANK: Record<Severity, number> = { critical: 5, high: 4, medium: 3, low: 2, unknown: 1 };
 
 // A CVE's severity band. The CVSS score is the one rule (as everywhere else); a
@@ -41,6 +51,7 @@ export type AssetCve = Pick<OvssFinding, typeof OVSS_KEYS[number]> & {
   description: string | null;
   reference: string | null;
   confidence: Confidence;
+  source: Source;
   package: string | null;
   version: string | null;
 };
@@ -126,6 +137,7 @@ export function buildAssetReports(
         description: cat?.description ?? null,
         reference: cat?.reference ?? null,
         confidence: f.source === 'osv' ? 'potential' : confidence,
+        source: f.source === 'osv' ? 'osv' : confidence === 'confirmed' ? 'wazuh' : entry?.cve_lookup?.source === 'nmap' ? 'nmap' : 'nvd',
         package: f.package,
         version: f.version,
       });
@@ -178,23 +190,38 @@ export function rankAssetReports(reports: AssetReport[]): AssetReport[] {
   );
 }
 
+/**
+ * What narrows the report: which CVE severities and sources to include, only
+ * assets a route passes through, and a search over asset names, IPs, CVEs,
+ * packages and configuration findings.
+ */
 export type ReportFilters = {
-  severities: Severity[]; // which CVE severities to include
-  confidence: 'all' | 'confirmed' | 'potential';
-  onPath: boolean; // only assets a route passes through
+  severities: Severity[];
+  sources: Source[];
+  onPath: boolean;
+  search: string;
 };
 
 export const ALL_FILTERS: ReportFilters = {
   severities: SEVERITIES.slice(),
-  confidence: 'all',
+  sources: SOURCES.slice(),
   onPath: false,
+  search: '',
 };
+
+const includes = (text: string | null | undefined, want: string) => (text || '').toLowerCase().includes(want);
+
+/** Whether a search finds the asset itself, so all its CVEs stay. */
+const assetFound = (r: AssetReport, want: string) => includes(r.name, want) || includes(r.node.ip, want);
 
 /** A copy of the row with its CVEs narrowed to the filters and counts recomputed. */
 export function filterAssetReport(report: AssetReport, filters: ReportFilters): AssetReport {
   const sev = new Set(filters.severities);
+  const want = filters.search.trim().toLowerCase();
+  const all = !want || assetFound(report, want);
   const cves = report.cves.filter(
-    (c) => sev.has(c.severity) && (filters.confidence === 'all' || c.confidence === filters.confidence)
+    (c) =>
+      sev.has(c.severity) && filters.sources.includes(c.source) && (all || includes(c.cve, want) || includes(c.package, want))
   );
   const counts: SplitCounts = { confirmed: zeroCounts(), potential: zeroCounts(), total: cves.length };
   for (const c of cves) counts[c.confidence][c.severity] += 1;
@@ -203,13 +230,16 @@ export function filterAssetReport(report: AssetReport, filters: ReportFilters): 
 
 /** Rank, then filter: drop on-path mismatches and rows left with no CVEs. */
 export function reportAssets(reports: AssetReport[], filters: ReportFilters): AssetReport[] {
-  const narrow = filters.severities.length < SEVERITIES.length || filters.confidence !== 'all';
+  const narrow = filters.severities.length < SEVERITIES.length || filters.sources.length < SOURCES.length;
+  const want = filters.search.trim().toLowerCase();
+  const found = (r: AssetReport) => !want || assetFound(r, want) || r.configFindings.some((f) => includes(f.title, want));
   return rankAssetReports(reports)
     .filter((r) => !filters.onPath || r.onPath)
     .map((r) => filterAssetReport(r, filters))
-    // A severity/confidence filter hides rows with nothing left to show; with
-    // no such filter an asset with no CVEs still appears (its config findings).
-    .filter((r) => !narrow || r.cves.length > 0);
+    // A severity or source filter hides rows with nothing left to show; with no
+    // such filter an asset with no CVEs still appears (its config findings),
+    // unless a search does not find it.
+    .filter((r) => r.cves.length > 0 || (!narrow && found(r)));
 }
 
 /** Cap a CVE list for the PDF: the worst `cap`, with the full total. */

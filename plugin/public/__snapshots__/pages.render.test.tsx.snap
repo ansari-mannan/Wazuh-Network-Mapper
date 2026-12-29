@@ -2106,8 +2106,8 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:2
 <div data-focus-lock-disabled=\\"false\\">
 <div aria-labelledby=\\"X\\" data-test-subj=\\"vmDetailFlyout\\" role=\\"dialog\\" class=\\"euiFlyout euiFlyout--medium euiFlyout--paddingLarge\\" tabindex=\\"-1\\" style=\\"max-width: 640px;\\">
 <button class=\\"euiButtonIcon euiButtonIcon--text euiButtonIcon--empty euiButtonIcon--xSmall euiFlyout__closeButton euiFlyout__closeButton--inside\\" type=\\"button\\" aria-label=\\"Close this dialog\\" data-test-subj=\\"euiFlyoutCloseButton\\">
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiButtonIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
-<path d=\\"M7.293 8 3.146 3.854a.5.5 0 1 1 .708-.708L8 7.293l4.146-4.147a.5.5 0 0 1 .708.708L8.707 8l4.147 4.146a.5.5 0 0 1-.708.708L8 8.707l-4.146 4.147a.5.5 0 0 1-.708-.708L7.293 8Z\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiIcon-isLoading euiButtonIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path d=\\"M5.277 10.088c.02.014.04.03.057.047.582.55 1.134.812 1.666.812.586 0 1.84-.293 3.713-.88L9 6.212V2H7v4.212l-1.723 3.876Zm-.438.987L3.539 14h8.922l-1.32-2.969C9.096 11.677 7.733 12 7 12c-.74 0-1.463-.315-2.161-.925ZM6 2H5V1h6v1h-1v4l3.375 7.594A1 1 0 0 1 12.461 15H3.54a1 1 0 0 1-.914-1.406L6 6V2Z\\">
 </path>
 </svg>
 </button>
@@ -3205,8 +3205,8 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:2
 <div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
 <button class=\\"euiButtonEmpty euiButtonEmpty--primary euiButtonEmpty--small\\" type=\\"button\\" data-test-subj=\\"vmUnprotect\\">
 <span class=\\"euiButtonContent euiButtonEmpty__content\\">
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiButtonContent__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
-<path d=\\"M7.293 8 3.146 3.854a.5.5 0 1 1 .708-.708L8 7.293l4.146-4.147a.5.5 0 0 1 .708.708L8.707 8l4.147 4.146a.5.5 0 0 1-.708.708L8 8.707l-4.146 4.147a.5.5 0 0 1-.708-.708L7.293 8Z\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiIcon-isLoading euiButtonContent__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path d=\\"M5.277 10.088c.02.014.04.03.057.047.582.55 1.134.812 1.666.812.586 0 1.84-.293 3.713-.88L9 6.212V2H7v4.212l-1.723 3.876Zm-.438.987L3.539 14h8.922l-1.32-2.969C9.096 11.677 7.733 12 7 12c-.74 0-1.463-.315-2.161-.925ZM6 2H5V1h6v1h-1v4l3.375 7.594A1 1 0 0 1 12.461 15H3.54a1 1 0 0 1-.914-1.406L6 6V2Z\\">
 </path>
 </svg>
 <span class=\\"euiButtonEmpty__text\\">Unmark</span>
@@ -13437,151 +13437,99 @@ exports[`page rendering on the golden lab outputs scan settings: running 1`] = `
 exports[`page rendering on the golden lab outputs vulnerability report 1`] = `
 "<div>
 <div class=\\"vmReportPage\\">
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow euiPanel--hasBorder vmReportControls vmScreenOnly\\" data-test-subj=\\"vmReportControls\\">
+<div class=\\"euiPanel euiPanel--paddingSmall euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow euiPanel--hasBorder vmReportControls vmScreenOnly\\" data-test-subj=\\"vmReportControls\\">
 <div>
-<div class=\\"euiFlexGroup euiFlexGroup--gutterMedium euiFlexGroup--alignItemsFlexEnd euiFlexGroup--directionRow euiFlexGroup--responsive euiFlexGroup--wrap\\">
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">Report mode</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<fieldset class=\\"euiButtonGroup euiButtonGroup--small euiButtonGroup--text\\" id=\\"X\\">
-<legend class=\\"euiScreenReaderOnly\\">Report mode</legend>
-<div class=\\"euiButtonGroup__buttons\\">
-<label class=\\"euiButtonGroupButton euiButtonGroupButton--text euiButtonGroupButton--small euiButtonGroupButton--fill euiButtonGroupButton-isSelected\\" for=\\"X\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text euiButtonGroupButton__textShift\\" data-text=\\"Most vulnerable assets\\" title=\\"Most vulnerable assets\\">
-<input id=\\"X\\" class=\\"euiScreenReaderOnly\\" name=\\"X\\" type=\\"radio\\" data-test-subj=\\"ranked\\" value=\\"\\" checked=\\"\\">Most vulnerable assets</span>
-</span>
-</label>
-<label class=\\"euiButtonGroupButton euiButtonGroupButton--text euiButtonGroupButton--small\\" for=\\"X\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text euiButtonGroupButton__textShift\\" data-text=\\"Single asset\\" title=\\"Single asset\\">
-<input id=\\"X\\" class=\\"euiScreenReaderOnly\\" name=\\"X\\" type=\\"radio\\" data-test-subj=\\"single\\" value=\\"\\">Single asset</span>
-</span>
-</label>
-</div>
-</fieldset>
-</div>
-</div>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">Top N</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFormControlLayout\\">
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow euiFlexGroup--wrap\\">
+<div class=\\"euiFlexItem vmReportControls__search\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed\\">
 <div class=\\"euiFormControlLayout__childrenWrapper\\">
-<input type=\\"number\\" id=\\"X\\" min=\\"1\\" class=\\"euiFieldNumber\\" style=\\"width: 90px;\\" data-test-subj=\\"vmTopN\\" value=\\"10\\">
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">Confidence</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFormControlLayout\\">
-<div class=\\"euiFormControlLayout__childrenWrapper\\">
-<select id=\\"X\\" class=\\"euiSelect\\" data-test-subj=\\"vmConfidence\\">
-<option value=\\"all\\">All</option>
-<option value=\\"confirmed\\">Confirmed only</option>
-<option value=\\"potential\\">Potential only</option>
-</select>
-<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<input type=\\"search\\" placeholder=\\"Asset, IP, CVE or package\\" class=\\"euiFieldSearch euiFieldSearch--fullWidth euiFieldSearch--compressed\\" aria-label=\\"Search the report\\" data-test-subj=\\"vmReportSearch\\" value=\\"\\">
+<div class=\\"euiFormControlLayoutIcons\\">
 <span class=\\"euiFormControlLayoutCustomIcon\\">
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon-isLoading euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiIcon-isLoading euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
 <path d=\\"M5.277 10.088c.02.014.04.03.057.047.582.55 1.134.812 1.666.812.586 0 1.84-.293 3.713-.88L9 6.212V2H7v4.212l-1.723 3.876Zm-.438.987L3.539 14h8.922l-1.32-2.969C9.096 11.677 7.733 12 7 12c-.74 0-1.463-.315-2.161-.925ZM6 2H5V1h6v1h-1v4l3.375 7.594A1 1 0 0 1 12.461 15H3.54a1 1 0 0 1-.914-1.406L6 6V2Z\\">
 </path>
 </svg>
 </span>
-</div>
-</div>
 </div>
 </div>
 </div>
 </div>
 <div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">Severity</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"vmSeverityGroup\\" id=\\"X\\">
-<div class=\\"euiCheckbox euiCheckboxGroup__item\\">
-<input class=\\"euiCheckbox__input\\" type=\\"checkbox\\" id=\\"X\\" checked=\\"\\">
-<div class=\\"euiCheckbox__square\\">
-</div>
-<label class=\\"euiCheckbox__label\\" for=\\"X\\">Critical</label>
-</div>
-<div class=\\"euiCheckbox euiCheckboxGroup__item\\">
-<input class=\\"euiCheckbox__input\\" type=\\"checkbox\\" id=\\"X\\" checked=\\"\\">
-<div class=\\"euiCheckbox__square\\">
-</div>
-<label class=\\"euiCheckbox__label\\" for=\\"X\\">High</label>
-</div>
-<div class=\\"euiCheckbox euiCheckboxGroup__item\\">
-<input class=\\"euiCheckbox__input\\" type=\\"checkbox\\" id=\\"X\\" checked=\\"\\">
-<div class=\\"euiCheckbox__square\\">
-</div>
-<label class=\\"euiCheckbox__label\\" for=\\"X\\">Medium</label>
-</div>
-<div class=\\"euiCheckbox euiCheckboxGroup__item\\">
-<input class=\\"euiCheckbox__input\\" type=\\"checkbox\\" id=\\"X\\" checked=\\"\\">
-<div class=\\"euiCheckbox__square\\">
-</div>
-<label class=\\"euiCheckbox__label\\" for=\\"X\\">Low</label>
-</div>
-<div class=\\"euiCheckbox euiCheckboxGroup__item\\">
-<input class=\\"euiCheckbox__input\\" type=\\"checkbox\\" id=\\"X\\" checked=\\"\\">
-<div class=\\"euiCheckbox__square\\">
-</div>
-<label class=\\"euiCheckbox__label\\" for=\\"X\\">Unknown</label>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\" style=\\"max-width: 280px;\\">
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">Attack paths</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiSwitch euiSwitch--primary\\">
-<button id=\\"X\\" aria-checked=\\"false\\" class=\\"euiSwitch__button\\" role=\\"switch\\" type=\\"button\\" aria-labelledby=\\"X\\" data-test-subj=\\"vmOnPathSwitch\\" aria-describedby=\\"X\\">
-<span class=\\"euiSwitch__body\\">
-<span class=\\"euiSwitch__thumb\\">
-</span>
-<span class=\\"euiSwitch__track\\">
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon-isLoading euiSwitch__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<div class=\\"euiFilterGroup\\">
+<div class=\\"euiPopover euiPopover--anchorDownCenter\\">
+<div class=\\"euiPopover__anchor\\">
+<button class=\\"euiButtonEmpty euiButtonEmpty--text euiFilterButton euiFilterButton--hasIcon\\" type=\\"button\\" data-test-subj=\\"vmSeverity\\">
+<span class=\\"euiButtonContent euiButtonContent--iconRight euiButtonEmpty__content\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiIcon-isLoading euiButtonContent__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
 <path d=\\"M5.277 10.088c.02.014.04.03.057.047.582.55 1.134.812 1.666.812.586 0 1.84-.293 3.713-.88L9 6.212V2H7v4.212l-1.723 3.876Zm-.438.987L3.539 14h8.922l-1.32-2.969C9.096 11.677 7.733 12 7 12c-.74 0-1.463-.315-2.161-.925ZM6 2H5V1h6v1h-1v4l3.375 7.594A1 1 0 0 1 12.461 15H3.54a1 1 0 0 1-.914-1.406L6 6V2Z\\">
 </path>
 </svg>
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon-isLoading euiSwitch__icon euiSwitch__icon--checked\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
-<path d=\\"M5.277 10.088c.02.014.04.03.057.047.582.55 1.134.812 1.666.812.586 0 1.84-.293 3.713-.88L9 6.212V2H7v4.212l-1.723 3.876Zm-.438.987L3.539 14h8.922l-1.32-2.969C9.096 11.677 7.733 12 7 12c-.74 0-1.463-.315-2.161-.925ZM6 2H5V1h6v1h-1v4l3.375 7.594A1 1 0 0 1 12.461 15H3.54a1 1 0 0 1-.914-1.406L6 6V2Z\\">
-</path>
-</svg>
+<span class=\\"euiButtonEmpty__text\\">
+<span class=\\"euiFilterButton__textShift\\" data-text=\\"Severity\\" title=\\"Severity\\">Severity</span>
 </span>
 </span>
 </button>
-<span class=\\"euiSwitch__label\\" id=\\"X\\">On an attack path</span>
 </div>
-<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Only assets on a route to a protected asset. Mark protected assets on the map or the Attack paths page.</div>
+</div>
+<div class=\\"euiPopover euiPopover--anchorDownCenter\\">
+<div class=\\"euiPopover__anchor\\">
+<button class=\\"euiButtonEmpty euiButtonEmpty--text euiFilterButton euiFilterButton--hasIcon\\" type=\\"button\\" data-test-subj=\\"vmSource\\">
+<span class=\\"euiButtonContent euiButtonContent--iconRight euiButtonEmpty__content\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiIcon-isLoading euiButtonContent__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path d=\\"M5.277 10.088c.02.014.04.03.057.047.582.55 1.134.812 1.666.812.586 0 1.84-.293 3.713-.88L9 6.212V2H7v4.212l-1.723 3.876Zm-.438.987L3.539 14h8.922l-1.32-2.969C9.096 11.677 7.733 12 7 12c-.74 0-1.463-.315-2.161-.925ZM6 2H5V1h6v1h-1v4l3.375 7.594A1 1 0 0 1 12.461 15H3.54a1 1 0 0 1-.914-1.406L6 6V2Z\\">
+</path>
+</svg>
+<span class=\\"euiButtonEmpty__text\\">
+<span class=\\"euiFilterButton__textShift\\" data-text=\\"Source\\" title=\\"Source\\">Source</span>
+</span>
+</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class=\\"euiFlexItem vmReportControls__device\\">
+<div aria-label=\\"Device\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth\\" data-test-subj=\\"vmReportDevice\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed\\">
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap-isClearable\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">All devices</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiIcon-isLoading euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path d=\\"M5.277 10.088c.02.014.04.03.057.047.582.55 1.134.812 1.666.812.586 0 1.84-.293 3.713-.88L9 6.212V2H7v4.212l-1.723 3.876Zm-.438.987L3.539 14h8.922l-1.32-2.969C9.096 11.677 7.733 12 7 12c-.74 0-1.463-.315-2.161-.925ZM6 2H5V1h6v1h-1v4l3.375 7.594A1 1 0 0 1 12.461 15H3.54a1 1 0 0 1-.914-1.406L6 6V2Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
 </div>
 </div>
 </div>
 <div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow euiFormRow--hasEmptyLabelSpace\\" id=\\"X\\">
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\" id=\\"X\\">
+<div class=\\"euiPopover euiPopover--anchorDownCenter\\">
+<div class=\\"euiPopover__anchor\\">
+<button class=\\"euiButtonEmpty euiButtonEmpty--primary euiButtonEmpty--small\\" type=\\"button\\" data-test-subj=\\"vmMoreFilters\\">
+<span class=\\"euiButtonContent euiButtonContent--iconRight euiButtonEmpty__content\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiIcon-isLoading euiButtonContent__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path d=\\"M5.277 10.088c.02.014.04.03.057.047.582.55 1.134.812 1.666.812.586 0 1.84-.293 3.713-.88L9 6.212V2H7v4.212l-1.723 3.876Zm-.438.987L3.539 14h8.922l-1.32-2.969C9.096 11.677 7.733 12 7 12c-.74 0-1.463-.315-2.161-.925ZM6 2H5V1h6v1h-1v4l3.375 7.594A1 1 0 0 1 12.461 15H3.54a1 1 0 0 1-.914-1.406L6 6V2Z\\">
+</path>
+</svg>
+<span class=\\"euiButtonEmpty__text\\">More</span>
+</span>
+</button>
+</div>
+</div>
+</div>
 <div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--fill euiButton-isDisabled vmApply\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmApplyFilters\\">
+<button class=\\"euiButton euiButton--primary euiButton--small euiButton--fill euiButton-isDisabled vmApply\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmApplyFilters\\">
 <span class=\\"euiButtonContent euiButton__content\\">
 <svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiIcon-isLoading euiButtonContent__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
 <path d=\\"M5.277 10.088c.02.014.04.03.057.047.582.55 1.134.812 1.666.812.586 0 1.84-.293 3.713-.88L9 6.212V2H7v4.212l-1.723 3.876Zm-.438.987L3.539 14h8.922l-1.32-2.969C9.096 11.677 7.733 12 7 12c-.74 0-1.463-.315-2.161-.925ZM6 2H5V1h6v1h-1v4l3.375 7.594A1 1 0 0 1 12.461 15H3.54a1 1 0 0 1-.914-1.406L6 6V2Z\\">
@@ -13598,34 +13546,16 @@ exports[`page rendering on the golden lab outputs vulnerability report 1`] = `
 </span>
 </button>
 </div>
-</div>
-</div>
-</div>
-</div>
 <div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">Per-asset CVE cap (PDF)</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFormControlLayout\\">
-<div class=\\"euiFormControlLayout__childrenWrapper\\">
-<input type=\\"number\\" id=\\"X\\" min=\\"1\\" class=\\"euiFieldNumber\\" style=\\"width: 110px;\\" value=\\"200\\">
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow euiFormRow--hasEmptyLabelSpace\\" id=\\"X\\">
-<div class=\\"euiFormRow__fieldWrapper\\">
-<button class=\\"euiButton euiButton--primary euiButton--fill\\" type=\\"button\\" data-test-subj=\\"vmExportPdf\\" id=\\"X\\">
-<span class=\\"euiButtonContent euiButton__content\\">
+<div class=\\"euiPopover euiPopover--anchorDownLeft\\">
+<div class=\\"euiPopover__anchor\\">
+<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmExport\\">
+<span class=\\"euiButtonContent euiButtonContent--iconRight euiButton__content\\">
 <svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiIcon-isLoading euiButtonContent__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
 <path d=\\"M5.277 10.088c.02.014.04.03.057.047.582.55 1.134.812 1.666.812.586 0 1.84-.293 3.713-.88L9 6.212V2H7v4.212l-1.723 3.876Zm-.438.987L3.539 14h8.922l-1.32-2.969C9.096 11.677 7.733 12 7 12c-.74 0-1.463-.315-2.161-.925ZM6 2H5V1h6v1h-1v4l3.375 7.594A1 1 0 0 1 12.461 15H3.54a1 1 0 0 1-.914-1.406L6 6V2Z\\">
 </path>
 </svg>
-<span class=\\"euiButton__text\\">Export PDF</span>
+<span class=\\"euiButton__text\\">Export</span>
 </span>
 </button>
 </div>
@@ -13645,6 +13575,14 @@ exports[`page rendering on the golden lab outputs vulnerability report 1`] = `
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
+<nav class=\\"vmContents vmScreenOnly\\" style=\\"--vm-header: 0px;\\" aria-label=\\"Contents\\" data-test-subj=\\"vmContents\\">
+<strong>Contents</strong>
+<a class=\\"euiLink euiLink--primary\\" href=\\"#vmReport-summary\\" rel=\\"noreferrer\\">Executive summary</a>
+<a class=\\"euiLink euiLink--primary\\" href=\\"#vmReport-changes\\" rel=\\"noreferrer\\">Changes since the last scan</a>
+<a class=\\"euiLink euiLink--primary\\" href=\\"#vmReport-methodology\\" rel=\\"noreferrer\\">Methodology</a>
+<a class=\\"euiLink euiLink--primary\\" href=\\"#vmReport-findings\\" rel=\\"noreferrer\\">Findings (26)</a>
+<a class=\\"euiLink euiLink--primary\\" href=\\"#vmReport-remediation\\" rel=\\"noreferrer\\">Remediation (13)</a>
+</nav>
 <div class=\\"vmReport\\" data-test-subj=\\"vmReport\\">
 <section class=\\"vmReportSection vmCover\\">
 <h1 class=\\"euiTitle euiTitle--large\\">Vulnerability Assessment Report</h1>
@@ -13724,7 +13662,7 @@ exports[`page rendering on the golden lab outputs vulnerability report 1`] = `
 </div>
 </div>
 </section>
-<section class=\\"vmReportSection \\">
+<section id=\\"X\\" class=\\"vmReportSection\\">
 <h2 class=\\"euiTitle euiTitle--medium\\">Executive summary</h2>
 <hr class=\\"euiHorizontalRule euiHorizontalRule--full euiHorizontalRule--marginSmall\\">
 <div class=\\"vmStatBand\\">
@@ -13965,7 +13903,18 @@ exports[`page rendering on the golden lab outputs vulnerability report 1`] = `
 </div>
 </div>
 </section>
-<section class=\\"vmReportSection \\">
+<section id=\\"X\\" class=\\"vmReportSection\\">
+<h2 class=\\"euiTitle euiTitle--medium\\">Changes since the last scan</h2>
+<hr class=\\"euiHorizontalRule euiHorizontalRule--full euiHorizontalRule--marginSmall\\">
+<div data-test-subj=\\"vmReportChanges\\">
+<div class=\\"euiText euiText--small\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Reading the scan history…</p>
+</div>
+</div>
+</div>
+</section>
+<section id=\\"X\\" class=\\"vmReportSection\\">
 <h2 class=\\"euiTitle euiTitle--medium\\">Methodology and sources</h2>
 <hr class=\\"euiHorizontalRule euiHorizontalRule--full euiHorizontalRule--marginSmall\\">
 <div class=\\"euiText euiText--small\\">
@@ -14072,7 +14021,7 @@ exports[`page rendering on the golden lab outputs vulnerability report 1`] = `
 </ul>
 </div>
 </section>
-<section class=\\"vmReportSection \\">
+<section id=\\"X\\" class=\\"vmReportSection\\">
 <h2 class=\\"euiTitle euiTitle--medium\\">Findings</h2>
 <hr class=\\"euiHorizontalRule euiHorizontalRule--full euiHorizontalRule--marginSmall\\">
 <div class=\\"vmAssetBlock\\">
@@ -15126,7 +15075,7 @@ exports[`page rendering on the golden lab outputs vulnerability report 1`] = `
 </div>
 </div>
 </section>
-<section class=\\"vmReportSection \\">
+<section id=\\"X\\" class=\\"vmReportSection\\">
 <h2 class=\\"euiTitle euiTitle--medium\\">Remediation</h2>
 <hr class=\\"euiHorizontalRule euiHorizontalRule--full euiHorizontalRule--marginSmall\\">
 <div class=\\"vmRemediationAsset\\">
@@ -15256,151 +15205,99 @@ exports[`page rendering on the golden lab outputs vulnerability report 1`] = `
 exports[`page rendering on the golden lab outputs vulnerability report with liveness off 1`] = `
 "<div>
 <div class=\\"vmReportPage\\">
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow euiPanel--hasBorder vmReportControls vmScreenOnly\\" data-test-subj=\\"vmReportControls\\">
+<div class=\\"euiPanel euiPanel--paddingSmall euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow euiPanel--hasBorder vmReportControls vmScreenOnly\\" data-test-subj=\\"vmReportControls\\">
 <div>
-<div class=\\"euiFlexGroup euiFlexGroup--gutterMedium euiFlexGroup--alignItemsFlexEnd euiFlexGroup--directionRow euiFlexGroup--responsive euiFlexGroup--wrap\\">
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">Report mode</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<fieldset class=\\"euiButtonGroup euiButtonGroup--small euiButtonGroup--text\\" id=\\"X\\">
-<legend class=\\"euiScreenReaderOnly\\">Report mode</legend>
-<div class=\\"euiButtonGroup__buttons\\">
-<label class=\\"euiButtonGroupButton euiButtonGroupButton--text euiButtonGroupButton--small euiButtonGroupButton--fill euiButtonGroupButton-isSelected\\" for=\\"X\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text euiButtonGroupButton__textShift\\" data-text=\\"Most vulnerable assets\\" title=\\"Most vulnerable assets\\">
-<input id=\\"X\\" class=\\"euiScreenReaderOnly\\" name=\\"X\\" type=\\"radio\\" data-test-subj=\\"ranked\\" value=\\"\\" checked=\\"\\">Most vulnerable assets</span>
-</span>
-</label>
-<label class=\\"euiButtonGroupButton euiButtonGroupButton--text euiButtonGroupButton--small\\" for=\\"X\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text euiButtonGroupButton__textShift\\" data-text=\\"Single asset\\" title=\\"Single asset\\">
-<input id=\\"X\\" class=\\"euiScreenReaderOnly\\" name=\\"X\\" type=\\"radio\\" data-test-subj=\\"single\\" value=\\"\\">Single asset</span>
-</span>
-</label>
-</div>
-</fieldset>
-</div>
-</div>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">Top N</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFormControlLayout\\">
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow euiFlexGroup--wrap\\">
+<div class=\\"euiFlexItem vmReportControls__search\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed\\">
 <div class=\\"euiFormControlLayout__childrenWrapper\\">
-<input type=\\"number\\" id=\\"X\\" min=\\"1\\" class=\\"euiFieldNumber\\" style=\\"width: 90px;\\" data-test-subj=\\"vmTopN\\" value=\\"10\\">
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">Confidence</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFormControlLayout\\">
-<div class=\\"euiFormControlLayout__childrenWrapper\\">
-<select id=\\"X\\" class=\\"euiSelect\\" data-test-subj=\\"vmConfidence\\">
-<option value=\\"all\\">All</option>
-<option value=\\"confirmed\\">Confirmed only</option>
-<option value=\\"potential\\">Potential only</option>
-</select>
-<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<input type=\\"search\\" placeholder=\\"Asset, IP, CVE or package\\" class=\\"euiFieldSearch euiFieldSearch--fullWidth euiFieldSearch--compressed\\" aria-label=\\"Search the report\\" data-test-subj=\\"vmReportSearch\\" value=\\"\\">
+<div class=\\"euiFormControlLayoutIcons\\">
 <span class=\\"euiFormControlLayoutCustomIcon\\">
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path d=\\"m11.271 11.978 3.872 3.873a.502.502 0 0 0 .708 0 .502.502 0 0 0 0-.708l-3.565-3.564c2.38-2.747 2.267-6.923-.342-9.532-2.73-2.73-7.17-2.73-9.898 0-2.728 2.729-2.728 7.17 0 9.9a6.955 6.955 0 0 0 4.949 2.05.5.5 0 0 0 0-1 5.96 5.96 0 0 1-4.242-1.757 6.01 6.01 0 0 1 0-8.486c2.337-2.34 6.143-2.34 8.484 0a6.01 6.01 0 0 1 0 8.486.5.5 0 0 0 .034.738Z\\">
+</path>
+</svg>
+</span>
+</div>
+</div>
+</div>
+</div>
+<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
+<div class=\\"euiFilterGroup\\">
+<div class=\\"euiPopover euiPopover--anchorDownCenter\\">
+<div class=\\"euiPopover__anchor\\">
+<button class=\\"euiButtonEmpty euiButtonEmpty--text euiFilterButton euiFilterButton--hasIcon\\" type=\\"button\\" data-test-subj=\\"vmSeverity\\">
+<span class=\\"euiButtonContent euiButtonContent--iconRight euiButtonEmpty__content\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiButtonContent__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
 <path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
 </path>
 </svg>
-</span>
-</div>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">Severity</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"vmSeverityGroup\\" id=\\"X\\">
-<div class=\\"euiCheckbox euiCheckboxGroup__item\\">
-<input class=\\"euiCheckbox__input\\" type=\\"checkbox\\" id=\\"X\\" checked=\\"\\">
-<div class=\\"euiCheckbox__square\\">
-</div>
-<label class=\\"euiCheckbox__label\\" for=\\"X\\">Critical</label>
-</div>
-<div class=\\"euiCheckbox euiCheckboxGroup__item\\">
-<input class=\\"euiCheckbox__input\\" type=\\"checkbox\\" id=\\"X\\" checked=\\"\\">
-<div class=\\"euiCheckbox__square\\">
-</div>
-<label class=\\"euiCheckbox__label\\" for=\\"X\\">High</label>
-</div>
-<div class=\\"euiCheckbox euiCheckboxGroup__item\\">
-<input class=\\"euiCheckbox__input\\" type=\\"checkbox\\" id=\\"X\\" checked=\\"\\">
-<div class=\\"euiCheckbox__square\\">
-</div>
-<label class=\\"euiCheckbox__label\\" for=\\"X\\">Medium</label>
-</div>
-<div class=\\"euiCheckbox euiCheckboxGroup__item\\">
-<input class=\\"euiCheckbox__input\\" type=\\"checkbox\\" id=\\"X\\" checked=\\"\\">
-<div class=\\"euiCheckbox__square\\">
-</div>
-<label class=\\"euiCheckbox__label\\" for=\\"X\\">Low</label>
-</div>
-<div class=\\"euiCheckbox euiCheckboxGroup__item\\">
-<input class=\\"euiCheckbox__input\\" type=\\"checkbox\\" id=\\"X\\" checked=\\"\\">
-<div class=\\"euiCheckbox__square\\">
-</div>
-<label class=\\"euiCheckbox__label\\" for=\\"X\\">Unknown</label>
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\" style=\\"max-width: 280px;\\">
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">Attack paths</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiSwitch euiSwitch--primary\\">
-<button id=\\"X\\" aria-checked=\\"false\\" class=\\"euiSwitch__button\\" role=\\"switch\\" type=\\"button\\" aria-labelledby=\\"X\\" data-test-subj=\\"vmOnPathSwitch\\" aria-describedby=\\"X\\">
-<span class=\\"euiSwitch__body\\">
-<span class=\\"euiSwitch__thumb\\">
-</span>
-<span class=\\"euiSwitch__track\\">
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiSwitch__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
-<path d=\\"M7.293 8 3.146 3.854a.5.5 0 1 1 .708-.708L8 7.293l4.146-4.147a.5.5 0 0 1 .708.708L8.707 8l4.147 4.146a.5.5 0 0 1-.708.708L8 8.707l-4.146 4.147a.5.5 0 0 1-.708-.708L7.293 8Z\\">
-</path>
-</svg>
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiSwitch__icon euiSwitch__icon--checked\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
-<path fill-rule=\\"evenodd\\" d=\\"M6.5 12a.502.502 0 0 1-.354-.146l-4-4a.502.502 0 0 1 .708-.708L6.5 10.793l6.646-6.647a.502.502 0 0 1 .708.708l-7 7A.502.502 0 0 1 6.5 12\\">
-</path>
-</svg>
+<span class=\\"euiButtonEmpty__text\\">
+<span class=\\"euiFilterButton__textShift\\" data-text=\\"Severity\\" title=\\"Severity\\">Severity</span>
 </span>
 </span>
 </button>
-<span class=\\"euiSwitch__label\\" id=\\"X\\">On an attack path</span>
 </div>
-<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Only assets on a route to a protected asset. Mark protected assets on the map or the Attack paths page.</div>
+</div>
+<div class=\\"euiPopover euiPopover--anchorDownCenter\\">
+<div class=\\"euiPopover__anchor\\">
+<button class=\\"euiButtonEmpty euiButtonEmpty--text euiFilterButton euiFilterButton--hasIcon\\" type=\\"button\\" data-test-subj=\\"vmSource\\">
+<span class=\\"euiButtonContent euiButtonContent--iconRight euiButtonEmpty__content\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiButtonContent__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+<span class=\\"euiButtonEmpty__text\\">
+<span class=\\"euiFilterButton__textShift\\" data-text=\\"Source\\" title=\\"Source\\">Source</span>
+</span>
+</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class=\\"euiFlexItem vmReportControls__device\\">
+<div aria-label=\\"Device\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth\\" data-test-subj=\\"vmReportDevice\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed\\">
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap-isClearable\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">All devices</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
 </div>
 </div>
 </div>
 <div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow euiFormRow--hasEmptyLabelSpace\\" id=\\"X\\">
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\" id=\\"X\\">
+<div class=\\"euiPopover euiPopover--anchorDownCenter\\">
+<div class=\\"euiPopover__anchor\\">
+<button class=\\"euiButtonEmpty euiButtonEmpty--primary euiButtonEmpty--small\\" type=\\"button\\" data-test-subj=\\"vmMoreFilters\\">
+<span class=\\"euiButtonContent euiButtonContent--iconRight euiButtonEmpty__content\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiButtonContent__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+<span class=\\"euiButtonEmpty__text\\">More</span>
+</span>
+</button>
+</div>
+</div>
+</div>
 <div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--fill euiButton-isDisabled vmApply\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmApplyFilters\\">
+<button class=\\"euiButton euiButton--primary euiButton--small euiButton--fill euiButton-isDisabled vmApply\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmApplyFilters\\">
 <span class=\\"euiButtonContent euiButton__content\\">
 <svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiButtonContent__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
 <path fill-rule=\\"evenodd\\" d=\\"M6.5 12a.502.502 0 0 1-.354-.146l-4-4a.502.502 0 0 1 .708-.708L6.5 10.793l6.646-6.647a.502.502 0 0 1 .708.708l-7 7A.502.502 0 0 1 6.5 12\\">
@@ -15417,34 +15314,16 @@ exports[`page rendering on the golden lab outputs vulnerability report with live
 </span>
 </button>
 </div>
-</div>
-</div>
-</div>
-</div>
 <div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">Per-asset CVE cap (PDF)</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFormControlLayout\\">
-<div class=\\"euiFormControlLayout__childrenWrapper\\">
-<input type=\\"number\\" id=\\"X\\" min=\\"1\\" class=\\"euiFieldNumber\\" style=\\"width: 110px;\\" value=\\"200\\">
-</div>
-</div>
-</div>
-</div>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<div class=\\"euiFormRow euiFormRow--hasEmptyLabelSpace\\" id=\\"X\\">
-<div class=\\"euiFormRow__fieldWrapper\\">
-<button class=\\"euiButton euiButton--primary euiButton--fill\\" type=\\"button\\" data-test-subj=\\"vmExportPdf\\" id=\\"X\\">
-<span class=\\"euiButtonContent euiButton__content\\">
+<div class=\\"euiPopover euiPopover--anchorDownLeft\\">
+<div class=\\"euiPopover__anchor\\">
+<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmExport\\">
+<span class=\\"euiButtonContent euiButtonContent--iconRight euiButton__content\\">
 <svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon--inherit euiButtonContent__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
-<path d=\\"M10.8 0c.274 0 .537.113.726.312l3.2 3.428c.176.186.274.433.274.689V15a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1V1a1 1 0 0 1 1-1h8.8ZM14 5h-3.5a.5.5 0 0 1-.5-.5V1H2v14h12V5Zm-8.5 7a.5.5 0 1 1 0-1h5a.5.5 0 1 1 0 1h-5Zm0-3a.5.5 0 0 1 0-1h5a.5.5 0 1 1 0 1h-5Z\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
 </path>
 </svg>
-<span class=\\"euiButton__text\\">Export PDF</span>
+<span class=\\"euiButton__text\\">Export</span>
 </span>
 </button>
 </div>
@@ -15464,6 +15343,14 @@ exports[`page rendering on the golden lab outputs vulnerability report with live
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
+<nav class=\\"vmContents vmScreenOnly\\" style=\\"--vm-header: 0px;\\" aria-label=\\"Contents\\" data-test-subj=\\"vmContents\\">
+<strong>Contents</strong>
+<a class=\\"euiLink euiLink--primary\\" href=\\"#vmReport-summary\\" rel=\\"noreferrer\\">Executive summary</a>
+<a class=\\"euiLink euiLink--primary\\" href=\\"#vmReport-changes\\" rel=\\"noreferrer\\">Changes since the last scan</a>
+<a class=\\"euiLink euiLink--primary\\" href=\\"#vmReport-methodology\\" rel=\\"noreferrer\\">Methodology</a>
+<a class=\\"euiLink euiLink--primary\\" href=\\"#vmReport-findings\\" rel=\\"noreferrer\\">Findings (30)</a>
+<a class=\\"euiLink euiLink--primary\\" href=\\"#vmReport-remediation\\" rel=\\"noreferrer\\">Remediation (14)</a>
+</nav>
 <div class=\\"vmReport\\" data-test-subj=\\"vmReport\\">
 <section class=\\"vmReportSection vmCover\\">
 <h1 class=\\"euiTitle euiTitle--large\\">Vulnerability Assessment Report</h1>
@@ -15543,7 +15430,7 @@ exports[`page rendering on the golden lab outputs vulnerability report with live
 </div>
 </div>
 </section>
-<section class=\\"vmReportSection \\">
+<section id=\\"X\\" class=\\"vmReportSection\\">
 <h2 class=\\"euiTitle euiTitle--medium\\">Executive summary</h2>
 <hr class=\\"euiHorizontalRule euiHorizontalRule--full euiHorizontalRule--marginSmall\\">
 <div class=\\"vmStatBand\\">
@@ -15787,7 +15674,18 @@ exports[`page rendering on the golden lab outputs vulnerability report with live
 </div>
 </div>
 </section>
-<section class=\\"vmReportSection \\">
+<section id=\\"X\\" class=\\"vmReportSection\\">
+<h2 class=\\"euiTitle euiTitle--medium\\">Changes since the last scan</h2>
+<hr class=\\"euiHorizontalRule euiHorizontalRule--full euiHorizontalRule--marginSmall\\">
+<div data-test-subj=\\"vmReportChanges\\">
+<div class=\\"euiText euiText--small\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Reading the scan history…</p>
+</div>
+</div>
+</div>
+</section>
+<section id=\\"X\\" class=\\"vmReportSection\\">
 <h2 class=\\"euiTitle euiTitle--medium\\">Methodology and sources</h2>
 <hr class=\\"euiHorizontalRule euiHorizontalRule--full euiHorizontalRule--marginSmall\\">
 <div class=\\"euiText euiText--small\\">
@@ -15894,7 +15792,7 @@ exports[`page rendering on the golden lab outputs vulnerability report with live
 </ul>
 </div>
 </section>
-<section class=\\"vmReportSection \\">
+<section id=\\"X\\" class=\\"vmReportSection\\">
 <h2 class=\\"euiTitle euiTitle--medium\\">Findings</h2>
 <hr class=\\"euiHorizontalRule euiHorizontalRule--full euiHorizontalRule--marginSmall\\">
 <div class=\\"vmAssetBlock\\">
@@ -17085,7 +16983,7 @@ exports[`page rendering on the golden lab outputs vulnerability report with live
 </div>
 </div>
 </section>
-<section class=\\"vmReportSection \\">
+<section id=\\"X\\" class=\\"vmReportSection\\">
 <h2 class=\\"euiTitle euiTitle--medium\\">Remediation</h2>
 <hr class=\\"euiHorizontalRule euiHorizontalRule--full euiHorizontalRule--marginSmall\\">
 <div class=\\"vmRemediationAsset\\">

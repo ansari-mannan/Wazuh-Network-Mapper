@@ -2,6 +2,7 @@
 // with the legend and a caption under it. html-to-image draws React Flow's
 // viewport element, the way React Flow's own docs do it.
 import { getRectOfNodes, Node } from 'react-flow-renderer';
+import { downloadBlob } from '../../lib/download';
 import { Rect } from './layout';
 
 export type ImageKind = 'png' | 'svg';
@@ -80,13 +81,7 @@ export async function exportMap(
         ? await toBlob(viewport, options)
         : new Blob([decodeURIComponent((await toSvg(viewport, options)).replace(/^[^,]*,/, ''))], { type: 'image/svg+xml' });
     if (!blob) throw new Error('the browser could not draw the image');
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = name;
-    link.click();
-    // revoking at once can cancel the download
-    window.setTimeout(() => URL.revokeObjectURL(url), 60000);
+    downloadBlob(blob, name);
   } finally {
     foot.remove();
   }

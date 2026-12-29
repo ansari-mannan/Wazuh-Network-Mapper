@@ -148,9 +148,10 @@ export function Remediation({ actions }: { actions: RemediationAction[] }) {
   );
 }
 
-export function Section({ title, children, className }: { title: string; children: React.ReactNode; className?: string }) {
+/** A section of the report; `id` is what the contents link to. */
+export function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
   return (
-    <section className={`vmReportSection ${className || ''}`}>
+    <section id={id} className="vmReportSection">
       <EuiTitle size="m"><h2>{title}</h2></EuiTitle>
       <EuiHorizontalRule margin="s" />
       {children}

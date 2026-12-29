@@ -2,7 +2,7 @@
 // this module adds the labels and colours.
 import { themeVars } from './theme';
 
-import { NodeLevel, RiskLevel, Tier } from './riskRule';
+import { NODE_LEVEL_LABELS, NodeLevel, RiskLevel, Tier } from './riskRule';
 
 export { nodeLevel, riskLevel, SCORED_RISK_LEVELS, tierCounts, tierRank, TIERS } from './riskRule';
 export type { NodeLevel, RiskLevel, Tier } from './riskRule';
@@ -29,8 +29,8 @@ export const TIER_META: Record<Tier, { label: string; color: string }> = {
 // else grey. A low finding with no tier keeps its green, as before OVSS.
 export const NODE_LEVEL_META: Record<NodeLevel, { label: string; color: string }> = {
   ...TIER_META,
-  high: { label: 'High finding', color: RISK_META.high.color },
-  medium: { label: 'Medium finding', color: RISK_META.medium.color },
-  low: { label: 'Low finding', color: RISK_META.low.color },
-  none: { label: 'Not assessed', color: RISK_META.unscored.color },
+  high: { label: NODE_LEVEL_LABELS.high, color: RISK_META.high.color },
+  medium: { label: NODE_LEVEL_LABELS.medium, color: RISK_META.medium.color },
+  low: { label: NODE_LEVEL_LABELS.low, color: RISK_META.low.color },
+  none: { label: NODE_LEVEL_LABELS.none, color: RISK_META.unscored.color },
 };
