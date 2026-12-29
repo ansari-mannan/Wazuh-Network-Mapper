@@ -7,7 +7,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { act, Simulate } from 'react-dom/test-utils';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Router } from 'react-router-dom';
+import { createMemoryHistory, MemoryHistory } from 'history';
 import labGraph from '../test/fixtures/lab.graph.json';
 import labVulns from '../test/fixtures/lab.vulnerabilities.json';
 import labPaths from '../test/fixtures/lab.attack_paths.json';
@@ -498,6 +499,58 @@ describe('attack paths: the selected route card', () => {
   });
 });
 
+describe('recommendations: assets', () => {
+  const root = document.createElement('div');
+  let router: MemoryHistory;
+  const show = (url: string) => {
+    router = createMemoryHistory({ initialEntries: [url] });
+    data.history = router;
+    act(() => {
+      ReactDOM.unmountComponentAtNode(root);
+      ReactDOM.render(<Router history={router as any}><RecommendationsPage /></Router>, root);
+    });
+  };
+  const q = (subj: string) => document.querySelector(`[data-test-subj="${subj}"]`) as HTMLElement;
+  const panels = () => Array.from(root.querySelectorAll('.vmRec'));
+  const L2 = 'device:00:17:95:be:b2:00';
+  beforeEach(() => {
+    load(labGraph);
+    data.recommendations = { file: { statuses: {} }, loading: false, error: null, setStatus: async () => {} };
+    document.body.appendChild(root);
+    show('/recommendations');
+  });
+  afterEach(() => {
+    act(() => {
+      ReactDOM.unmountComponentAtNode(root);
+    });
+    document.body.innerHTML = '';
+  });
+
+  it('a badge opens the map on that device', () => {
+    const badge = Array.from(root.querySelectorAll<HTMLElement>('[data-test-subj="vmRecAsset"]')).find((b) => b.textContent === 'L2-Switch')!;
+    expect(badge.getAttribute('href')).toContain('/topology?node=');
+    act(() => badge.click());
+    expect(router.location.pathname).toBe('/topology');
+    expect(new URLSearchParams(router.location.search).get('node')).toBe(L2);
+  });
+
+  it('the asset filter narrows the list, with counts, and survives a reload', () => {
+    const all = panels().length;
+    act(() => q('vmRecAssetFilter').click());
+    const option = q(`vmRecAssetFilter-${L2}`);
+    const count = Number(/^L2-Switch \((\d+)\)$/.exec(option.textContent!)![1]);
+    act(() => option.click());
+    expect(count).toBeLessThan(all);
+    expect(panels()).toHaveLength(count);
+    for (const p of panels()) expect(p.textContent).toContain('L2-Switch');
+    const { search } = router.location;
+    show(`/recommendations${search}`);
+    expect(panels()).toHaveLength(count);
+    show('/recommendations?asset=device:gone');
+    expect(panels()).toHaveLength(all);
+  });
+});
+
 it('after Reset scan data the pages show their empty states', () => {
   data.graph = { graph: null, fileTime: null, loading: false, error: null, noGraph: true };
   data.vulns = { doc: { metadata: { state: 'absent' }, cves: {}, hosts: {} }, loading: false, error: null };
@@ -505,7 +558,7 @@ it('after Reset scan data the pages show their empty states', () => {
   data.liveness = { ...liveness, checkedAt: null, nodes: {} };
   data.recommendations = { file: { statuses: {} }, loading: false, error: null };
   expect(html(<VulnerabilityReportPage />)).toContain('No scan yet');
-  expect(html(<RecommendationsPage />)).toContain('No scan yet');
+  expect(html(<MemoryRouter><RecommendationsPage /></MemoryRouter>)).toContain('No scan yet');
   expect(html(attackPaths())).toContain('No attack paths yet');
   data.scan = { scan: { status: 'idle', message: null, startedAt: null, finishedAt: null } };
   expect(html(<MemoryRouter><ScanSettingsPage /></MemoryRouter>)).toContain('There is no map yet.');

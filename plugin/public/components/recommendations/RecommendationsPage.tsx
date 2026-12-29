@@ -1,11 +1,13 @@
 // The recommendations page: the network-wide action plan (lib/recommendations)
 // with a shared status per item.
 import React, { useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   EuiBadge,
   EuiButtonGroup,
   EuiCallOut,
   EuiEmptyPrompt,
+  EuiFilterGroup,
   EuiFlexGroup,
   EuiFlexItem,
   EuiFormRow,
@@ -32,6 +34,8 @@ import { useRecommendations } from '../../lib/recommendationsData';
 import { useOfflineHosts } from '../../lib/liveness';
 import { useServices } from '../../lib/services';
 import { buildRecommendations, Recommendation, recommendationProgress } from '../../lib/recommendations';
+import { nodeUrl } from '../../lib/drawer';
+import { MultiSelect, MultiSelectOption } from '../layout/MultiSelect';
 import { SEV_META } from '../vulnreport/format';
 import { Chip } from '../vulnreport/parts';
 
@@ -54,6 +58,8 @@ const SEVERITY_FILTER = [
   { value: 'advisory', text: 'Advisory' },
 ];
 
+const ASSET = 'asset';
+
 function ReopenedBadge({ reopened }: { reopened: NonNullable<Recommendation['reopened']> }) {
   const { previous, newAssets, newFindings } = reopened;
   const was = STATUS_OPTIONS.find((o) => o.id === previous)?.label ?? previous;
@@ -66,6 +72,28 @@ function ReopenedBadge({ reopened }: { reopened: NonNullable<Recommendation['reo
         Reopened: {newAssets || newFindings} new
       </EuiBadge>
     </EuiToolTip>
+  );
+}
+
+// An affected asset; its badge opens the map on it, with its drawer.
+function AssetBadge({ id, name }: { id: string; name: string }) {
+  const { history } = useServices();
+  const url = nodeUrl(id);
+  const [pathname, search] = url.split('?');
+  return (
+    <EuiLink
+      href={history.createHref({ pathname, search: `?${search}` })}
+      onClick={(e: React.MouseEvent) => {
+        // a new tab or window follows the href
+        if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+        e.preventDefault();
+        history.push(url);
+      }}
+      title={`Show ${name} on the map`}
+      data-test-subj="vmRecAsset"
+    >
+      <EuiBadge color="default" className="vmRec__asset">{name}</EuiBadge>
+    </EuiLink>
   );
 }
 
@@ -97,7 +125,7 @@ function RecPanel({ rec, onStatus }: { rec: Recommendation; onStatus: (s: Recomm
       <EuiSpacer size="xs" />
       <div className="vmRec__assets">
         {rec.affected.map((a) => (
-          <EuiBadge key={a.id} color="default">{a.name}</EuiBadge>
+          <AssetBadge key={a.id} id={a.id} name={a.name} />
         ))}
       </div>
       {rec.onPathCount > 0 && (
@@ -120,7 +148,8 @@ export function RecommendationsPage() {
   const { doc: vulns, loading: vLoading, error: vError } = useVulnerabilities();
   const { doc: attackPaths } = useAttackPaths();
   const { file, setStatus } = useRecommendations();
-  const { notifications } = useServices();
+  const { notifications, history } = useServices();
+  const { search } = useLocation();
 
   const [statusFilter, setStatusFilter] = useState<'all' | RecommendationStatus>('all');
   const [severityFilter, setSeverityFilter] = useState('all');
@@ -140,6 +169,29 @@ export function RecommendationsPage() {
     [recs, pending]
   );
   const progress = useMemo(() => recommendationProgress(withPending), [withPending]);
+
+  // The assets with anything to do, and how many items each has.
+  const assets = useMemo(() => {
+    const found = new Map<string, MultiSelectOption & { count: number }>();
+    for (const rec of recs)
+      for (const a of rec.affected) {
+        const option = found.get(a.id) || { value: a.id, label: a.name, count: 0 };
+        found.set(a.id, { ...option, count: option.count + 1 });
+      }
+    return [...found.values()].sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  }, [recs]);
+  // The chosen ones are in the URL; one with nothing to do any more is ignored.
+  const chosen = useMemo(() => {
+    const asked = new URLSearchParams(search).getAll(ASSET);
+    return assets.map((a) => a.value).filter((id) => asked.includes(id));
+  }, [search, assets]);
+  const chooseAssets = (ids: string[]) => {
+    const q = new URLSearchParams(search);
+    q.delete(ASSET);
+    ids.forEach((id) => q.append(ASSET, id));
+    const text = q.toString();
+    history.replace(`/recommendations${text && `?${text}`}`);
+  };
 
   const onStatus = (rec: Recommendation, status: RecommendationStatus) => {
     const { key } = rec;
@@ -177,6 +229,7 @@ export function RecommendationsPage() {
 
   const shown = withPending.filter(
     (r) =>
+      (!chosen.length || r.affected.some((a) => chosen.includes(a.id))) &&
       (statusFilter === 'all' || r.status === statusFilter) &&
       (severityFilter === 'all' || (severityFilter === 'advisory' ? r.severity === null : r.severity === severityFilter))
   );
@@ -200,6 +253,20 @@ export function RecommendationsPage() {
           <EuiFlexItem grow={false}>
             <EuiFormRow label="Severity">
               <EuiSelect value={severityFilter} onChange={(e) => setSeverityFilter(e.target.value)} options={SEVERITY_FILTER} />
+            </EuiFormRow>
+          </EuiFlexItem>
+          <EuiFlexItem grow={false}>
+            <EuiFormRow label="Asset">
+              <EuiFilterGroup>
+                <MultiSelect
+                  label="Asset"
+                  options={assets}
+                  selected={chosen}
+                  active={chosen.length > 0}
+                  onChange={chooseAssets}
+                  data-test-subj="vmRecAssetFilter"
+                />
+              </EuiFilterGroup>
             </EuiFormRow>
           </EuiFlexItem>
         </EuiFlexGroup>
