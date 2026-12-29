@@ -13,6 +13,10 @@ import {
   startKindLabel,
   stepText,
   targetState,
+  chainText,
+  routeChain,
+  routeMapUrl,
+  shortChain,
 } from './attackPaths';
 
 const upper = (id: string) => id.toUpperCase();
@@ -230,5 +234,46 @@ describe('entryPortsText', () => {
   it('adds no +N when every port fits, and names no port when none is listed', () => {
     expect(entryPortsText(['Fa0/9', 'Fa0/10'], 10).short).toBe('Fa0/9, Fa0/10 in VLAN 10');
     expect(entryPortsText([], 10).short).toBe('spare ports in VLAN 10');
+  });
+});
+
+describe('a route as a chain', () => {
+  // pc - hp - l3 - db
+  const node = (id: string, kind = 'device') => ({ node_id: id, kind, hostname: id.toUpperCase() });
+  const net: any = {
+    nodes: [node('pc', 'endpoint'), node('hp'), node('l3'), node('db', 'endpoint')],
+    edges: [{ source: 'pc', target: 'hp' }, { source: 'l3', target: 'hp' }, { source: 'db', target: 'l3' }],
+  };
+  const nameOf = (id: string) => net.nodes.find((n: any) => n.node_id === id)?.hostname ?? id;
+  const route = (start: string, target: string, kind: string): any => ({
+    start, target, start_kind: kind, steps: [{ kind: 'weakness', from: start, to: target }],
+  });
+  const spare = (ports: string[], sw = 'hp'): any => ({ id: 'start:spare', kind: 'spare_ports', switch: sw, vlans: [20], ports });
+  const text = (r: any, starts: any[] = []) => chainText(routeChain(r, starts, net, nameOf));
+
+  it('names every device the traffic crosses, from a host', () => {
+    expect(text(route('pc', 'db', 'managed_host'))).toBe('PC → HP → L3 → DB');
+    expect(routeChain(route('pc', 'db', 'managed_host'), [], net, nameOf).map((h) => h.id)).toEqual(['pc', 'hp', 'l3', 'db']);
+  });
+
+  it('opens with the spare port and its switch', () => {
+    const r = route('start:spare', 'db', 'spare_ports');
+    expect(text(r, [spare(['Gi1/0/12'])])).toBe('Spare port Gi1/0/12 on HP → L3 → DB');
+    expect(text(r, [spare(['Gi1/0/12', 'Gi1/0/13', 'Gi1/0/14'])])).toBe('Spare ports Gi1/0/12, Gi1/0/13 +1 on HP → L3 → DB');
+    expect(text(route('start:spare', 'hp', 'spare_ports'), [spare(['Gi1/0/12'])])).toBe('Spare port Gi1/0/12 on HP → HP');
+  });
+
+  it('cuts only a chain of more than 6 hops, in the middle', () => {
+    const hops = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `${i}`, name: `${i}` }));
+    expect(shortChain(hops(6))).toHaveLength(6);
+    expect(shortChain(hops(7)).map((h) => h?.name ?? '…')).toEqual(['0', '1', '…', '5', '6']);
+  });
+
+  it('opens on the map with its path, and where it enters', () => {
+    const q = (url: string) => Object.fromEntries(new URLSearchParams(url.split('?')[1]));
+    expect(q(routeMapUrl(route('pc', 'db', 'managed_host'), [], net))).toEqual({ highlight: 'pc,db', pass: 'hp,l3', route: 'pc,hp,l3,db' });
+    expect(q(routeMapUrl(route('start:spare', 'db', 'spare_ports'), [spare(['Gi1/0/12'])], net))).toMatchObject({
+      route: 'hp,l3,db', entry: 'hp', entryVlan: '20', ports: 'Gi1/0/12',
+    });
   });
 });

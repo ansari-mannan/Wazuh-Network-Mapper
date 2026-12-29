@@ -43,6 +43,12 @@ import { ON_PATH_HELP } from './components/vulnreport/ReportControls';
 import { DRAWER_PAD, DRAWER_WIDTH, drawerWidth } from './lib/faceplate';
 import { accessPoint, fortigate, smallGraph, switch24, switch48, switchHp1920 } from './lib/faceplate.fixtures';
 
+const attackPaths = (url = '/attack-paths') => (
+  <MemoryRouter initialEntries={[url]}>
+    <AttackPathsPage />
+  </MemoryRouter>
+);
+
 function html(element: React.ReactElement): string {
   const root = document.createElement('div');
   document.body.appendChild(root);
@@ -321,7 +327,7 @@ describe('attack paths: the selected route card', () => {
     root = document.createElement('div');
     document.body.appendChild(root);
     act(() => {
-      ReactDOM.render(<AttackPathsPage />, root);
+      ReactDOM.render(attackPaths(), root);
     });
   });
   afterEach(() => {
@@ -335,7 +341,7 @@ describe('attack paths: the selected route card', () => {
   // the rank of each selected card
   const selected = () =>
     cards()
-      .filter((c) => c.getAttribute('aria-selected') === 'true')
+      .filter((c) => c.getAttribute('aria-current') === 'true')
       .map((c) => /#(\d+)/.exec(c.textContent!)![1]);
 
   it('marks only the clicked card selected, and arrow keys move it', () => {
@@ -371,7 +377,7 @@ it('after Reset scan data the pages show their empty states', () => {
   data.recommendations = { file: { statuses: {} }, loading: false, error: null };
   expect(html(<VulnerabilityReportPage />)).toContain('No scan yet');
   expect(html(<RecommendationsPage />)).toContain('No scan yet');
-  expect(html(<AttackPathsPage />)).toContain('No attack paths yet');
+  expect(html(attackPaths())).toContain('No attack paths yet');
   data.scan = { scan: { status: 'idle', message: null, startedAt: null, finishedAt: null } };
   expect(html(<MemoryRouter><ScanSettingsPage /></MemoryRouter>)).toContain('There is no map yet.');
 });
@@ -379,9 +385,74 @@ it('after Reset scan data the pages show their empty states', () => {
 it('attack paths: says routes from Wi-Fi clients are missing when the scan skipped them', () => {
   const note = "Wi-Fi clients were skipped in this scan: routes that start from Wi-Fi clients aren't shown";
   load(labGraph);
-  expect(html(<AttackPathsPage />)).not.toContain('vmWifiSkipped');
+  expect(html(attackPaths())).not.toContain('vmWifiSkipped');
   load({ ...labGraph, metadata: { ...labGraph.metadata, warnings: [{ type: 'wifi_skipped', access_points: ['AP1'] }] } });
-  expect(html(<AttackPathsPage />)).toContain(note);
+  expect(html(attackPaths())).toContain(note);
+});
+
+describe('attack paths: groups', () => {
+  const base = labPaths.targets[1].routes[0];
+  const routes = [
+    { ...base, start: 'host:7a:bd:06:18:06:2c', start_kind: 'unmanaged_host', rank: 1, likelihood: 0.9 },
+    { ...base, start: 'endpoint:103', start_kind: 'managed_host', rank: 2, likelihood: 0.6 },
+    { ...base, start: 'endpoint:104', start_kind: 'managed_host', rank: 3, likelihood: 0.2 },
+  ];
+  const doc = { ...labPaths, targets: [labPaths.targets[0], { ...labPaths.targets[1], routes }].map((t, i) => (i ? t : { ...t, routes: [] })) };
+  const root = document.createElement('div');
+  let url = '';
+  const render = (at: string) => {
+    act(() => {
+      ReactDOM.unmountComponentAtNode(root);
+      ReactDOM.render(attackPaths(at), root);
+    });
+  };
+  const q = (subj: string) => root.querySelector(`[data-test-subj="${subj}"]`) as HTMLElement;
+  beforeEach(() => {
+    load(labGraph);
+    data.paths = { doc, loading: false, error: null, reload: async () => {} };
+    data.history = { push: (to: string) => (url = to), replace: (to: string) => (url = to) };
+    document.body.appendChild(root);
+    render('/attack-paths');
+  });
+  afterEach(() => {
+    act(() => {
+      ReactDOM.unmountComponentAtNode(root);
+    });
+    document.body.innerHTML = '';
+  });
+  const ranks = (group: string) =>
+    Array.from(q(group).querySelectorAll('[data-test-subj="vmRouteTile"]')).map((c) => /#(\d+)/.exec(c.textContent!)![1]);
+
+  it('by what the attacker starts from, with counts, the worst first and no empty group', () => {
+    expect(q('vmRouteGroup-managed_host').querySelector('h3')!.textContent).toBe('From infected PCs (2)');
+    expect(q('vmRouteGroup-unmanaged_host').querySelector('h3')!.textContent).toBe('From unmanaged hosts (1)');
+    expect(q('vmRouteGroup-spare_ports')).toBeNull();
+    expect(ranks('vmRouteGroup-managed_host')).toEqual(['2', '3']);
+    // a target nothing reaches is still named
+    expect(q('vmNoRoutes').textContent).toContain('no route found');
+  });
+
+  it('a group closes into the URL, and opens closed from it', () => {
+    act(() => q('vmRouteGroup-managed_host').querySelector('button')!.click());
+    expect(url).toBe('/attack-paths?closed=managed_host');
+    render(url);
+    expect(ranks('vmRouteGroup-managed_host')).toEqual([]);
+    expect(ranks('vmRouteGroup-unmanaged_host')).toEqual(['1']);
+    act(() => q('vmRouteGroup-managed_host').querySelector('button')!.click());
+    expect(url).toBe('/attack-paths');
+  });
+
+  it('a card shows its chain, opens a hop in the drawer and the route on the map', () => {
+    const card = q('vmRouteGroup-unmanaged_host').querySelector('[data-test-subj="vmRouteTile"]')!;
+    const hops = Array.from(card.querySelectorAll<HTMLElement>('.vmChain__hop button'));
+    expect(card.querySelector('[data-test-subj="vmChain"]')!.textContent).toMatch(/^172\.20\.80\.1 → CYFOR-AP1 → /);
+    act(() => hops[1].click());
+    expect(document.querySelector('#vmDetailTitle')!.textContent).toBe('CYFOR-AP1');
+    act(() => (card.querySelector('[data-test-subj="vmTileShowOnMap"]') as HTMLElement).click());
+    const query = new URLSearchParams(url.split('?')[1]);
+    expect(url.startsWith('/topology?')).toBe(true);
+    expect(query.get('route')!.split(',').slice(0, 2)).toEqual(['host:7a:bd:06:18:06:2c', 'device:54:75:d0:ab:bd:1a']);
+  });
 });
 
 describe('attack paths: spare-port starts', () => {
@@ -416,7 +487,7 @@ describe('attack paths: spare-port starts', () => {
     root = document.createElement('div');
     document.body.appendChild(root);
     act(() => {
-      ReactDOM.render(<AttackPathsPage />, root);
+      ReactDOM.render(attackPaths(), root);
     });
   });
   afterEach(() => {

@@ -7,6 +7,7 @@ import {
   AttackStep,
   AttackTarget,
   GraphNode,
+  GraphResponse,
   Importance,
 } from '../../common';
 import { subnet24 } from '../components/topology/layout';
@@ -285,3 +286,89 @@ export function spareStartText(sp: AttackStartingPoint, nameOf: (id: string) => 
   const self = sp.switch === target ? ' (on the target itself)' : '';
   return `${base} on ${sp.switch_label || nameOf(sp.switch)}${self}`;
 }
+
+/** The groups of route cards, by what the attacker starts from, in page order. */
+export const ENTRY_GROUPS: Array<{ kind: AttackStartKind; title: string }> = [
+  { kind: 'managed_host', title: 'From infected PCs' },
+  { kind: 'unmanaged_host', title: 'From unmanaged hosts' },
+  { kind: 'spare_ports', title: 'From spare switch ports' },
+];
+
+/** The spare ports a route starts from, or undefined when it starts from a host. */
+export const spareStart = (route: AttackRoute, starts: AttackStartingPoint[]): AttackStartingPoint | undefined =>
+  starts.find((p) => p.id === route.start && p.kind === 'spare_ports');
+
+/** The assets a route goes through, start to target; spare ports stand for the switch that holds them. */
+function walkOf(route: AttackRoute, spare: AttackStartingPoint | undefined): string[] {
+  const walk = routeWalk(route);
+  if (spare?.switch) walk[0] = spare.switch;
+  return walk;
+}
+
+type Net = Pick<GraphResponse, 'nodes' | 'edges'> | null;
+
+/** Every node the traffic crosses, in order (the map's numbered walk). */
+export function routePath(route: AttackRoute, starts: AttackStartingPoint[], net: Net): string[] {
+  return physicalPathWalk(walkOf(route, spareStart(route, starts)), net?.edges || [], net?.nodes || []);
+}
+
+/**
+ * The map with a route drawn: the assets taken over (`highlight`), the devices
+ * only passed through (`pass`), all of them in travel order (`route`), and for
+ * a spare-ports start the switch and ports it enters by.
+ */
+export function routeMapUrl(route: AttackRoute, starts: AttackStartingPoint[], net: Net): string {
+  const full = new Set<string>([route.start, route.target]);
+  for (const s of route.steps) if (s.kind !== 'transit') full.add(s.to);
+  const spare = spareStart(route, starts);
+  const physical = physicalPathNodeIds(walkOf(route, spare), net?.edges || [], net?.nodes || []);
+  const pass = [...new Set([...physical, ...routeNodeIds(route)])].filter((id) => !full.has(id));
+  const q = new URLSearchParams({
+    highlight: [...full].join(','),
+    pass: pass.join(','),
+    route: routePath(route, starts, net).join(','),
+  });
+  if (spare?.switch) {
+    q.set('entry', spare.switch);
+    q.set('entryVlan', String(spare.vlans[0]));
+    q.set('ports', (spare.ports || []).join(','));
+  }
+  return `/topology?${q.toString()}`;
+}
+
+/** One hop of a route's chain: a node of the graph (id null: not in it), and for a
+ *  spare-ports start the words before its name. */
+export type Hop = { id: string | null; name: string; prefix?: string };
+
+/**
+ * A route as a chain of hops: "CYFOR-4 → HP-Switch → L3-Switch → db-01". A
+ * spare-ports route opens with "Spare port Gi1/0/12 on HP-Switch"; when that
+ * switch is the target itself, the target still ends the chain.
+ */
+export function routeChain(
+  route: AttackRoute,
+  starts: AttackStartingPoint[],
+  net: Net,
+  nameOf: (id: string) => string
+): Hop[] {
+  const known = new Set(net?.nodes.map((n) => n.node_id));
+  const hops: Hop[] = routePath(route, starts, net).map((id) => ({ id: known.has(id) ? id : null, name: nameOf(id) }));
+  const spare = spareStart(route, starts);
+  if (!spare) return hops;
+  const ports = spare.ports || [];
+  const more = ports.length > 2 ? ` +${ports.length - 2}` : '';
+  const which = `${ports.length === 1 ? 'Spare port' : 'Spare ports'} ${ports.slice(0, 2).join(', ')}${more}`.trim();
+  const entry: Hop = spare.switch ? { ...hops[0], prefix: `${which} on` } : { id: null, name: which };
+  return [entry, ...(hops.length > 1 ? hops.slice(1) : hops)];
+}
+
+const MAX_HOPS = 6;
+
+/** The chain as a card shows it: past 6 hops, the first two and the last two around a gap (null). */
+export function shortChain(hops: Hop[]): Array<Hop | null> {
+  return hops.length > MAX_HOPS ? [...hops.slice(0, 2), null, ...hops.slice(-2)] : hops;
+}
+
+/** The whole chain in words. */
+export const chainText = (hops: Hop[]): string =>
+  hops.map((h) => (h.prefix ? `${h.prefix} ${h.name}` : h.name)).join(' → ');

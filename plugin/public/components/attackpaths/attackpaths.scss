@@ -23,6 +23,9 @@
   outline-offset: 2px;
 }
 
+/* a route as one line of hops: breaks between hops, never inside a name */
+.vmChain__hop { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
+
 /* the down connector between takeover steps */
 .vmChainConnector {
   display: grid;
