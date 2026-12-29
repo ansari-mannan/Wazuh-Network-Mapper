@@ -342,6 +342,8 @@ export type Metadata = {
   attack_path_sources?: string[];
   checklist?: ChecklistMeta;
   coverage?: Coverage;
+  // what a scan was told to leave out; wifi_clients false: --skip-wifi-clients
+  scope?: { wifi_clients?: boolean };
   threat_feeds?: ThreatFeeds;
   // the optional SNMP question to unmanaged hosts, when it ran
   snmp_question?: { asked: number; answered: number; forwarding: number; cap: number; cap_reached: boolean };
@@ -432,6 +434,7 @@ export type ScheduledRun = {
 export type ScheduleFile = {
   frequency: ScheduleFrequency;
   dailyHour: number; // 0-23, server local time
+  skipWifiClients: boolean; // the scheduled scans' own "Skip Wi-Fi clients"
   lastRun: ScheduledRun | null;
 };
 

@@ -189,9 +189,14 @@ class LivenessMonitor:
         self._shared = self._shared_addresses()
         self._link_of = self._links()
         # Access points whose client list can be read this pass (SNMP, an address).
+        # None when the scan left the clients out: every client would look new.
+        meta = graph.get("metadata")
+        scope = meta.get("scope") if isinstance(meta, dict) else None
+        skip_wifi = isinstance(scope, dict) and scope.get("wifi_clients") is False
         self._access_points = {n["node_id"]: n for n in self._nodes
                                if n.get("role") == ROLE_ACCESS_POINT and n.get("pollable")
-                               and _valid_ip(n.get("ip")) and self.prober.has_snmp}
+                               and _valid_ip(n.get("ip")) and self.prober.has_snmp
+                               and not skip_wifi}
         self._records: dict = {}
         self._had_state: set = set()     # nodes that had a state before this pass
         self._replied_now: set = set()

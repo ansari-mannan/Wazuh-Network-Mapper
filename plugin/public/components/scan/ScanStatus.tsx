@@ -2,7 +2,7 @@
 import React from 'react';
 import { EuiCallOut, EuiFlexGroup, EuiFlexItem, EuiLoadingSpinner, EuiText } from '@elastic/eui';
 import { ScanState } from '../../../common';
-import { graphWarnings } from '../../lib/graphWarnings';
+import { graphWarnings, WIFI_SKIPPED, wifiSkipped } from '../../lib/graphWarnings';
 
 export const formatTime = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString() : '—';
@@ -61,6 +61,7 @@ export function ScanStatus({ scan, hasGraph }: { scan: ScanState | null; hasGrap
         <p>
           {scan.message} Finished {formatTime(scan.finishedAt)}.
         </p>
+        {wifiSkipped(scan.warnings) && <p data-test-subj="vmWifiSkipped">{WIFI_SKIPPED}.</p>}
         {scan.refining && (
           <EuiFlexGroup gutterSize="s" alignItems="center" responsive={false} data-test-subj="vmScanRefining">
             <EuiFlexItem grow={false}>

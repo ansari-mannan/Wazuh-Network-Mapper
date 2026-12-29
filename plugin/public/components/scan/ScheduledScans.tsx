@@ -5,6 +5,7 @@ import { EuiCallOut, EuiFormRow, EuiPanel, EuiSelect, EuiSpacer, EuiText, EuiTit
 import { ScheduleFrequency, ScheduleResponse } from '../../../common';
 import { useServices } from '../../lib/services';
 import { useScan } from '../../lib/scan';
+import { SkipWifiSwitch } from './SkipWifiSwitch';
 
 const FREQUENCY_OPTIONS: Array<{ value: ScheduleFrequency; text: string }> = [
   { value: 'off', text: 'Off' },
@@ -53,10 +54,11 @@ export function ScheduledScans() {
     load();
   }, [load, scan?.status]);
 
-  const save = async (frequency: ScheduleFrequency, dailyHour: number) => {
+  const save = async (change: Partial<Pick<ScheduleResponse, 'frequency' | 'dailyHour' | 'skipWifiClients'>>) => {
+    const { frequency, dailyHour, skipWifiClients } = { ...schedule!, ...change };
     try {
       setSchedule(
-        await http.post<ScheduleResponse>('/api/vulnmapper/schedule', { body: JSON.stringify({ frequency, dailyHour }) })
+        await http.post<ScheduleResponse>('/api/vulnmapper/schedule', { body: JSON.stringify({ frequency, dailyHour, skipWifiClients }) })
       );
     } catch (e) {
       notifications.toasts.addDanger({ title: 'Could not save the schedule', text: errorText(e) });
@@ -95,7 +97,7 @@ export function ScheduledScans() {
             <EuiSelect
               options={FREQUENCY_OPTIONS}
               value={schedule.frequency}
-              onChange={(e) => save(e.target.value as ScheduleFrequency, schedule.dailyHour)}
+              onChange={(e) => save({ frequency: e.target.value as ScheduleFrequency })}
               data-test-subj="vmScheduleFrequency"
             />
           </EuiFormRow>
@@ -104,11 +106,16 @@ export function ScheduledScans() {
               <EuiSelect
                 options={HOUR_OPTIONS}
                 value={schedule.dailyHour}
-                onChange={(e) => save('daily', Number(e.target.value))}
+                onChange={(e) => save({ dailyHour: Number(e.target.value) })}
                 data-test-subj="vmScheduleHour"
               />
             </EuiFormRow>
           )}
+          <SkipWifiSwitch
+            checked={schedule.skipWifiClients}
+            onChange={(skipWifiClients) => save({ skipWifiClients })}
+            data-test-subj="vmScheduleSkipWifi"
+          />
           <EuiSpacer size="s" />
           <EuiText size="s">
             <p data-test-subj="vmScheduleNext">

@@ -35,6 +35,17 @@ it('lists an SNMP fallback in the warnings callout, without a dismiss button', (
   ReactDOM.unmountComponentAtNode(root);
 });
 
+it('notes skipped Wi-Fi clients apart from the warnings', () => {
+  mockState = { ...mockState, graph: { ...graph, metadata: { warnings: [{ type: 'wifi_skipped', access_points: ['AP1'] }] } } };
+  const root = document.createElement('div');
+  act(() => {
+    ReactDOM.render(<Overview />, root);
+  });
+  expect(root.querySelector('[data-test-subj="vmWifiSkipped"]')!.textContent).toBe('Wi-Fi clients were skipped in this scan');
+  expect(root.querySelector('[data-test-subj="vmScanWarnings"]')).toBeNull();
+  ReactDOM.unmountComponentAtNode(root);
+});
+
 it('shows a neutral empty state, not an error, before the first scan', () => {
   mockState = { graph: null, loading: false, error: null, noGraph: true, reload: async () => {} };
   const root = document.createElement('div');

@@ -28,6 +28,7 @@ import { useServices } from '../../lib/services';
 import { GraphCredentials, GraphSource, LastScan } from './GraphSource';
 import { ScanStatus } from './ScanStatus';
 import { ScheduledScans } from './ScheduledScans';
+import { SkipWifiSwitch } from './SkipWifiSwitch';
 import { ScanHistory } from './ScanHistory';
 import { NvdKey } from './NvdKey';
 import { NmapMissing, useNmap } from './Nmap';
@@ -97,16 +98,17 @@ export function ScanSettingsPage() {
   const [replaceEmpty, setReplaceEmpty] = useState(false);
   // nmap every host again rather than reusing what it found in the last 24 h
   const [freshServiceScan, setFreshServiceScan] = useState(false);
+  const [skipWifiClients, setSkipWifiClients] = useState(false);
   const seeds = scan?.seeds ?? [];
 
   const run = () => {
     if (busy) return;
     if (background) return setOffer(backgroundScanText(scan, Date.now()));
-    start(community, { ...checks, replaceEmpty, freshServiceScan });
+    start(community, { ...checks, replaceEmpty, freshServiceScan, skipWifiClients });
   };
   const stopAndRun = () => {
     setOffer(null);
-    start(community, { ...checks, replaceEmpty, freshServiceScan, preempt: true });
+    start(community, { ...checks, replaceEmpty, freshServiceScan, skipWifiClients, preempt: true });
   };
 
   const content: Record<Tab, () => ReactNode> = {
@@ -154,6 +156,12 @@ export function ScanSettingsPage() {
                   data-test-subj="vmReplaceEmpty"
                 />
               </EuiFormRow>
+              <SkipWifiSwitch
+                checked={skipWifiClients}
+                onChange={setSkipWifiClients}
+                disabled={busy}
+                data-test-subj="vmSkipWifiClients"
+              />
               <EuiSpacer size="m" />
               <EuiTitle size="xxs">
                 <h3>Active checks: optional, off by default</h3>

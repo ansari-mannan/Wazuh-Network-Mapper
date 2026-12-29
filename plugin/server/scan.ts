@@ -1,7 +1,7 @@
 // Running a scan: spawns `python -m vulnmapper` with the configured options,
 // follows its stage lines on stderr, and swaps in the new files only on success.
 import { ChildProcess, execFile, spawn } from 'child_process';
-import { accessSync, constants, promises as fs } from 'fs';
+import { accessSync, constants, promises as fs, readFileSync } from 'fs';
 import path from 'path';
 import { Logger } from '../../../src/core/server';
 import { ActiveChecks, NmapStatus, ScanState, ScanTrigger } from '../common';
@@ -84,6 +84,8 @@ interface ScanOptions {
   replaceEmpty?: boolean;
   // nmap every host again instead of reusing a day-old answer (nmap-cache.json)
   freshServiceScan?: boolean;
+  // access points without their clients (--skip-wifi-clients)
+  skipWifiClients?: boolean;
   // the optional active checks that are on (see CHECK_FLAGS)
   checks?: Partial<ActiveChecks>;
   trigger?: ScanTrigger;
@@ -179,7 +181,14 @@ export function scanArgs(
     checks = {},
     seeds = [],
     freshServiceScan = false,
-  }: { deviceCves?: boolean; checks?: Partial<ActiveChecks>; seeds?: string[]; freshServiceScan?: boolean }
+    skipWifiClients = false,
+  }: {
+    deviceCves?: boolean;
+    checks?: Partial<ActiveChecks>;
+    seeds?: string[];
+    freshServiceScan?: boolean;
+    skipWifiClients?: boolean;
+  }
 ): string[] {
   const args = ['-m', 'vulnmapper', '--vulns-out', out.vulns, '--paths-out', out.paths, '--targets', out.targets];
   // score with the CVE records in hand within 5 s; the rest arrive after the files (see startScan)
@@ -189,6 +198,7 @@ export function scanArgs(
   // addresses are not secrets; the = form keeps a value from reading as a flag
   for (const ip of seeds) args.push(`--seed=${ip}`);
   if (!deviceCves) args.push('--no-device-cves');
+  if (skipWifiClients) args.push('--skip-wifi-clients');
   for (const key of Object.keys(CHECK_FLAGS) as Array<keyof ActiveChecks>) {
     if (checks[key]) args.push(CHECK_FLAGS[key]);
   }
@@ -209,6 +219,15 @@ export function resultOf(doc: unknown): Pick<ScanState, 'warnings' | 'snmp'> {
     warnings: Array.isArray(metadata?.warnings) ? (metadata!.warnings as ScanState['warnings']) : [],
     snmp: (metadata?.snmp as ScanState['snmp']) ?? undefined,
   };
+}
+
+/** Whether the graph in use was scanned without Wi-Fi clients; an automatic rescan keeps that. */
+export function skippedWifi(graphPath: string): boolean {
+  try {
+    return JSON.parse(readFileSync(graphPath, 'utf-8')).metadata?.scope?.wifi_clients === false;
+  } catch {
+    return false; // no graph to follow
+  }
 }
 
 /** The reason a graph's crawl polled no device (its crawl_empty warning), or null. */
@@ -275,6 +294,7 @@ export function startScan({
   seeds = [],
   replaceEmpty = false,
   freshServiceScan = false,
+  skipWifiClients = false,
   timeoutSeconds = 1800,
   trigger = 'manual',
   onDone,
@@ -318,7 +338,7 @@ export function startScan({
   // scanner exits, so it still holds the previous graph.
   const args = scanArgs(
     { vulns: vulnsTmp, paths: pathsTmp, targets: targetsFilePath(graphPath), previous: graphPath },
-    { deviceCves, checks, seeds, freshServiceScan }
+    { deviceCves, checks, seeds, freshServiceScan, skipWifiClients }
   );
   logger.info(`scan started: ${pythonBin} ${args.join(' ')} (cwd ${backendDir})`);
   const child = spawn(pythonBin, args, { cwd: backendDir, env });

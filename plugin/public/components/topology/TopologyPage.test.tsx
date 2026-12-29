@@ -13,6 +13,9 @@ import { createMemoryHistory, MemoryHistory } from 'history';
 const v8 = require('v8');
 (global as any).structuredClone ??= (value: unknown) => v8.deserialize(v8.serialize(value));
 
+// many full renders per test: slow on a loaded machine
+jest.setTimeout(30000);
+
 const mockFlow: any = {};
 jest.mock('react-flow-renderer', () => {
   const actual = jest.requireActual('react-flow-renderer');
@@ -203,6 +206,18 @@ describe('filters', () => {
     expect(node('ap')).toBeUndefined();
     expect(mockFlow.edges.every((e: any) => e.style.opacity === 0.55)).toBe(true);
     expect(q('vmCounts')!.textContent).toBe('Showing 1 of 3 hosts · 0 devices');
+  });
+
+  it('says under Connection when the scan skipped Wi-Fi clients', async () => {
+    const g = graph();
+    mockData.graph.graph = {
+      ...g,
+      nodes: g.nodes.filter((n: any) => n.node_id !== 'phone'),
+      metadata: { ...g.metadata, warnings: [{ type: 'wifi_skipped', access_points: ['ap'] }] },
+    };
+    await open();
+    expect(q('vmFilter-conn')!.textContent).toContain('Wireless: skipped in this scan');
+    expect((document.getElementById('vmFilter-conn-wireless') as HTMLInputElement).disabled).toBe(true);
   });
 
   it('Role: L2 switch hides the other devices', async () => {

@@ -57,7 +57,10 @@ it('disables the nmap switch with the install note when nmap is missing, and Che
 
   // a scan started now does not ask for nmap, even though the default is on
   Simulate.click(root.querySelector('[data-test-subj="vmRunScan"]')!);
-  expect(mockStart.mock.calls[0][1].nmapUnmanaged).toBe(false);
+  expect(mockStart.mock.calls[0][1]).toMatchObject({ nmapUnmanaged: false, skipWifiClients: false });
+  act(() => (root.querySelector('[data-test-subj="vmSkipWifiClients"]') as HTMLElement).click());
+  Simulate.click(root.querySelector('[data-test-subj="vmRunScan"]')!);
+  expect(mockStart.mock.calls[1][1].skipWifiClients).toBe(true);
 
   mockNmap = { available: true, version: '7.80' };
   Simulate.click(root.querySelector('[data-test-subj="vmNmapCheckAgain"]')!);

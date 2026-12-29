@@ -361,6 +361,14 @@ describe('attack paths: the selected route card', () => {
   });
 });
 
+it('attack paths: says routes from Wi-Fi clients are missing when the scan skipped them', () => {
+  const note = "Wi-Fi clients were skipped in this scan: routes that start from Wi-Fi clients aren't shown";
+  load(labGraph);
+  expect(html(<AttackPathsPage />)).not.toContain('vmWifiSkipped');
+  load({ ...labGraph, metadata: { ...labGraph.metadata, warnings: [{ type: 'wifi_skipped', access_points: ['AP1'] }] } });
+  expect(html(<AttackPathsPage />)).toContain(note);
+});
+
 describe('attack paths: spare-port starts', () => {
   // the lab's L3-Switch protected, reached from its own spare ports (one hop)
   // and from spare ports on L2-Switch (two hops)

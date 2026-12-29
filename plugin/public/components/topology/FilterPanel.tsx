@@ -57,11 +57,16 @@ export function FilterPanel({ groups, filters, counts, onChange, over, onClose, 
                   id={`vmFilter-${g.id}-${o.value}`}
                   compressed
                   label={
-                    <>
-                      {o.label} <span className="vmFilterPanel__count">{countText(o.count, counts[g.id][o.value] || 0)}</span>
-                    </>
+                    o.note ? (
+                      `${o.label}: ${o.note}`
+                    ) : (
+                      <>
+                        {o.label} <span className="vmFilterPanel__count">{countText(o.count, counts[g.id][o.value] || 0)}</span>
+                      </>
+                    )
                   }
                   checked={chosen.includes(o.value)}
+                  disabled={Boolean(o.note) && !chosen.includes(o.value)}
                   onChange={() => onChange(toggled(filters, g.id, o.value))}
                 />
               ))}

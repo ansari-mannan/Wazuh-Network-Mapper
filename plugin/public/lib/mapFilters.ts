@@ -3,6 +3,7 @@
 // change what is shown. No theme imports: unit tested.
 import { GraphNode, GraphResponse, LivenessResponse } from '../../common';
 import { isOfflineHost } from '../components/topology/inactive';
+import { wifiSkipped } from './graphWarnings';
 import { isWireless } from './wireless';
 
 export type FilterId = 'vlan' | 'device' | 'conn' | 'role' | 'os' | 'status' | 'tier' | 'agent' | 'state' | 'finding';
@@ -14,6 +15,8 @@ export interface FilterOption {
   value: string;
   label: string;
   count: number;
+  /** in place of the count: why it can match nothing */
+  note?: string;
 }
 export interface FilterGroup {
   id: FilterId;
@@ -123,7 +126,8 @@ export function filterGroups(graph: GraphResponse, liveness: LivenessResponse | 
     const found = [...extra].sort(
       ([a], [b]) => Number(a === VLAN_NONE) - Number(b === VLAN_NONE) || a.localeCompare(b, 'en', { numeric: true })
     );
-    const options = [...count, ...found].map(([value, n]) => ({ value, label: labels[value] ?? label?.(value) ?? value, count: n }));
+    const options: FilterOption[] = [...count, ...found].map(([value, n]) => ({ value, label: labels[value] ?? label?.(value) ?? value, count: n }));
+    if (id === 'conn' && wifiSkipped(graph.metadata?.warnings)) options.find((o) => o.value === 'wireless')!.note = 'skipped in this scan';
     return { id, title, options, onlyWhenSet };
   });
 }

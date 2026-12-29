@@ -9,13 +9,13 @@ const at = (h: number, m = 0, day = 13) => new Date(2026, 9, day, h, m);
 describe('parseSchedule', () => {
   it('reads a saved schedule', () => {
     const text = JSON.stringify({ frequency: 'daily', dailyHour: 3, lastRun: { at: 'x', status: 'skipped', message: 'm' } });
-    expect(parseSchedule(text)).toEqual({ frequency: 'daily', dailyHour: 3, lastRun: { at: 'x', status: 'skipped', message: 'm' } });
+    expect(parseSchedule(text)).toEqual({ frequency: 'daily', dailyHour: 3, skipWifiClients: false, lastRun: { at: 'x', status: 'skipped', message: 'm' } });
   });
 
   it('reads no file, bad JSON or unknown values as off', () => {
     expect(parseSchedule(null).frequency).toBe('off');
     expect(parseSchedule('{nope').frequency).toBe('off');
-    expect(parseSchedule(JSON.stringify({ frequency: '2h', dailyHour: 30 }))).toEqual({ frequency: 'off', dailyHour: 2, lastRun: null });
+    expect(parseSchedule(JSON.stringify({ frequency: '2h', dailyHour: 30 }))).toEqual({ frequency: 'off', dailyHour: 2, skipWifiClients: false, lastRun: null });
   });
 });
 
@@ -87,7 +87,7 @@ describe('createScheduler', () => {
   it('saves the choice, without anything else, and reloads it on start', async () => {
     const s = make(jest.fn());
     await s.set({ frequency: '1h', dailyHour: 2 });
-    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ frequency: '1h', dailyHour: 2, lastRun: null });
+    expect(JSON.parse(readFileSync(file, 'utf8'))).toEqual({ frequency: '1h', dailyHour: 2, skipWifiClients: false, lastRun: null });
     expect(s.get().nextRun).toBe(at(11).toISOString());
     s.stop();
     const again = make(jest.fn());
@@ -107,6 +107,21 @@ describe('createScheduler', () => {
     done(true, 'Scan completed; graph updated.');
     expect(s.get().lastRun).toEqual({ at: at(11).toISOString(), status: 'completed', message: 'Scan completed; graph updated.' });
     s.stop();
+  });
+
+  it('keeps its own Skip Wi-Fi clients, saved, kept when a change leaves it out, and given to the scan', async () => {
+    const startScan = jest.fn(() => true);
+    const s = make(startScan);
+    await s.set({ frequency: '1h', dailyHour: 0, skipWifiClients: true });
+    await s.set({ frequency: '1h', dailyHour: 5 });
+    expect(JSON.parse(readFileSync(file, 'utf8')).skipWifiClients).toBe(true);
+    s.stop();
+    const again = make(startScan);
+    await again.load();
+    expect(again.get().skipWifiClients).toBe(true);
+    jest.advanceTimersByTime(30 * 60 * 1000);
+    expect(startScan).toHaveBeenLastCalledWith(expect.any(Function), { skipWifiClients: true });
+    again.stop();
   });
 
   it('skips a slot while a scan is running, logs it, and arms the next', async () => {

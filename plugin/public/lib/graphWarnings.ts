@@ -73,6 +73,13 @@ export function graphWarnings(warnings: GraphWarning[] | undefined, snmp?: Snmp)
   return (warnings || []).map((w) => sentence(w, snmp)).filter((s): s is string => s !== null);
 }
 
+export const WIFI_SKIPPED = 'Wi-Fi clients were skipped in this scan';
+
+/** Whether a scan left the Wi-Fi clients out (its wifi_skipped warning): a choice, so a note, not a warning. */
+export function wifiSkipped(warnings: GraphWarning[] | undefined): boolean {
+  return (warnings || []).some((w) => w.type === 'wifi_skipped');
+}
+
 export const CONNECTION_UNVERIFIED =
   'Wazuh/Indexer certificates not verified (lab default). Set WAZUH_CA_BUNDLE / INDEXER_CA_BUNDLE to verify.';
 

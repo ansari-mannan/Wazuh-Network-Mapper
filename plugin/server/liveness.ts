@@ -10,7 +10,7 @@ import { Logger } from '../../../src/core/server';
 import { VulnmapperConfig } from './config';
 import { createAutoRescan } from './autoRescan';
 import { configuredChecks } from './config';
-import { getLastChecks, getLastCommunity, getScan, runExclusive, startScan } from './scan';
+import { getLastChecks, getLastCommunity, getScan, runExclusive, skippedWifi, startScan } from './scan';
 import { createLivenessRecompute } from './livenessRecompute';
 import { recomputeAttackPaths } from './targets';
 import { writeFileAtomic } from './fsutil';
@@ -122,6 +122,7 @@ export function startLiveness(config: VulnmapperConfig, logger: Logger) {
         seeds: config.seeds,
         timeoutSeconds: config.scanTimeoutSeconds,
         checks: getLastChecks() ?? configuredChecks(config),
+        skipWifiClients: skippedWifi(graphPath),
         trigger: 'automatic',
         livenessFile: livenessPath(config),
         logger }),

@@ -25,7 +25,7 @@ import { NoScanYet } from '../layout/NoScanYet';
 import { SummaryPanels } from './SummaryPanels';
 import { SinceLastScan } from './SinceLastScan';
 import { threatFeedWarning } from '../../lib/ovssText';
-import { graphWarnings, tlsNote } from '../../lib/graphWarnings';
+import { graphWarnings, tlsNote, WIFI_SKIPPED, wifiSkipped } from '../../lib/graphWarnings';
 import { isDismissed, rememberDismissed } from '../../lib/dismissed';
 
 // The lab-default TLS note: small, informational, and gone once dismissed
@@ -125,6 +125,12 @@ export function Overview() {
                 ))}
               </ul>
             </EuiCallOut>
+            <EuiSpacer size="m" />
+          </>
+        )}
+        {wifiSkipped(graph?.metadata.warnings) && (
+          <>
+            <EuiCallOut size="s" color="primary" iconType="iInCircle" title={WIFI_SKIPPED} data-test-subj="vmWifiSkipped" />
             <EuiSpacer size="m" />
           </>
         )}

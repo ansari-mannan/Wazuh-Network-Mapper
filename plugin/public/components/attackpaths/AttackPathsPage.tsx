@@ -15,6 +15,7 @@ import {
 import { AttackRoute, AttackStartingPoint, GraphResponse } from '../../../common';
 import { useAttackPaths } from '../../lib/attackPathsData';
 import { useGraph } from '../../lib/graph';
+import { WIFI_SKIPPED, wifiSkipped } from '../../lib/graphWarnings';
 import { useServices } from '../../lib/services';
 import {
   compareRoutes,
@@ -185,6 +186,17 @@ export function AttackPathsPage() {
     ) : null;
   const header = (
     <>
+      {wifiSkipped(graph?.metadata.warnings) && (
+        <>
+          <EuiCallOut
+            size="s"
+            iconType="iInCircle"
+            title={`${WIFI_SKIPPED}: routes that start from Wi-Fi clients aren't shown`}
+            data-test-subj="vmWifiSkipped"
+          />
+          <EuiSpacer size="m" />
+        </>
+      )}
       {notice && (
         <>
           {notice}

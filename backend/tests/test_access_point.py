@@ -4,12 +4,22 @@ Fixtures from the lab captures: the Cisco Aironet 1140 (CYFOR-AP1) answers the
 CISCO-DOT11-ASSOCIATION-MIB with two clients, one per radio and SSID.
 """
 
+import offline  # noqa: F401  (no test reaches the internet)
+import asyncio
+import contextlib
+import io
+import json
+import os
+import tempfile
 import unittest
 
 from snmp_fakes import load_rows
 from test_cdp import AP_CID, AP_IP, L3_CID, crawl, lab
 from vulnmapper.assemble import assemble
 from vulnmapper.network import parse
+from vulnmapper.network.crawl import Crawler
+from vulnmapper.network.document import build_document
+from vulnmapper.pipeline import Pipeline
 
 AP_NODE = f"device:{AP_CID}"
 L3_NODE = f"device:{L3_CID}"
@@ -205,6 +215,62 @@ class TestClientPlacement(unittest.TestCase):
         _g, nodes, _links = self.graph(clients=[])
         self.assertEqual(nodes[AP_NODE]["wifi_clients"], 0)
         self.assertEqual(nodes[f"host:{PHONE}"]["parent_id"], L3_NODE)   # as today
+
+
+class TestSkipWifiClients(unittest.TestCase):
+    """--skip-wifi-clients: the access point without its clients."""
+
+    def test_crawl_marks_the_access_point_but_reads_no_client_table(self):
+        client = lab()
+
+        async def go():
+            crawler = Crawler(client, concurrency=4, max_nodes=50, queue_maxsize=50,
+                              skip_wifi_clients=True)
+            await crawler.seed(["172.20.20.254"])
+            return build_document(*await crawler.run())
+        ap = {n["chassis_id"]: n for n in asyncio.run(go())["nodes"]}[AP_CID]
+        self.assertTrue(ap["access_point"])
+        self.assertNotIn("wifi_clients", ap)
+        for column in ("2", "16", "17"):
+            self.assertEqual(client.walks(AP_IP, f"{parse.DOT11_CLIENT_BASE}.{column}"), [])
+
+    def test_no_client_in_the_graph_even_from_the_switch(self):
+        # the switch learned both clients on the access point's port (the table
+        # says Fa1/0/15, CDP FastEthernet1/0/15) and a wired PC on another
+        pc = "d4:be:d9:97:f6:65"
+        doc = TestClientPlacement().network(fdb_macs=())
+        l3 = {n["chassis_id"]: n for n in doc["nodes"]}[L3_CID]
+        l3["fdb"] = [{"mac": m, "port": "Fa1/0/15", "vlan": 80} for m in (PHONE, LAPTOP, AP_MAC)] \
+            + [{"mac": pc, "port": "Fa1/0/20", "vlan": 20}]
+        doc["scope"] = {"wifi_clients": False}
+        g = assemble([], doc)
+        self.assertEqual([n["node_id"] for n in g["nodes"] if n["kind"] == "endpoint"], [f"host:{pc}"])
+        self.assertFalse([e for e in g["edges"] if e.get("confidence") == "wifi"])
+        ap = next(n for n in g["nodes"] if n["node_id"] == AP_NODE)
+        self.assertEqual((ap["role"], ap["parent_id"], "wifi_clients" in ap),
+                         ("access-point", L3_NODE, False))
+        self.assertEqual(g["metadata"]["scope"], {"wifi_clients": False})
+        self.assertIn({"type": "wifi_skipped", "access_points": ["CYFOR-AP1"]},
+                      g["metadata"]["warnings"])
+
+    def test_the_flag_reaches_the_graph_and_off_adds_nothing(self):
+        for flags, scope in (([], None), (["--skip-wifi-clients"], {"wifi_clients": False})):
+            with self.subTest(flags=flags), tempfile.TemporaryDirectory() as tmp:
+                network = os.path.join(tmp, "network.json")
+                with open(network, "w") as f:
+                    json.dump(TestClientPlacement().network(), f)
+                out = os.path.join(tmp, "graph.json")
+                with contextlib.redirect_stderr(io.StringIO()):
+                    self.assertEqual(Pipeline(threat_transport=lambda *a, **k: (404, b"")).run(
+                        ["--no-endpoints", "--network", network, "--no-device-cves", "--no-cve-vectors",
+                         "--no-name-lookup", "-o", out, *flags]), 0)
+                with open(out) as f:
+                    g = json.load(f)
+                self.assertEqual(g["metadata"].get("scope"), scope)
+                wireless = [e for e in g["edges"] if e.get("confidence") == "wifi"]
+                self.assertEqual(len(wireless), 0 if flags else 2)
+                self.assertEqual(any(w["type"] == "wifi_skipped" for w in g["metadata"]["warnings"]),
+                                 bool(flags))
 
 
 if __name__ == "__main__":

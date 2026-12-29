@@ -59,6 +59,8 @@ class Config:
     check_default_communities: bool = False
     # Connect to TCP 23 and 80 on devices that do not list their listeners.
     check_management_ports: bool = False
+    # Do not read access points' client tables (--skip-wifi-clients).
+    skip_wifi_clients: bool = False
 
     @property
     def queue_maxsize(self) -> int:

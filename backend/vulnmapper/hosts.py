@@ -280,7 +280,7 @@ def run_snmp_question(scan: "ScanContext") -> StageResult:
         extra = asyncio.run(crawl_more(
             client, forwarding, scan.network_doc, checklist=checklist,
             check_default_communities=args.check_default_communities and checklist,
-            port_connect=_port_connect(args)))
+            port_connect=_port_connect(args), skip_wifi_clients=args.skip_wifi_clients))
         scan.network_doc = merge_documents(scan.network_doc, extra)
         new_devices = {n["chassis_id"] for n in extra["nodes"] if n.get("pollable")}
         scan.document = assemble(scan.endpoints, scan.network_doc)

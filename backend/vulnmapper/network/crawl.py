@@ -60,12 +60,14 @@ class Crawler:
 
     def __init__(self, client: SnmpClient, *, concurrency: int, max_nodes: int,
                  queue_maxsize: int, checklist: bool = False,
-                 check_default_communities: bool = False, port_connect=None) -> None:
+                 check_default_communities: bool = False, port_connect=None,
+                 skip_wifi_clients: bool = False) -> None:
         self._client = client
         self._checklist = checklist
         self._probe_defaults = check_default_communities
         # The connection test's connector (checklist.collect.tcp_connect); None when off.
         self._port_connect = port_connect
+        self._skip_wifi_clients = skip_wifi_clients
         self._concurrency = concurrency
         self._max_nodes = max_nodes
         self._queue: asyncio.Queue = asyncio.Queue(maxsize=queue_maxsize)
@@ -249,7 +251,8 @@ class Crawler:
         """Whether the device is a wireless access point; if so, record its clients.
 
         The device's own association table is the evidence, and its name the
-        fallback when it has none.
+        fallback when it has none. With ``skip_wifi_clients`` the client table
+        is left unread and the device is still marked an access point.
         """
         async with self._lock:
             platform = self._platform_by_ip.get(ip)
@@ -258,7 +261,7 @@ class Crawler:
             or looks_like_access_point(info.get("sys_descr"), platform)
         if access_point:
             clients = None
-            if has_association_table:
+            if has_association_table and not self._skip_wifi_clients:
                 try:
                     clients = await collect_wifi_clients(self._client, ip)
                 except Exception:
@@ -580,6 +583,7 @@ async def run(cfg: Config) -> dict:
         checklist=cfg.checklist,
         check_default_communities=cfg.check_default_communities,
         port_connect=tcp_connect if cfg.check_management_ports else None,
+        skip_wifi_clients=cfg.skip_wifi_clients,
     )
     await crawler.seed(seeds)
     devices, links = await crawler.run()

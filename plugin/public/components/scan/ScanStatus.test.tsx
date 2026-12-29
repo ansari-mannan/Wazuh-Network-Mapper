@@ -68,3 +68,10 @@ it('says a failed scan kept the previous graph only when there is one', () => {
   expect(text(false)).toContain('No graph was saved.');
   expect(text(false)).not.toContain('previous graph');
 });
+
+it('notes skipped Wi-Fi clients without calling it a warning', () => {
+  const box = render(done({ warnings: [{ type: 'wifi_skipped', access_points: ['AP1'] }] }));
+  expect(box.title).toBe('Last scan completed');
+  expect(box.text).toContain('Wi-Fi clients were skipped in this scan.');
+  expect(render(done({ warnings: [] })).text).not.toContain('Wi-Fi');
+});

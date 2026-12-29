@@ -46,8 +46,8 @@ export class VulnmapperPlugin implements Plugin<VulnmapperPluginSetup, Vulnmappe
       this.scheduler = createScheduler({
         file: scheduleFilePath(graphPath),
         // no community argument: the scanner reads the server environment
-        startScan: (onDone) =>
-          startScan({ pythonBin, backendDir, graphPath, deviceCves, seeds, timeoutSeconds: scanTimeoutSeconds, checks: NO_ACTIVE_CHECKS, trigger: 'scheduled', onDone, logger,
+        startScan: (onDone, { skipWifiClients }) =>
+          startScan({ pythonBin, backendDir, graphPath, deviceCves, seeds, timeoutSeconds: scanTimeoutSeconds, checks: NO_ACTIVE_CHECKS, skipWifiClients, trigger: 'scheduled', onDone, logger,
             livenessFile: config.liveness.enabled ? livenessPath(config) : null }),
         hasCredential: () => hasEnvCredential(process.env),
         logger,

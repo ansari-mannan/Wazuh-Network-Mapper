@@ -9,6 +9,7 @@ from collections import defaultdict, deque
 from datetime import datetime, timezone
 from typing import Optional
 
+from ..checklist.evaluate import port_key
 from ..hosts import label
 from ..network.roles import derive_role
 from ..schema import (
@@ -21,6 +22,7 @@ from ..schema import (
     EDGE_LLDP,
     KIND_DEVICE,
     KIND_ENDPOINT,
+    ROLE_ACCESS_POINT,
     Edge,
     Node,
     canonical_mac,
@@ -148,6 +150,8 @@ class GraphAssembler:
     def _map_inputs(self) -> None:
         self.raw_nodes = [n for n in (self.network_doc.get("nodes") or []) if n.get("chassis_id")]
         self.raw_edges = self.network_doc.get("edges") or []
+        # --skip-wifi-clients: access points without their clients
+        self.skip_wifi = (self.network_doc.get("scope") or {}).get("wifi_clients") is False
         self.raw_by_chassis = {n["chassis_id"]: n for n in self.raw_nodes}
         self.device_by_chassis = {n["chassis_id"]: device_node(n) for n in self.raw_nodes}
         self.caps_by_chassis = {n["chassis_id"]: n.get("lldp_cap_enabled") for n in self.raw_nodes}
@@ -401,20 +405,37 @@ class GraphAssembler:
         known_macs |= {canonical_mac(h.mac) for h in self.lldp_hosts if h.mac}
         known_macs |= self.mac_table.infra_macs
         known_macs.discard(None)
+        skipped_ports = self._access_point_ports() if self.skip_wifi else set()
 
         for mac, fact in self.mac_table.by_mac.items():
-            if mac in known_macs:
+            if mac in known_macs or (fact.switch_node_id, port_key(fact.port)) in skipped_ports:
                 continue
             node = discovered_host(format_mac(mac), DISCOVERY_SNMP_FDB, ip=fact.ip,
                                    mac=format_mac(mac))
             self.discovered_nodes.append(node)
             self.parent_of[node.node_id] = (fact.switch_node_id, fact.port, CONF_FDB)
 
+    def _access_point_ports(self) -> set:
+        """The switch ports with an access point behind them. A switch learns
+        the Wi-Fi clients there, so with the clients left out of the scan an
+        unknown MAC on one is taken for a client, not for a wired host."""
+        points = {n["chassis_id"] for n in self.raw_nodes if n.get("access_point")}
+        ports = set()
+        for edge in self.raw_edges:
+            a, b = edge.get("source_chassis_id"), edge.get("target_chassis_id")
+            if b in points:
+                ports.add((device_node_id(a), port_key(edge.get("local_port"))))
+            if a in points:
+                ports.add((device_node_id(b), port_key(edge.get("remote_port"))))
+        return ports
+
     def _place_wifi_clients(self) -> None:
         """An access point's client list is live, direct evidence: a client the
         switches learned on the AP's port (or placed by subnet, or not at all)
         moves under the AP. An LLDP placement, a wired adjacency, is kept. A
         client nothing else knows becomes a host of its own."""
+        if self.skip_wifi:
+            return
         table = self.mac_table
         by_mac = {canonical_mac(n.mac): n for n in
                   self.endpoint_nodes + self.lldp_hosts + self.discovered_nodes if n.mac}
@@ -567,11 +588,16 @@ class GraphAssembler:
         attack_path_sources = [ep.node_id for ep in self.endpoint_nodes
                                if _online(ep) and not ep.stale]
 
+        skipped = [{"type": "wifi_skipped",
+                    "access_points": [n.hostname or n.ip or n.chassis_id for n in self.device_nodes
+                                      if n.role == ROLE_ACCESS_POINT]}] if self.skip_wifi else []
+
         return {
             "scan_time": datetime.now(timezone.utc).isoformat(),
+            **({"scope": {"wifi_clients": False}} if self.skip_wifi else {}),
             "network_scan_time": self.network_doc.get("scan_time"),
             "seed": self.network_doc.get("seed"),
-            "warnings": self.duplicate_ip_warnings + self.agent_on_device_warnings,
+            "warnings": self.duplicate_ip_warnings + self.agent_on_device_warnings + skipped,
             "attack_path_sources": attack_path_sources,
             "counts": {
                 "nodes": len(nodes_by_id),

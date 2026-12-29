@@ -29,9 +29,10 @@ export const scheduleBody = schema.object({
     max: 23,
     validate: (v) => (Number.isInteger(v) ? undefined : 'must be a whole hour'),
   }),
+  skipWifiClients: schema.maybe(schema.boolean()), // left out: unchanged
 });
 
-export const OFF: ScheduleFile = { frequency: 'off', dailyHour: 2, lastRun: null };
+export const OFF: ScheduleFile = { frequency: 'off', dailyHour: 2, skipWifiClients: false, lastRun: null };
 
 export function scheduleFilePath(graphPath: string): string {
   return path.join(path.dirname(path.resolve(graphPath)), 'schedule.json');
@@ -53,7 +54,7 @@ export function parseSchedule(text: string | null): ScheduleFile {
     r && typeof r.at === 'string' && ['completed', 'failed', 'skipped'].includes(r.status)
       ? { at: r.at, status: r.status, message: typeof r.message === 'string' ? r.message : '' }
       : null;
-  return { frequency, dailyHour, lastRun };
+  return { frequency, dailyHour, skipWifiClients: doc.skipWifiClients === true, lastRun };
 }
 
 /**
@@ -95,7 +96,7 @@ export const SKIPPED_RUNNING = 'previous scan still running';
 export interface SchedulerDeps {
   file: string;
   /** start a scheduled scan (startScan); false if a scan is already running */
-  startScan: (onDone: (ok: boolean, message: string) => void) => boolean;
+  startScan: (onDone: (ok: boolean, message: string) => void, options: Pick<ScheduleFile, 'skipWifiClients'>) => boolean;
   hasCredential: () => boolean;
   logger: { info: (m: string) => void; warn: (m: string) => void };
   now?: () => Date;
@@ -142,7 +143,7 @@ export function createScheduler(deps: SchedulerDeps) {
       !deps.startScan((ok, message) => {
         if (ok) deps.logger.info('scheduled scan completed');
         record(ok ? 'completed' : 'failed', message, at);
-      })
+      }, { skipWifiClients: state.skipWifiClients })
     ) {
       // never queued: the slot is dropped and the next one tries again
       deps.logger.info(`scheduled scan for ${slot.toISOString()} skipped: previous scan still running`);
@@ -168,8 +169,9 @@ export function createScheduler(deps: SchedulerDeps) {
       if (due) deps.logger.info(`scheduled scans: ${state.frequency}, next at ${due.toISOString()}`);
     },
     /** Save a new choice and re-arm. The last run is kept. */
-    async set(choice: Pick<ScheduleFile, 'frequency' | 'dailyHour'>) {
-      state = { ...state, frequency: choice.frequency, dailyHour: choice.dailyHour };
+    async set(choice: Pick<ScheduleFile, 'frequency' | 'dailyHour'> & { skipWifiClients?: boolean }) {
+      const { frequency, dailyHour, skipWifiClients = state.skipWifiClients } = choice;
+      state = { ...state, frequency, dailyHour, skipWifiClients };
       arm(now());
       await save();
     },

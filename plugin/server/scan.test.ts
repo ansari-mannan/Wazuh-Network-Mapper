@@ -18,6 +18,7 @@ import {
   runExclusive,
   scanArgs,
   shouldReplaceGraph,
+  skippedWifi,
   resultOf,
   startScan,
   STDERR_TAIL,
@@ -54,6 +55,22 @@ describe('scanArgs', () => {
       ...BASE,
       '--no-device-cves',
     ]);
+  });
+});
+
+describe('Skip Wi-Fi clients', () => {
+  it('is a flag, off by default', () => {
+    expect(scanArgs(OUT, { skipWifiClients: true })).toContain('--skip-wifi-clients');
+    expect(scanArgs(OUT, {})).not.toContain('--skip-wifi-clients');
+  });
+
+  it('an automatic rescan follows the scope of the graph in use', () => {
+    const graph = path.join(mkdtempSync(path.join(os.tmpdir(), 'vm-scope-')), 'graph.json');
+    expect(skippedWifi(graph)).toBe(false); // none yet
+    writeFileSync(graph, JSON.stringify({ metadata: { scope: { wifi_clients: false } } }));
+    expect(skippedWifi(graph)).toBe(true);
+    writeFileSync(graph, JSON.stringify({ metadata: {} }));
+    expect(skippedWifi(graph)).toBe(false);
   });
 });
 

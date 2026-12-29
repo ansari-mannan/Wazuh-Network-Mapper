@@ -246,6 +246,10 @@ def build_parser() -> argparse.ArgumentParser:
                              "are left for the next scan.")
     parser.add_argument("--nmap-budget", type=float, default=None, metavar="SECONDS",
                         help="time budget for the whole service scan (default 300).")
+    parser.add_argument("--skip-wifi-clients", action="store_true",
+                        help="poll and draw access points without reading their client tables: "
+                             "no Wi-Fi client is in the graph, nor in the attack paths. Off by "
+                             "default.")
     parser.add_argument("--no-attack-paths", action="store_true",
                         help="skip the exposure-path stage (no attack_paths.json); reads no "
                              "network and leaves the graph as before.")
@@ -349,10 +353,15 @@ def _read_network(scan: ScanContext) -> None:
             checklist=checklist,
             check_default_communities=args.check_default_communities and checklist,
             check_management_ports=args.check_management_ports and checklist,
+            skip_wifi_clients=args.skip_wifi_clients,
         )
         t0 = _begin("Crawling the network over SNMP/LLDP")
         scan.network_doc = crawl_document(cfg)
         scan.timing["network_crawl_s"] = time.monotonic() - t0
+    if args.skip_wifi_clients:
+        # the assembler leaves the clients out too, whatever a --network file
+        # or the switches' forwarding tables hold
+        scan.network_doc["scope"] = {"wifi_clients": False}
 
     devices = sum(1 for n in scan.network_doc.get("nodes") or [] if n.get("pollable"))
     empty = next((w for w in scan.network_doc.get("warnings") or []

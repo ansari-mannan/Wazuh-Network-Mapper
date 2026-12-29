@@ -273,6 +273,7 @@ export function defineRoutes(
             nmapUnmanaged: schema.maybe(schema.boolean()),
             replaceEmpty: schema.maybe(schema.boolean()),
             freshServiceScan: schema.maybe(schema.boolean()),
+            skipWifiClients: schema.maybe(schema.boolean()),
             // stop a running automatic or scheduled scan first (never a manual one)
             preempt: schema.maybe(schema.boolean()),
           })
@@ -312,6 +313,7 @@ export function defineRoutes(
         timeoutSeconds: config.scanTimeoutSeconds,
         replaceEmpty: request.body?.replaceEmpty ?? false,
         freshServiceScan: request.body?.freshServiceScan ?? false,
+        skipWifiClients: request.body?.skipWifiClients ?? false,
         livenessFile: config.liveness.enabled ? livenessPath(config) : null,
         logger,
       });

@@ -21,9 +21,9 @@ interface ScanContextValue {
   start: (community: string, checks?: ScanChoices) => Promise<void>;
 }
 
-// The scan form's switches: the active checks, and two that change only how the scan is kept or reused.
+// The scan form's switches: the active checks, what to leave out, and how the scan is kept or reused.
 // preempt: stop a running automatic or scheduled scan first.
-type ScanChoices = Partial<ActiveChecks> & { replaceEmpty?: boolean; freshServiceScan?: boolean; preempt?: boolean };
+type ScanChoices = Partial<ActiveChecks> & { replaceEmpty?: boolean; freshServiceScan?: boolean; skipWifiClients?: boolean; preempt?: boolean };
 
 /**
  * "An automatic scan is running (stage: …, 42 s in)" when an automatic or

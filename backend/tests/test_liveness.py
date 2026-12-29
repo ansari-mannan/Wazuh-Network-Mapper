@@ -721,6 +721,17 @@ class TestWifiLiveness(unittest.TestCase):
                          ("active", 0, "wifi_unavailable"))
         self.assertNotIn(("wifi", AP_IP), prober.calls)
 
+    def test_a_scan_without_wifi_clients_reads_no_client_table_and_finds_none_new(self):
+        g = graph(switch(), dict(switch("device:ap", AP_IP), role="access-point", hostname="AP1"))
+        prober = FakeProber(snmp={"10.0.0.2": True, AP_IP: True}, wifi={AP_IP: {PHONE_MAC}})
+        self.assertTrue(run(g, {}, prober, now=T1)["rescan_suggested"])       # as before
+        g["metadata"] = {**(g.get("metadata") or {}), "scope": {"wifi_clients": False}}
+        prober = FakeProber(snmp={"10.0.0.2": True, AP_IP: True}, wifi={AP_IP: {PHONE_MAC}})
+        doc = run(g, {}, prober, now=T1)
+        self.assertNotIn(("wifi", AP_IP), prober.calls)
+        self.assertEqual((doc["rescan_suggested"], doc["rescan_reasons"]), (False, []))
+        self.assertEqual(doc["nodes"]["device:ap"]["state"], "active")        # still checked
+
     def test_client_list_failure_changes_nothing(self):
         before = prev(**{"host:phone": was("active", proven=("wifi",), method="wifi")})
         doc, _ = self.pass_at(T1, before, OSError("walk failed"))
