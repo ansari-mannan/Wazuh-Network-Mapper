@@ -251,6 +251,8 @@
 .vmFilterPanel__count { color: $euiTextSubduedColor; }
 .vmFilterPanel fieldset { margin-bottom: $euiSizeM; }
 
+.vmMapFooter p { margin-top: $euiSizeS; font-size: 13px; color: $euiTextColor; }
+
 /* the map's legend, at the end of the filter panel (MapLegend.tsx) */
 .vmMapLegend {
   display: flex; flex-wrap: wrap; gap: 4px 16px;

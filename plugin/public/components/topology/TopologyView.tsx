@@ -18,6 +18,7 @@ import ReactFlow, {
 } from 'react-flow-renderer';
 import { GraphResponse, LivenessResponse } from '../../../common';
 import { bubbleColour, ColourBy, nodeColour } from './colourBy';
+import { exportMap, ImageKind } from './exportMap';
 import { LayoutEdge, NODE_H, NODE_W } from './layout';
 import { BaseLayout, breakdown, Crowded, MapMode, placedLinks, treeBase, vlanBase } from './placement';
 import { DRAWER_WIDTH } from '../../lib/faceplate';
@@ -209,6 +210,8 @@ function orientForDrawing(
 export interface TopologyViewHandle {
   /** whether the user has dragged anything in this view */
   hasMoved: () => boolean;
+  /** save what the canvas shows, with `footer` under it, as an image file */
+  exportImage: (kind: ImageKind, footer: HTMLElement, name: string) => Promise<void>;
   /** forget this view's dragged positions: every node back on its computed place, refitted */
   resetLayout: () => void;
 }
@@ -395,6 +398,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
 
     const [nodes, setNodes, onNodesChange] = useNodesState(withMoves(layoutNodes));
     const instance = useRef<ReactFlowInstance | null>(null);
+    const canvas = useRef<HTMLDivElement>(null);
 
     // Another layout replaces the nodes, except where the user has dragged them.
     const lastLayout = useRef(layoutNodes);
@@ -405,6 +409,12 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
 
     useImperativeHandle(ref, () => ({
       hasMoved: () => moved.size > 0,
+      exportImage: async (kind, footer, name) => {
+        const viewport = canvas.current?.querySelector<HTMLElement>('.react-flow__viewport');
+        if (viewport && instance.current) {
+          await exportMap(viewport, instance.current.getNodes(), footer, themeVars.euiPageBackgroundColor, kind, name);
+        }
+      },
       resetLayout: () => {
         moved.clear();
         rememberPositions(mode, scan, moved);
@@ -535,6 +545,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
 
     return (
       <div
+        ref={canvas}
         className="canvas"
         style={{ '--vm-route': graphColors.route, '--vm-route-text': graphColors.routeText } as CSSProperties}
       >

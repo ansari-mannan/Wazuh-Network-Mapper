@@ -28,9 +28,12 @@ import { DeviceDetail } from './DeviceDetail';
 import { MapLegend } from './MapLegend';
 import { crowdedSwitches, MapMode } from './placement';
 import { recall, remember } from '../../lib/mapStorage';
+import { formatTime } from '../scan/ScanStatus';
 import { hiddenKeyOf, offlineHosts } from './inactive';
 import { activeFilters, FilterChips, FilterPanel } from './FilterPanel';
 import { COLOUR_BY, ColourBy } from './colourBy';
+import { ExportMenu } from './ExportMenu';
+import { exportCaption, exportName, ImageKind } from './exportMap';
 import { SearchBox } from './SearchBox';
 import { inferLinks, mapRoot } from './layout';
 import { NoScanYet } from '../layout/NoScanYet';
@@ -192,6 +195,17 @@ export function TopologyPage() {
       remember('filtersOpen', open);
     }
   };
+  const footer = useRef<HTMLDivElement>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
+  const active = activeFilters({ groups, filters });
+  const exportImage = async (kind: ImageKind) => {
+    setExportError(null);
+    try {
+      await view.current!.exportImage(kind, footer.current!, exportName(graph!.metadata?.scan_time, kind));
+    } catch (e) {
+      setExportError(e?.message || String(e));
+    }
+  };
   const clearHighlight = () => {
     const rest = new URLSearchParams(writeFilters(location.search, filters));
     ROUTE_PARAMS.forEach((k) => rest.delete(k));
@@ -272,8 +286,11 @@ export function TopologyPage() {
             aria-expanded={panelShown}
             data-test-subj="vmFilters"
           >
-            Filters ({activeFilters({ groups, filters }).length})
+            Filters ({active.length})
           </EuiButton>
+        </EuiFlexItem>
+        <EuiFlexItem grow={false}>
+          <ExportMenu disabled={!graph} onExport={exportImage} />
         </EuiFlexItem>
         {highlightKey && (
           <EuiFlexItem grow={false}>
@@ -312,6 +329,7 @@ export function TopologyPage() {
         </>
       )}
       {error && <EuiCallOut color="danger" iconType="alert" title={error} />}
+      {exportError && <EuiCallOut size="s" color="danger" iconType="alert" title={`The map could not be exported: ${exportError}`} />}
       <div ref={ref} style={{ height }}>
         {graph ? (
           <div className="vmMapBody">
@@ -341,6 +359,11 @@ export function TopologyPage() {
                 entry={entry}
               />
             </EuiPanel>
+            {/* what an exported image has under the map */}
+            <div ref={footer} hidden className="vmMapFooter" data-test-subj="vmMapFooter">
+              <MapLegend colourBy={colourBy} graph={graph} />
+              <p>{exportCaption(formatTime(graph.metadata?.scan_time), active.map((f) => f.text))}</p>
+            </div>
           </div>
         ) : noGraph ? (
           <NoScanYet />

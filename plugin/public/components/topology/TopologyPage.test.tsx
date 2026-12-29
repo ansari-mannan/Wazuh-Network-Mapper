@@ -22,6 +22,8 @@ jest.mock('react-flow-renderer', () => {
   };
   return { __esModule: true, ...actual, default: Stub };
 });
+const mockImage = { toBlob: jest.fn(), toSvg: jest.fn() };
+jest.mock('html-to-image', () => mockImage);
 jest.mock('./elk', () => jest.requireActual('./elk.mock'));
 const mockData: any = {};
 jest.mock('../../lib/graph', () => ({ useGraph: () => mockData.graph }));
@@ -382,5 +384,57 @@ describe('crowded switches', () => {
       ['box:vlan:20', 8],
       ['box:vlan:40', 7],
     ]);
+  });
+});
+
+describe('export', () => {
+  let saved: string[];
+  let drawn: { footer: string; options: any } | null;
+  beforeEach(() => {
+    saved = [];
+    drawn = null;
+    (URL as any).createObjectURL = () => 'blob:x';
+    (URL as any).revokeObjectURL = () => {};
+    jest.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      saved.push(this.download);
+    });
+    const draw = (el: HTMLElement, options: any) => {
+      drawn = { footer: el.querySelector('.vmMapFooter')!.textContent!, options };
+    };
+    mockImage.toBlob.mockImplementation(async (el, options) => { draw(el, options); return new Blob(['x']); });
+    mockImage.toSvg.mockImplementation(async (el, options) => { draw(el, options); return 'data:image/svg+xml;charset=utf-8,%3Csvg%2F%3E'; });
+  });
+  const run = async (kind: string) => {
+    // the element ReactFlow would have drawn the map in
+    const viewport = document.querySelector('.canvas')!.appendChild(document.createElement('div'));
+    viewport.className = 'react-flow__viewport';
+    const nodes = [{ position: { x: -100, y: 50 }, width: 184, height: 84 }, { position: { x: 12000, y: 900 }, width: 184, height: 84 }];
+    act(() => mockFlow.onInit({ getNodes: () => nodes, fitView: jest.fn() }));
+    click(q('vmExport'));
+    click(q(`vmExport-${kind}`));
+    await flush();
+    return viewport;
+  };
+
+  it('saves the whole map under the scan date, with the legend, scan time and filters', async () => {
+    await open('/topology?vlan=20&os=windows');
+    const viewport = await run('png');
+    expect(saved).toEqual(['ntm-map-2026-12-30.png']);
+    expect(drawn!.footer).toContain('RiskP0P1P2P3Not assessedLinks');
+    expect(drawn!.footer).toMatch(/Scan .*2026.* · Filters: VLAN 20, OS family: Windows$/);
+    expect(drawn!.options.width).toBe(8000); // 12 380 px of map, scaled to what a canvas can hold
+    expect(viewport.children).toHaveLength(0); // cleaned up
+    viewport.remove();
+    await run('svg');
+    expect(saved[1]).toBe('ntm-map-2026-12-30.svg');
+    expect(drawn!.options.width).toBe(12380);
+  });
+
+  it('says so when it fails', async () => {
+    mockImage.toBlob.mockRejectedValue(new Error('no canvas'));
+    await open();
+    await run('png');
+    expect(root.textContent).toContain('The map could not be exported: no canvas');
+    expect(q('vmMapFooter')!.textContent).toContain('No filters');
   });
 });
