@@ -10977,11 +10977,468 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 </div>"
 `;
 
+exports[`page rendering on the golden lab outputs scan settings, credentials tab 1`] = `
+"<div>
+<div class=\\"euiTabs\\" role=\\"tablist\\">
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-run\\">
+<span class=\\"euiTab__content\\">Run a scan</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-schedule\\">
+<span class=\\"euiTab__content\\">Schedule</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"true\\" type=\\"button\\" class=\\"euiTab euiTab-isSelected\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-credentials\\">
+<span class=\\"euiTab__content\\">Credentials</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
+<span class=\\"euiTab__content\\">History</span>
+</button>
+</div>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<div role=\\"tabpanel\\" id=\\"X\\" aria-labelledby=\\"X\\">
+<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmNvdKey\\">
+<h2 class=\\"euiTitle euiTitle--xsmall\\">NVD API key</h2>
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiText euiText--small\\" data-test-subj=\\"vmNvdKeyStatus\\">
+<p>—</p>
+</div>
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFormRow\\" id=\\"X\\">
+<div class=\\"euiFormRow__labelWrapper\\">
+<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">NVD API key</label>
+</div>
+<div class=\\"euiFormRow__fieldWrapper\\">
+<div class=\\"euiFormControlLayout\\">
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<input type=\\"password\\" id=\\"X\\" class=\\"euiFieldPassword\\" autocomplete=\\"off\\" data-test-subj=\\"vmNvdKeyField\\" aria-describedby=\\"X\\" spellcheck=\\"false\\" value=\\"\\">
+<div class=\\"euiFormControlLayoutIcons\\">
+<span class=\\"euiFormControlLayoutCustomIcon\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path d=\\"M4 5v-.8C4 1.88 5.79 0 8 0s4 1.88 4 4.2V5h1.143c.473 0 .857.448.857 1v9c0 .552-.384 1-.857 1H2.857C2.384 16 2 15.552 2 15V6c0-.552.384-1 .857-1H4ZM3 15h10V6H3v9Zm5.998-3.706L9.5 12.5h-3l.502-1.206A1.644 1.644 0 0 1 6.5 10.1c0-.883.672-1.6 1.5-1.6s1.5.717 1.5 1.6c0 .475-.194.901-.502 1.194ZM11 4.36C11 2.504 9.657 1 8 1S5 2.504 5 4.36V5h6v-.64Z\\">
+</path>
+</svg>
+</span>
+</div>
+</div>
+</div>
+<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Get a free key at nvd.nist.gov/developers/request-an-api-key. Saved on the server, used for NVD lookups.</div>
+</div>
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--directionRow euiFlexGroup--wrap\\">
+<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
+<button class=\\"euiButton euiButton--primary euiButton--small euiButton--fill euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeySave\\">
+<span class=\\"euiButtonContent euiButton__content\\">
+<span class=\\"euiButton__text\\">Save</span>
+</span>
+</button>
+</div>
+<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
+<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeyRemove\\">
+<span class=\\"euiButtonContent euiButton__content\\">
+<span class=\\"euiButton__text\\">Remove</span>
+</span>
+</button>
+</div>
+<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
+<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeyTest\\">
+<span class=\\"euiButtonContent euiButton__content\\">
+<span class=\\"euiButton__text\\">Test key</span>
+</span>
+</button>
+</div>
+</div>
+</div>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\">
+<h2 class=\\"euiTitle euiTitle--xsmall\\">Used by the last scan</h2>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed\\" data-test-subj=\\"vmGraphCredentials\\">
+<dt class=\\"euiDescriptionList__title\\">NVD API key</dt>
+<dd class=\\"euiDescriptionList__description\\">not set</dd>
+<dt class=\\"euiDescriptionList__title\\">Connection security</dt>
+<dd class=\\"euiDescriptionList__description\\">Certificates verified, or Wazuh not contacted in this scan.</dd>
+</dl>
+</div>
+</div>
+</div>"
+`;
+
+exports[`page rendering on the golden lab outputs scan settings, history tab 1`] = `
+"<div>
+<div class=\\"euiTabs\\" role=\\"tablist\\">
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-run\\">
+<span class=\\"euiTab__content\\">Run a scan</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-schedule\\">
+<span class=\\"euiTab__content\\">Schedule</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-credentials\\">
+<span class=\\"euiTab__content\\">Credentials</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"true\\" type=\\"button\\" class=\\"euiTab euiTab-isSelected\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
+<span class=\\"euiTab__content\\">History</span>
+</button>
+</div>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<div role=\\"tabpanel\\" id=\\"X\\" aria-labelledby=\\"X\\">
+<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmScanHistory\\">
+<h2 class=\\"euiTitle euiTitle--xsmall\\">Scan history</h2>
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiText euiText--extraSmall\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>The last 10 successful scans. Select one to see what changed since the scan before it.</p>
+</div>
+</div>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+</div>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\">
+<h2 class=\\"euiTitle euiTitle--xsmall\\">Last scan</h2>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed\\" data-test-subj=\\"vmLastScan\\">
+<dt class=\\"euiDescriptionList__title\\">Graph file modified</dt>
+<dd class=\\"euiDescriptionList__description\\">10/7/2026, 2:00:00 PM</dd>
+<dt class=\\"euiDescriptionList__title\\">Scan time (from the file)</dt>
+<dd class=\\"euiDescriptionList__description\\">Invalid Date</dd>
+</dl>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<h3 class=\\"euiTitle euiTitle--xxsmall\\">Stage by stage</h3>
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiBasicTable\\" data-test-subj=\\"vmScanStages\\">
+<div>
+<div class=\\"euiTableHeaderMobile\\">
+<div class=\\"euiFlexGroup euiFlexGroup--gutterLarge euiFlexGroup--alignItemsBaseline euiFlexGroup--justifyContentSpaceBetween euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
+</div>
+<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
+</div>
+</div>
+</div>
+<table tabindex=\\"-1\\" class=\\"euiTable euiTable--compressed euiTable--responsive\\" id=\\"X\\">
+<caption class=\\"euiScreenReaderOnly euiTableCaption\\">
+</caption>
+<thead>
+<tr>
+<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" data-test-subj=\\"tableHeaderCell_name_0\\">
+<span class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\" title=\\"Stage\\">Stage</span>
+</span>
+</th>
+<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" style=\\"width: 80px;\\" data-test-subj=\\"tableHeaderCell_status_1\\">
+<span class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\" title=\\"Result\\">Result</span>
+</span>
+</th>
+<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" style=\\"width: 70px;\\" data-test-subj=\\"tableHeaderCell_seconds_2\\">
+<span class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\" title=\\"Time\\">Time</span>
+</span>
+</th>
+<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" data-test-subj=\\"tableHeaderCell_note_3\\">
+<span class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\" title=\\"Note\\">Note</span>
+</span>
+</th>
+</tr>
+</thead>
+<tbody>
+<tr class=\\"euiTableRow\\">
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
+<div class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\">Wazuh endpoints</span>
+</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
+</td>
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">5 endpoints (from a file)</div>
+</td>
+</tr>
+<tr class=\\"euiTableRow\\">
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
+<div class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\">Wazuh server via OSV</span>
+</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
+</td>
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">3 packages, 2 CVEs, FROZEN s (cache hits 0)</div>
+</td>
+</tr>
+<tr class=\\"euiTableRow\\">
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
+<div class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\">Network crawl</span>
+</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
+</td>
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">4 devices polled (from a file)</div>
+</td>
+</tr>
+<tr class=\\"euiTableRow\\">
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
+<div class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\">SNMP question to unmanaged hosts</span>
+</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Skipped</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
+</td>
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">off</div>
+</td>
+</tr>
+<tr class=\\"euiTableRow\\">
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
+<div class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\">Reverse DNS names</span>
+</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
+</td>
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">2 hosts asked, 0 named (ran alongside Device CVEs)</div>
+</td>
+</tr>
+<tr class=\\"euiTableRow\\">
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
+<div class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\">Device CVEs (NVD)</span>
+</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
+</td>
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">5 devices looked up, 7 NVD requests; cache 0 hits (0 empty), 7 misses</div>
+</td>
+</tr>
+<tr class=\\"euiTableRow\\">
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
+<div class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\">nmap service scan</span>
+</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Skipped</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
+</td>
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">off</div>
+</td>
+</tr>
+<tr class=\\"euiTableRow\\">
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
+<div class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\">CVE vectors (NVD)</span>
+</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
+</td>
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">17 CVEs looked up, 17 NVD requests; cache 0 hits (0 empty), 17 misses</div>
+</td>
+</tr>
+<tr class=\\"euiTableRow\\">
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
+<div class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\">Configuration checks</span>
+</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
+</td>
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">4 devices checked; 4 devices tested, 0 answered the default community</div>
+</td>
+</tr>
+<tr class=\\"euiTableRow\\">
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
+<div class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\">OVSS scoring</span>
+</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
+</td>
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">29 findings scored on 5 assets; KEV fresh, EPSS fresh; records fetch FROZEN s, 2 fetched, 0 cached; scoring FROZEN s</div>
+</td>
+</tr>
+<tr class=\\"euiTableRow\\">
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
+<div class=\\"euiTableCellContent\\">
+<span class=\\"euiTableCellContent__text\\">Attack paths</span>
+</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
+</td>
+<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
+</td>
+<td class=\\"euiTableRowCell\\">
+<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
+<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">2 routes to 2 protected assets</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>"
+`;
+
+exports[`page rendering on the golden lab outputs scan settings, schedule tab 1`] = `
+"<div>
+<div class=\\"euiTabs\\" role=\\"tablist\\">
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-run\\">
+<span class=\\"euiTab__content\\">Run a scan</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"true\\" type=\\"button\\" class=\\"euiTab euiTab-isSelected\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-schedule\\">
+<span class=\\"euiTab__content\\">Schedule</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-credentials\\">
+<span class=\\"euiTab__content\\">Credentials</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
+<span class=\\"euiTab__content\\">History</span>
+</button>
+</div>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<div role=\\"tabpanel\\" id=\\"X\\" aria-labelledby=\\"X\\">
+<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmSchedule\\">
+<h2 class=\\"euiTitle euiTitle--xsmall\\">Scheduled scans</h2>
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiText euiText--extraSmall\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Scheduled scans run with every active check off and take the SNMP credential from the dashboard server's environment (SNMP_COMMUNITIES or SNMP_COMMUNITY), never from this form.</p>
+</div>
+</div>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+</div>
+</div>
+</div>"
+`;
+
 exports[`page rendering on the golden lab outputs scan settings: done 1`] = `
 "<div>
-<div class=\\"euiFlexGroup euiFlexGroup--gutterMedium euiFlexGroup--alignItemsFlexStart euiFlexGroup--directionRow euiFlexGroup--responsive vmScanSettings\\">
+<div class=\\"euiTabs\\" role=\\"tablist\\">
+<button role=\\"tab\\" aria-selected=\\"true\\" type=\\"button\\" class=\\"euiTab euiTab-isSelected\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-run\\">
+<span class=\\"euiTab__content\\">Run a scan</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-schedule\\">
+<span class=\\"euiTab__content\\">Schedule</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-credentials\\">
+<span class=\\"euiTab__content\\">Credentials</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
+<span class=\\"euiTab__content\\">History</span>
+</button>
+</div>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<div role=\\"tabpanel\\" id=\\"X\\" aria-labelledby=\\"X\\">
+<div class=\\"euiFlexGroup euiFlexGroup--gutterMedium euiFlexGroup--alignItemsFlexStart euiFlexGroup--directionRow euiFlexGroup--responsive\\">
 <div class=\\"euiFlexItem euiFlexItem--flexGrow3\\">
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow vmScanSettings__run\\">
+<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\">
 <h2 class=\\"euiTitle euiTitle--xsmall\\">Run a scan</h2>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
@@ -11199,378 +11656,20 @@ exports[`page rendering on the golden lab outputs scan settings: done 1`] = `
 </div>
 </div>
 </div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmSchedule\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">Scheduled scans</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">
-<p>Scheduled scans run with every active check off and take the SNMP credential from the dashboard server's environment (SNMP_COMMUNITIES or SNMP_COMMUNITY), never from this form.</p>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmScanHistory\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">Scan history</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">
-<p>The last 10 successful scans. Select one to see what changed since the scan before it.</p>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-</div>
 </div>
 <div class=\\"euiFlexItem euiFlexItem--flexGrow2\\">
-<div class=\\"vmScanSettings__nvd\\">
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmNvdKey\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">NVD API key</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--small\\" data-test-subj=\\"vmNvdKeyStatus\\">
-<p>—</p>
-</div>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">NVD API key</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFormControlLayout\\">
-<div class=\\"euiFormControlLayout__childrenWrapper\\">
-<input type=\\"password\\" id=\\"X\\" class=\\"euiFieldPassword\\" autocomplete=\\"off\\" data-test-subj=\\"vmNvdKeyField\\" aria-describedby=\\"X\\" spellcheck=\\"false\\" value=\\"\\">
-<div class=\\"euiFormControlLayoutIcons\\">
-<span class=\\"euiFormControlLayoutCustomIcon\\">
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
-<path d=\\"M4 5v-.8C4 1.88 5.79 0 8 0s4 1.88 4 4.2V5h1.143c.473 0 .857.448.857 1v9c0 .552-.384 1-.857 1H2.857C2.384 16 2 15.552 2 15V6c0-.552.384-1 .857-1H4ZM3 15h10V6H3v9Zm5.998-3.706L9.5 12.5h-3l.502-1.206A1.644 1.644 0 0 1 6.5 10.1c0-.883.672-1.6 1.5-1.6s1.5.717 1.5 1.6c0 .475-.194.901-.502 1.194ZM11 4.36C11 2.504 9.657 1 8 1S5 2.504 5 4.36V5h6v-.64Z\\">
-</path>
-</svg>
-</span>
-</div>
-</div>
-</div>
-<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Get a free key at nvd.nist.gov/developers/request-an-api-key. Saved on the server, used for NVD lookups.</div>
-</div>
-</div>
-<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--directionRow euiFlexGroup--wrap\\">
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton--fill euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeySave\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Save</span>
-</span>
-</button>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeyRemove\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Remove</span>
-</span>
-</button>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeyTest\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Test key</span>
-</span>
-</button>
-</div>
-</div>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
 <div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\">
 <h2 class=\\"euiTitle euiTitle--xsmall\\">Current graph</h2>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed\\" data-test-subj=\\"vmGraphSource\\">
-<dt class=\\"euiDescriptionList__title\\">Graph file modified</dt>
-<dd class=\\"euiDescriptionList__description\\">10/7/2026, 2:00:00 PM</dd>
-<dt class=\\"euiDescriptionList__title\\">Scan time (from the file)</dt>
+<dt class=\\"euiDescriptionList__title\\">Scan time</dt>
 <dd class=\\"euiDescriptionList__description\\">Invalid Date</dd>
 <dt class=\\"euiDescriptionList__title\\">Nodes</dt>
 <dd class=\\"euiDescriptionList__description\\">12</dd>
 <dt class=\\"euiDescriptionList__title\\">Links</dt>
 <dd class=\\"euiDescriptionList__description\\">6</dd>
-<dt class=\\"euiDescriptionList__title\\">Connection security</dt>
-<dd class=\\"euiDescriptionList__description\\">Certificates verified, or Wazuh not contacted in this scan.</dd>
-<dt class=\\"euiDescriptionList__title\\">NVD API key</dt>
-<dd class=\\"euiDescriptionList__description\\">not set</dd>
 </dl>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<h3 class=\\"euiTitle euiTitle--xxsmall\\">Last scan, stage by stage</h3>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiBasicTable\\" data-test-subj=\\"vmScanStages\\">
-<div>
-<div class=\\"euiTableHeaderMobile\\">
-<div class=\\"euiFlexGroup euiFlexGroup--gutterLarge euiFlexGroup--alignItemsBaseline euiFlexGroup--justifyContentSpaceBetween euiFlexGroup--directionRow\\">
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-</div>
-</div>
-</div>
-<table tabindex=\\"-1\\" class=\\"euiTable euiTable--compressed euiTable--responsive\\" id=\\"X\\">
-<caption class=\\"euiScreenReaderOnly euiTableCaption\\">
-</caption>
-<thead>
-<tr>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" data-test-subj=\\"tableHeaderCell_name_0\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Stage\\">Stage</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" style=\\"width: 80px;\\" data-test-subj=\\"tableHeaderCell_status_1\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Result\\">Result</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" style=\\"width: 70px;\\" data-test-subj=\\"tableHeaderCell_seconds_2\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Time\\">Time</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" data-test-subj=\\"tableHeaderCell_note_3\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Note\\">Note</span>
-</span>
-</th>
-</tr>
-</thead>
-<tbody>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Wazuh endpoints</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">5 endpoints (from a file)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Wazuh server via OSV</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">3 packages, 2 CVEs, FROZEN s (cache hits 0)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Network crawl</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">4 devices polled (from a file)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">SNMP question to unmanaged hosts</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Skipped</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">off</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Reverse DNS names</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">2 hosts asked, 0 named (ran alongside Device CVEs)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Device CVEs (NVD)</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">5 devices looked up, 7 NVD requests; cache 0 hits (0 empty), 7 misses</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">nmap service scan</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Skipped</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">off</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">CVE vectors (NVD)</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">17 CVEs looked up, 17 NVD requests; cache 0 hits (0 empty), 17 misses</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Configuration checks</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">4 devices checked; 4 devices tested, 0 answered the default community</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">OVSS scoring</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">29 findings scored on 5 assets; KEV fresh, EPSS fresh; records fetch FROZEN s, 2 fetched, 0 cached; scoring FROZEN s</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Attack paths</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">2 routes to 2 protected assets</div>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
 </div>
 </div>
 </div>
@@ -11580,9 +11679,26 @@ exports[`page rendering on the golden lab outputs scan settings: done 1`] = `
 
 exports[`page rendering on the golden lab outputs scan settings: failed 1`] = `
 "<div>
-<div class=\\"euiFlexGroup euiFlexGroup--gutterMedium euiFlexGroup--alignItemsFlexStart euiFlexGroup--directionRow euiFlexGroup--responsive vmScanSettings\\">
+<div class=\\"euiTabs\\" role=\\"tablist\\">
+<button role=\\"tab\\" aria-selected=\\"true\\" type=\\"button\\" class=\\"euiTab euiTab-isSelected\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-run\\">
+<span class=\\"euiTab__content\\">Run a scan</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-schedule\\">
+<span class=\\"euiTab__content\\">Schedule</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-credentials\\">
+<span class=\\"euiTab__content\\">Credentials</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
+<span class=\\"euiTab__content\\">History</span>
+</button>
+</div>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<div role=\\"tabpanel\\" id=\\"X\\" aria-labelledby=\\"X\\">
+<div class=\\"euiFlexGroup euiFlexGroup--gutterMedium euiFlexGroup--alignItemsFlexStart euiFlexGroup--directionRow euiFlexGroup--responsive\\">
 <div class=\\"euiFlexItem euiFlexItem--flexGrow3\\">
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow vmScanSettings__run\\">
+<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\">
 <h2 class=\\"euiTitle euiTitle--xsmall\\">Run a scan</h2>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
@@ -11777,378 +11893,20 @@ exports[`page rendering on the golden lab outputs scan settings: failed 1`] = `
 </div>
 </div>
 </div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmSchedule\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">Scheduled scans</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">
-<p>Scheduled scans run with every active check off and take the SNMP credential from the dashboard server's environment (SNMP_COMMUNITIES or SNMP_COMMUNITY), never from this form.</p>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmScanHistory\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">Scan history</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">
-<p>The last 10 successful scans. Select one to see what changed since the scan before it.</p>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-</div>
 </div>
 <div class=\\"euiFlexItem euiFlexItem--flexGrow2\\">
-<div class=\\"vmScanSettings__nvd\\">
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmNvdKey\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">NVD API key</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--small\\" data-test-subj=\\"vmNvdKeyStatus\\">
-<p>—</p>
-</div>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">NVD API key</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFormControlLayout\\">
-<div class=\\"euiFormControlLayout__childrenWrapper\\">
-<input type=\\"password\\" id=\\"X\\" class=\\"euiFieldPassword\\" autocomplete=\\"off\\" data-test-subj=\\"vmNvdKeyField\\" aria-describedby=\\"X\\" spellcheck=\\"false\\" value=\\"\\">
-<div class=\\"euiFormControlLayoutIcons\\">
-<span class=\\"euiFormControlLayoutCustomIcon\\">
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
-<path d=\\"M4 5v-.8C4 1.88 5.79 0 8 0s4 1.88 4 4.2V5h1.143c.473 0 .857.448.857 1v9c0 .552-.384 1-.857 1H2.857C2.384 16 2 15.552 2 15V6c0-.552.384-1 .857-1H4ZM3 15h10V6H3v9Zm5.998-3.706L9.5 12.5h-3l.502-1.206A1.644 1.644 0 0 1 6.5 10.1c0-.883.672-1.6 1.5-1.6s1.5.717 1.5 1.6c0 .475-.194.901-.502 1.194ZM11 4.36C11 2.504 9.657 1 8 1S5 2.504 5 4.36V5h6v-.64Z\\">
-</path>
-</svg>
-</span>
-</div>
-</div>
-</div>
-<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Get a free key at nvd.nist.gov/developers/request-an-api-key. Saved on the server, used for NVD lookups.</div>
-</div>
-</div>
-<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--directionRow euiFlexGroup--wrap\\">
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton--fill euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeySave\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Save</span>
-</span>
-</button>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeyRemove\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Remove</span>
-</span>
-</button>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeyTest\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Test key</span>
-</span>
-</button>
-</div>
-</div>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
 <div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\">
 <h2 class=\\"euiTitle euiTitle--xsmall\\">Current graph</h2>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed\\" data-test-subj=\\"vmGraphSource\\">
-<dt class=\\"euiDescriptionList__title\\">Graph file modified</dt>
-<dd class=\\"euiDescriptionList__description\\">10/7/2026, 2:00:00 PM</dd>
-<dt class=\\"euiDescriptionList__title\\">Scan time (from the file)</dt>
+<dt class=\\"euiDescriptionList__title\\">Scan time</dt>
 <dd class=\\"euiDescriptionList__description\\">Invalid Date</dd>
 <dt class=\\"euiDescriptionList__title\\">Nodes</dt>
 <dd class=\\"euiDescriptionList__description\\">12</dd>
 <dt class=\\"euiDescriptionList__title\\">Links</dt>
 <dd class=\\"euiDescriptionList__description\\">6</dd>
-<dt class=\\"euiDescriptionList__title\\">Connection security</dt>
-<dd class=\\"euiDescriptionList__description\\">Certificates verified, or Wazuh not contacted in this scan.</dd>
-<dt class=\\"euiDescriptionList__title\\">NVD API key</dt>
-<dd class=\\"euiDescriptionList__description\\">not set</dd>
 </dl>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<h3 class=\\"euiTitle euiTitle--xxsmall\\">Last scan, stage by stage</h3>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiBasicTable\\" data-test-subj=\\"vmScanStages\\">
-<div>
-<div class=\\"euiTableHeaderMobile\\">
-<div class=\\"euiFlexGroup euiFlexGroup--gutterLarge euiFlexGroup--alignItemsBaseline euiFlexGroup--justifyContentSpaceBetween euiFlexGroup--directionRow\\">
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-</div>
-</div>
-</div>
-<table tabindex=\\"-1\\" class=\\"euiTable euiTable--compressed euiTable--responsive\\" id=\\"X\\">
-<caption class=\\"euiScreenReaderOnly euiTableCaption\\">
-</caption>
-<thead>
-<tr>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" data-test-subj=\\"tableHeaderCell_name_0\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Stage\\">Stage</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" style=\\"width: 80px;\\" data-test-subj=\\"tableHeaderCell_status_1\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Result\\">Result</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" style=\\"width: 70px;\\" data-test-subj=\\"tableHeaderCell_seconds_2\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Time\\">Time</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" data-test-subj=\\"tableHeaderCell_note_3\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Note\\">Note</span>
-</span>
-</th>
-</tr>
-</thead>
-<tbody>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Wazuh endpoints</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">5 endpoints (from a file)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Wazuh server via OSV</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">3 packages, 2 CVEs, FROZEN s (cache hits 0)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Network crawl</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">4 devices polled (from a file)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">SNMP question to unmanaged hosts</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Skipped</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">off</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Reverse DNS names</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">2 hosts asked, 0 named (ran alongside Device CVEs)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Device CVEs (NVD)</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">5 devices looked up, 7 NVD requests; cache 0 hits (0 empty), 7 misses</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">nmap service scan</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Skipped</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">off</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">CVE vectors (NVD)</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">17 CVEs looked up, 17 NVD requests; cache 0 hits (0 empty), 17 misses</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Configuration checks</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">4 devices checked; 4 devices tested, 0 answered the default community</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">OVSS scoring</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">29 findings scored on 5 assets; KEV fresh, EPSS fresh; records fetch FROZEN s, 2 fetched, 0 cached; scoring FROZEN s</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Attack paths</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">2 routes to 2 protected assets</div>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
 </div>
 </div>
 </div>
@@ -12158,9 +11916,26 @@ exports[`page rendering on the golden lab outputs scan settings: failed 1`] = `
 
 exports[`page rendering on the golden lab outputs scan settings: idle 1`] = `
 "<div>
-<div class=\\"euiFlexGroup euiFlexGroup--gutterMedium euiFlexGroup--alignItemsFlexStart euiFlexGroup--directionRow euiFlexGroup--responsive vmScanSettings\\">
+<div class=\\"euiTabs\\" role=\\"tablist\\">
+<button role=\\"tab\\" aria-selected=\\"true\\" type=\\"button\\" class=\\"euiTab euiTab-isSelected\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-run\\">
+<span class=\\"euiTab__content\\">Run a scan</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-schedule\\">
+<span class=\\"euiTab__content\\">Schedule</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-credentials\\">
+<span class=\\"euiTab__content\\">Credentials</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
+<span class=\\"euiTab__content\\">History</span>
+</button>
+</div>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<div role=\\"tabpanel\\" id=\\"X\\" aria-labelledby=\\"X\\">
+<div class=\\"euiFlexGroup euiFlexGroup--gutterMedium euiFlexGroup--alignItemsFlexStart euiFlexGroup--directionRow euiFlexGroup--responsive\\">
 <div class=\\"euiFlexItem euiFlexItem--flexGrow3\\">
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow vmScanSettings__run\\">
+<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\">
 <h2 class=\\"euiTitle euiTitle--xsmall\\">Run a scan</h2>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
@@ -12345,378 +12120,20 @@ exports[`page rendering on the golden lab outputs scan settings: idle 1`] = `
 </div>
 </div>
 </div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmSchedule\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">Scheduled scans</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">
-<p>Scheduled scans run with every active check off and take the SNMP credential from the dashboard server's environment (SNMP_COMMUNITIES or SNMP_COMMUNITY), never from this form.</p>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmScanHistory\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">Scan history</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">
-<p>The last 10 successful scans. Select one to see what changed since the scan before it.</p>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-</div>
 </div>
 <div class=\\"euiFlexItem euiFlexItem--flexGrow2\\">
-<div class=\\"vmScanSettings__nvd\\">
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmNvdKey\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">NVD API key</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--small\\" data-test-subj=\\"vmNvdKeyStatus\\">
-<p>—</p>
-</div>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">NVD API key</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFormControlLayout\\">
-<div class=\\"euiFormControlLayout__childrenWrapper\\">
-<input type=\\"password\\" id=\\"X\\" class=\\"euiFieldPassword\\" autocomplete=\\"off\\" data-test-subj=\\"vmNvdKeyField\\" aria-describedby=\\"X\\" spellcheck=\\"false\\" value=\\"\\">
-<div class=\\"euiFormControlLayoutIcons\\">
-<span class=\\"euiFormControlLayoutCustomIcon\\">
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
-<path d=\\"M4 5v-.8C4 1.88 5.79 0 8 0s4 1.88 4 4.2V5h1.143c.473 0 .857.448.857 1v9c0 .552-.384 1-.857 1H2.857C2.384 16 2 15.552 2 15V6c0-.552.384-1 .857-1H4ZM3 15h10V6H3v9Zm5.998-3.706L9.5 12.5h-3l.502-1.206A1.644 1.644 0 0 1 6.5 10.1c0-.883.672-1.6 1.5-1.6s1.5.717 1.5 1.6c0 .475-.194.901-.502 1.194ZM11 4.36C11 2.504 9.657 1 8 1S5 2.504 5 4.36V5h6v-.64Z\\">
-</path>
-</svg>
-</span>
-</div>
-</div>
-</div>
-<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Get a free key at nvd.nist.gov/developers/request-an-api-key. Saved on the server, used for NVD lookups.</div>
-</div>
-</div>
-<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--directionRow euiFlexGroup--wrap\\">
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton--fill euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeySave\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Save</span>
-</span>
-</button>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeyRemove\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Remove</span>
-</span>
-</button>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeyTest\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Test key</span>
-</span>
-</button>
-</div>
-</div>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
 <div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\">
 <h2 class=\\"euiTitle euiTitle--xsmall\\">Current graph</h2>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed\\" data-test-subj=\\"vmGraphSource\\">
-<dt class=\\"euiDescriptionList__title\\">Graph file modified</dt>
-<dd class=\\"euiDescriptionList__description\\">10/7/2026, 2:00:00 PM</dd>
-<dt class=\\"euiDescriptionList__title\\">Scan time (from the file)</dt>
+<dt class=\\"euiDescriptionList__title\\">Scan time</dt>
 <dd class=\\"euiDescriptionList__description\\">Invalid Date</dd>
 <dt class=\\"euiDescriptionList__title\\">Nodes</dt>
 <dd class=\\"euiDescriptionList__description\\">12</dd>
 <dt class=\\"euiDescriptionList__title\\">Links</dt>
 <dd class=\\"euiDescriptionList__description\\">6</dd>
-<dt class=\\"euiDescriptionList__title\\">Connection security</dt>
-<dd class=\\"euiDescriptionList__description\\">Certificates verified, or Wazuh not contacted in this scan.</dd>
-<dt class=\\"euiDescriptionList__title\\">NVD API key</dt>
-<dd class=\\"euiDescriptionList__description\\">not set</dd>
 </dl>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<h3 class=\\"euiTitle euiTitle--xxsmall\\">Last scan, stage by stage</h3>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiBasicTable\\" data-test-subj=\\"vmScanStages\\">
-<div>
-<div class=\\"euiTableHeaderMobile\\">
-<div class=\\"euiFlexGroup euiFlexGroup--gutterLarge euiFlexGroup--alignItemsBaseline euiFlexGroup--justifyContentSpaceBetween euiFlexGroup--directionRow\\">
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-</div>
-</div>
-</div>
-<table tabindex=\\"-1\\" class=\\"euiTable euiTable--compressed euiTable--responsive\\" id=\\"X\\">
-<caption class=\\"euiScreenReaderOnly euiTableCaption\\">
-</caption>
-<thead>
-<tr>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" data-test-subj=\\"tableHeaderCell_name_0\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Stage\\">Stage</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" style=\\"width: 80px;\\" data-test-subj=\\"tableHeaderCell_status_1\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Result\\">Result</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" style=\\"width: 70px;\\" data-test-subj=\\"tableHeaderCell_seconds_2\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Time\\">Time</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" data-test-subj=\\"tableHeaderCell_note_3\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Note\\">Note</span>
-</span>
-</th>
-</tr>
-</thead>
-<tbody>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Wazuh endpoints</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">5 endpoints (from a file)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Wazuh server via OSV</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">3 packages, 2 CVEs, FROZEN s (cache hits 0)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Network crawl</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">4 devices polled (from a file)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">SNMP question to unmanaged hosts</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Skipped</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">off</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Reverse DNS names</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">2 hosts asked, 0 named (ran alongside Device CVEs)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Device CVEs (NVD)</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">5 devices looked up, 7 NVD requests; cache 0 hits (0 empty), 7 misses</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">nmap service scan</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Skipped</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">off</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">CVE vectors (NVD)</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">17 CVEs looked up, 17 NVD requests; cache 0 hits (0 empty), 17 misses</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Configuration checks</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">4 devices checked; 4 devices tested, 0 answered the default community</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">OVSS scoring</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">29 findings scored on 5 assets; KEV fresh, EPSS fresh; records fetch FROZEN s, 2 fetched, 0 cached; scoring FROZEN s</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Attack paths</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">2 routes to 2 protected assets</div>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
 </div>
 </div>
 </div>
@@ -12726,9 +12143,26 @@ exports[`page rendering on the golden lab outputs scan settings: idle 1`] = `
 
 exports[`page rendering on the golden lab outputs scan settings: none 1`] = `
 "<div>
-<div class=\\"euiFlexGroup euiFlexGroup--gutterMedium euiFlexGroup--alignItemsFlexStart euiFlexGroup--directionRow euiFlexGroup--responsive vmScanSettings\\">
+<div class=\\"euiTabs\\" role=\\"tablist\\">
+<button role=\\"tab\\" aria-selected=\\"true\\" type=\\"button\\" class=\\"euiTab euiTab-isSelected\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-run\\">
+<span class=\\"euiTab__content\\">Run a scan</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-schedule\\">
+<span class=\\"euiTab__content\\">Schedule</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-credentials\\">
+<span class=\\"euiTab__content\\">Credentials</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
+<span class=\\"euiTab__content\\">History</span>
+</button>
+</div>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<div role=\\"tabpanel\\" id=\\"X\\" aria-labelledby=\\"X\\">
+<div class=\\"euiFlexGroup euiFlexGroup--gutterMedium euiFlexGroup--alignItemsFlexStart euiFlexGroup--directionRow euiFlexGroup--responsive\\">
 <div class=\\"euiFlexItem euiFlexItem--flexGrow3\\">
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow vmScanSettings__run\\">
+<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\">
 <h2 class=\\"euiTitle euiTitle--xsmall\\">Run a scan</h2>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
@@ -12908,378 +12342,20 @@ exports[`page rendering on the golden lab outputs scan settings: none 1`] = `
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
 </div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmSchedule\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">Scheduled scans</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">
-<p>Scheduled scans run with every active check off and take the SNMP credential from the dashboard server's environment (SNMP_COMMUNITIES or SNMP_COMMUNITY), never from this form.</p>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmScanHistory\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">Scan history</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">
-<p>The last 10 successful scans. Select one to see what changed since the scan before it.</p>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-</div>
 </div>
 <div class=\\"euiFlexItem euiFlexItem--flexGrow2\\">
-<div class=\\"vmScanSettings__nvd\\">
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmNvdKey\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">NVD API key</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--small\\" data-test-subj=\\"vmNvdKeyStatus\\">
-<p>—</p>
-</div>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">NVD API key</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFormControlLayout\\">
-<div class=\\"euiFormControlLayout__childrenWrapper\\">
-<input type=\\"password\\" id=\\"X\\" class=\\"euiFieldPassword\\" autocomplete=\\"off\\" data-test-subj=\\"vmNvdKeyField\\" aria-describedby=\\"X\\" spellcheck=\\"false\\" value=\\"\\">
-<div class=\\"euiFormControlLayoutIcons\\">
-<span class=\\"euiFormControlLayoutCustomIcon\\">
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiIcon-isLoading euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
-<path d=\\"M5.277 10.088c.02.014.04.03.057.047.582.55 1.134.812 1.666.812.586 0 1.84-.293 3.713-.88L9 6.212V2H7v4.212l-1.723 3.876Zm-.438.987L3.539 14h8.922l-1.32-2.969C9.096 11.677 7.733 12 7 12c-.74 0-1.463-.315-2.161-.925ZM6 2H5V1h6v1h-1v4l3.375 7.594A1 1 0 0 1 12.461 15H3.54a1 1 0 0 1-.914-1.406L6 6V2Z\\">
-</path>
-</svg>
-</span>
-</div>
-</div>
-</div>
-<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Get a free key at nvd.nist.gov/developers/request-an-api-key. Saved on the server, used for NVD lookups.</div>
-</div>
-</div>
-<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--directionRow euiFlexGroup--wrap\\">
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton--fill euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeySave\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Save</span>
-</span>
-</button>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeyRemove\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Remove</span>
-</span>
-</button>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeyTest\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Test key</span>
-</span>
-</button>
-</div>
-</div>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
 <div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\">
 <h2 class=\\"euiTitle euiTitle--xsmall\\">Current graph</h2>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed\\" data-test-subj=\\"vmGraphSource\\">
-<dt class=\\"euiDescriptionList__title\\">Graph file modified</dt>
-<dd class=\\"euiDescriptionList__description\\">10/7/2026, 2:00:00 PM</dd>
-<dt class=\\"euiDescriptionList__title\\">Scan time (from the file)</dt>
+<dt class=\\"euiDescriptionList__title\\">Scan time</dt>
 <dd class=\\"euiDescriptionList__description\\">Invalid Date</dd>
 <dt class=\\"euiDescriptionList__title\\">Nodes</dt>
 <dd class=\\"euiDescriptionList__description\\">12</dd>
 <dt class=\\"euiDescriptionList__title\\">Links</dt>
 <dd class=\\"euiDescriptionList__description\\">6</dd>
-<dt class=\\"euiDescriptionList__title\\">Connection security</dt>
-<dd class=\\"euiDescriptionList__description\\">Certificates verified, or Wazuh not contacted in this scan.</dd>
-<dt class=\\"euiDescriptionList__title\\">NVD API key</dt>
-<dd class=\\"euiDescriptionList__description\\">not set</dd>
 </dl>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<h3 class=\\"euiTitle euiTitle--xxsmall\\">Last scan, stage by stage</h3>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiBasicTable\\" data-test-subj=\\"vmScanStages\\">
-<div>
-<div class=\\"euiTableHeaderMobile\\">
-<div class=\\"euiFlexGroup euiFlexGroup--gutterLarge euiFlexGroup--alignItemsBaseline euiFlexGroup--justifyContentSpaceBetween euiFlexGroup--directionRow\\">
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-</div>
-</div>
-</div>
-<table tabindex=\\"-1\\" class=\\"euiTable euiTable--compressed euiTable--responsive\\" id=\\"X\\">
-<caption class=\\"euiScreenReaderOnly euiTableCaption\\">
-</caption>
-<thead>
-<tr>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" data-test-subj=\\"tableHeaderCell_name_0\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Stage\\">Stage</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" style=\\"width: 80px;\\" data-test-subj=\\"tableHeaderCell_status_1\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Result\\">Result</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" style=\\"width: 70px;\\" data-test-subj=\\"tableHeaderCell_seconds_2\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Time\\">Time</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" data-test-subj=\\"tableHeaderCell_note_3\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Note\\">Note</span>
-</span>
-</th>
-</tr>
-</thead>
-<tbody>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Wazuh endpoints</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">5 endpoints (from a file)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Wazuh server via OSV</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">3 packages, 2 CVEs, FROZEN s (cache hits 0)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Network crawl</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">4 devices polled (from a file)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">SNMP question to unmanaged hosts</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Skipped</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">off</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Reverse DNS names</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">2 hosts asked, 0 named (ran alongside Device CVEs)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Device CVEs (NVD)</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">5 devices looked up, 7 NVD requests; cache 0 hits (0 empty), 7 misses</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">nmap service scan</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Skipped</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">off</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">CVE vectors (NVD)</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">17 CVEs looked up, 17 NVD requests; cache 0 hits (0 empty), 17 misses</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Configuration checks</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">4 devices checked; 4 devices tested, 0 answered the default community</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">OVSS scoring</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">29 findings scored on 5 assets; KEV fresh, EPSS fresh; records fetch FROZEN s, 2 fetched, 0 cached; scoring FROZEN s</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Attack paths</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">2 routes to 2 protected assets</div>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
 </div>
 </div>
 </div>
@@ -13289,9 +12365,28 @@ exports[`page rendering on the golden lab outputs scan settings: none 1`] = `
 
 exports[`page rendering on the golden lab outputs scan settings: running 1`] = `
 "<div>
-<div class=\\"euiFlexGroup euiFlexGroup--gutterMedium euiFlexGroup--alignItemsFlexStart euiFlexGroup--directionRow euiFlexGroup--responsive vmScanSettings\\">
+<div class=\\"euiTabs\\" role=\\"tablist\\">
+<button role=\\"tab\\" aria-selected=\\"true\\" type=\\"button\\" class=\\"euiTab euiTab-isSelected\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-run\\">
+<span class=\\"euiTab__content\\">Run a scan <span class=\\"euiLoadingSpinner euiLoadingSpinner--small\\" aria-label=\\"A scan is running\\" data-test-subj=\\"vmScanTabRunning\\">
+</span>
+</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-schedule\\">
+<span class=\\"euiTab__content\\">Schedule</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-credentials\\">
+<span class=\\"euiTab__content\\">Credentials</span>
+</button>
+<button role=\\"tab\\" aria-selected=\\"false\\" type=\\"button\\" class=\\"euiTab\\" id=\\"X\\" aria-controls=\\"X\\" data-test-subj=\\"vmScanTab-history\\">
+<span class=\\"euiTab__content\\">History</span>
+</button>
+</div>
+<div class=\\"euiSpacer euiSpacer--m\\">
+</div>
+<div role=\\"tabpanel\\" id=\\"X\\" aria-labelledby=\\"X\\">
+<div class=\\"euiFlexGroup euiFlexGroup--gutterMedium euiFlexGroup--alignItemsFlexStart euiFlexGroup--directionRow euiFlexGroup--responsive\\">
 <div class=\\"euiFlexItem euiFlexItem--flexGrow3\\">
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow vmScanSettings__run\\">
+<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\">
 <h2 class=\\"euiTitle euiTitle--xsmall\\">Run a scan</h2>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
@@ -13490,378 +12585,20 @@ exports[`page rendering on the golden lab outputs scan settings: running 1`] = `
 </div>
 </div>
 </div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmSchedule\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">Scheduled scans</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">
-<p>Scheduled scans run with every active check off and take the SNMP credential from the dashboard server's environment (SNMP_COMMUNITIES or SNMP_COMMUNITY), never from this form.</p>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmScanHistory\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">Scan history</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">
-<p>The last 10 successful scans. Select one to see what changed since the scan before it.</p>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-</div>
 </div>
 <div class=\\"euiFlexItem euiFlexItem--flexGrow2\\">
-<div class=\\"vmScanSettings__nvd\\">
-<div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\" data-test-subj=\\"vmNvdKey\\">
-<h2 class=\\"euiTitle euiTitle--xsmall\\">NVD API key</h2>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiText euiText--small\\" data-test-subj=\\"vmNvdKeyStatus\\">
-<p>—</p>
-</div>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiFormRow\\" id=\\"X\\">
-<div class=\\"euiFormRow__labelWrapper\\">
-<label class=\\"euiFormLabel euiFormRow__label\\" for=\\"X\\">NVD API key</label>
-</div>
-<div class=\\"euiFormRow__fieldWrapper\\">
-<div class=\\"euiFormControlLayout\\">
-<div class=\\"euiFormControlLayout__childrenWrapper\\">
-<input type=\\"password\\" id=\\"X\\" class=\\"euiFieldPassword\\" autocomplete=\\"off\\" data-test-subj=\\"vmNvdKeyField\\" aria-describedby=\\"X\\" spellcheck=\\"false\\" value=\\"\\">
-<div class=\\"euiFormControlLayoutIcons\\">
-<span class=\\"euiFormControlLayoutCustomIcon\\">
-<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--medium euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
-<path d=\\"M4 5v-.8C4 1.88 5.79 0 8 0s4 1.88 4 4.2V5h1.143c.473 0 .857.448.857 1v9c0 .552-.384 1-.857 1H2.857C2.384 16 2 15.552 2 15V6c0-.552.384-1 .857-1H4ZM3 15h10V6H3v9Zm5.998-3.706L9.5 12.5h-3l.502-1.206A1.644 1.644 0 0 1 6.5 10.1c0-.883.672-1.6 1.5-1.6s1.5.717 1.5 1.6c0 .475-.194.901-.502 1.194ZM11 4.36C11 2.504 9.657 1 8 1S5 2.504 5 4.36V5h6v-.64Z\\">
-</path>
-</svg>
-</span>
-</div>
-</div>
-</div>
-<div class=\\"euiFormHelpText euiFormRow__text\\" id=\\"X\\">Get a free key at nvd.nist.gov/developers/request-an-api-key. Saved on the server, used for NVD lookups.</div>
-</div>
-</div>
-<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--directionRow euiFlexGroup--wrap\\">
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton--fill euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeySave\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Save</span>
-</span>
-</button>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeyRemove\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Remove</span>
-</span>
-</button>
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-<button class=\\"euiButton euiButton--primary euiButton--small euiButton-isDisabled\\" disabled=\\"\\" type=\\"button\\" data-test-subj=\\"vmNvdKeyTest\\">
-<span class=\\"euiButtonContent euiButton__content\\">
-<span class=\\"euiButton__text\\">Test key</span>
-</span>
-</button>
-</div>
-</div>
-</div>
-</div>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
 <div class=\\"euiPanel euiPanel--paddingMedium euiPanel--borderRadiusMedium euiPanel--plain euiPanel--hasShadow\\">
 <h2 class=\\"euiTitle euiTitle--xsmall\\">Current graph</h2>
 <div class=\\"euiSpacer euiSpacer--m\\">
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed\\" data-test-subj=\\"vmGraphSource\\">
-<dt class=\\"euiDescriptionList__title\\">Graph file modified</dt>
-<dd class=\\"euiDescriptionList__description\\">10/7/2026, 2:00:00 PM</dd>
-<dt class=\\"euiDescriptionList__title\\">Scan time (from the file)</dt>
+<dt class=\\"euiDescriptionList__title\\">Scan time</dt>
 <dd class=\\"euiDescriptionList__description\\">Invalid Date</dd>
 <dt class=\\"euiDescriptionList__title\\">Nodes</dt>
 <dd class=\\"euiDescriptionList__description\\">12</dd>
 <dt class=\\"euiDescriptionList__title\\">Links</dt>
 <dd class=\\"euiDescriptionList__description\\">6</dd>
-<dt class=\\"euiDescriptionList__title\\">Connection security</dt>
-<dd class=\\"euiDescriptionList__description\\">Certificates verified, or Wazuh not contacted in this scan.</dd>
-<dt class=\\"euiDescriptionList__title\\">NVD API key</dt>
-<dd class=\\"euiDescriptionList__description\\">not set</dd>
 </dl>
-<div class=\\"euiSpacer euiSpacer--m\\">
-</div>
-<h3 class=\\"euiTitle euiTitle--xxsmall\\">Last scan, stage by stage</h3>
-<div class=\\"euiSpacer euiSpacer--s\\">
-</div>
-<div class=\\"euiBasicTable\\" data-test-subj=\\"vmScanStages\\">
-<div>
-<div class=\\"euiTableHeaderMobile\\">
-<div class=\\"euiFlexGroup euiFlexGroup--gutterLarge euiFlexGroup--alignItemsBaseline euiFlexGroup--justifyContentSpaceBetween euiFlexGroup--directionRow\\">
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-</div>
-<div class=\\"euiFlexItem euiFlexItem--flexGrowZero\\">
-</div>
-</div>
-</div>
-<table tabindex=\\"-1\\" class=\\"euiTable euiTable--compressed euiTable--responsive\\" id=\\"X\\">
-<caption class=\\"euiScreenReaderOnly euiTableCaption\\">
-</caption>
-<thead>
-<tr>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" data-test-subj=\\"tableHeaderCell_name_0\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Stage\\">Stage</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" style=\\"width: 80px;\\" data-test-subj=\\"tableHeaderCell_status_1\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Result\\">Result</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" style=\\"width: 70px;\\" data-test-subj=\\"tableHeaderCell_seconds_2\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Time\\">Time</span>
-</span>
-</th>
-<th class=\\"euiTableHeaderCell\\" scope=\\"col\\" role=\\"columnheader\\" data-test-subj=\\"tableHeaderCell_note_3\\">
-<span class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\" title=\\"Note\\">Note</span>
-</span>
-</th>
-</tr>
-</thead>
-<tbody>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Wazuh endpoints</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">5 endpoints (from a file)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Wazuh server via OSV</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">3 packages, 2 CVEs, FROZEN s (cache hits 0)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Network crawl</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">4 devices polled (from a file)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">SNMP question to unmanaged hosts</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Skipped</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">off</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Reverse DNS names</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">2 hosts asked, 0 named (ran alongside Device CVEs)</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Device CVEs (NVD)</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">5 devices looked up, 7 NVD requests; cache 0 hits (0 empty), 7 misses</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">nmap service scan</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Skipped</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">—</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">off</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">CVE vectors (NVD)</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">17 CVEs looked up, 17 NVD requests; cache 0 hits (0 empty), 17 misses</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Configuration checks</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">4 devices checked; 4 devices tested, 0 answered the default community</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">OVSS scoring</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">29 findings scored on 5 assets; KEV fresh, EPSS fresh; records fetch FROZEN s, 2 fetched, 0 cached; scoring FROZEN s</div>
-</td>
-</tr>
-<tr class=\\"euiTableRow\\">
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Stage</div>
-<div class=\\"euiTableCellContent\\">
-<span class=\\"euiTableCellContent__text\\">Attack paths</span>
-</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 80px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Result</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">Ran</div>
-</td>
-<td class=\\"euiTableRowCell\\" style=\\"width: 70px;\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Time</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">FROZEN s</div>
-</td>
-<td class=\\"euiTableRowCell\\">
-<div class=\\"euiTableRowCell__mobileHeader euiTableRowCell--hideForDesktop\\">Note</div>
-<div class=\\"euiTableCellContent euiTableCellContent--overflowingContent\\">2 routes to 2 protected assets</div>
-</td>
-</tr>
-</tbody>
-</table>
-</div>
 </div>
 </div>
 </div>

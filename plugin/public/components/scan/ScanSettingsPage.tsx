@@ -1,7 +1,9 @@
-// The scan settings page: start a scan (with the optional active checks), set
-// the scan schedule, browse the scan history and see where the current graph
-// came from.
-import React, { useState } from 'react';
+// The scan settings page, one tab per job (?tab= in the URL): start a scan
+// (with the optional active checks), set the schedule, the credentials, and
+// browse the scan history. The form's state lives in the page, so it survives
+// a look at another tab.
+import React, { ReactNode, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   EuiButton,
   EuiCallOut,
@@ -10,16 +12,20 @@ import {
   EuiFlexItem,
   EuiForm,
   EuiFormRow,
+  EuiLoadingSpinner,
   EuiPanel,
   EuiSpacer,
   EuiSwitch,
+  EuiTab,
+  EuiTabs,
   EuiText,
   EuiTitle,
 } from '@elastic/eui';
 import { ActiveChecks } from '../../../common';
 import { backgroundScanText, useScan } from '../../lib/scan';
 import { useGraph } from '../../lib/graph';
-import { GraphSource } from './GraphSource';
+import { useServices } from '../../lib/services';
+import { GraphCredentials, GraphSource, LastScan } from './GraphSource';
 import { ScanStatus } from './ScanStatus';
 import { ScheduledScans } from './ScheduledScans';
 import { ScanHistory } from './ScanHistory';
@@ -54,7 +60,19 @@ const ACTIVE_CHECKS: Array<{ key: keyof ActiveChecks; label: string; help: strin
   },
 ];
 
+const TABS = { run: 'Run a scan', schedule: 'Schedule', credentials: 'Credentials', history: 'History' };
+type Tab = keyof typeof TABS;
+
+/** The tab a URL asks for; ?history=<scan id> alone is a link to that scan. */
+export function tabOf(search: string): Tab {
+  const params = new URLSearchParams(search);
+  const tab = params.get('tab') || (params.has('history') ? 'history' : '');
+  return tab in TABS ? (tab as Tab) : 'run';
+}
+
 export function ScanSettingsPage() {
+  const { history } = useServices();
+  const tab = tabOf(useLocation().search);
   const { scan, start } = useScan();
   const { graph } = useGraph();
   // The community string lives only in this component's state: it is never
@@ -91,132 +109,169 @@ export function ScanSettingsPage() {
     start(community, { ...checks, replaceEmpty, freshServiceScan, preempt: true });
   };
 
-  return (
-    // scan.scss: when the columns stack, the NVD key panel follows Run a scan
-    <EuiFlexGroup gutterSize="m" alignItems="flexStart" className="vmScanSettings">
-      <EuiFlexItem grow={3}>
-        <EuiPanel paddingSize="m" className="vmScanSettings__run">
-          <EuiTitle size="xs">
-            <h2>Run a scan</h2>
-          </EuiTitle>
-          <EuiSpacer size="m" />
-          <EuiForm>
-            <EuiFormRow
-              label="SNMP community string"
-              helpText="Sent to the server with this scan only and never stored in the browser. Leave empty to use the SNMP settings of the dashboard server's environment."
-            >
-              <EuiFieldPassword
-                type="password"
-                value={community}
-                onChange={(e) => setCommunity(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') run();
-                }}
-                autoComplete="new-password"
-                disabled={busy}
-                data-test-subj="vmCommunity"
-              />
-            </EuiFormRow>
-            <EuiFormRow
-              label="Crawl starts from"
-              helpText="Set with vulnmapper.seeds in opensearch_dashboards.yml."
-            >
-              <EuiText size="s" data-test-subj="vmSeeds">
-                {seeds.length
-                  ? seeds.join(', ')
-                  : "The dashboard server's default gateway and LLDP neighbours (no vulnmapper.seeds set)"}
-              </EuiText>
-            </EuiFormRow>
-            <EuiFormRow helpText="Off: if no network device answers SNMP, the scan fails and the current map is kept.">
-              <EuiSwitch
-                label="Replace the map even if no device answered"
-                checked={replaceEmpty}
-                onChange={(e) => setReplaceEmpty(e.target.checked)}
-                disabled={busy}
-                data-test-subj="vmReplaceEmpty"
-              />
-            </EuiFormRow>
-            <EuiSpacer size="m" />
-            <EuiTitle size="xxs">
-              <h3>Active checks: optional, off by default</h3>
+  const content: Record<Tab, () => ReactNode> = {
+    run: () => (
+      <EuiFlexGroup gutterSize="m" alignItems="flexStart">
+        <EuiFlexItem grow={3}>
+          <EuiPanel paddingSize="m">
+            <EuiTitle size="xs">
+              <h2>Run a scan</h2>
             </EuiTitle>
-            <EuiText size="xs" color="subdued">
-              <p>Each one sends something to the network that the scan otherwise would not.</p>
-            </EuiText>
-            <EuiSpacer size="s" />
-            {ACTIVE_CHECKS.map(({ key, label, help, testSubj }) => (
-              <EuiFormRow
-                key={key}
-                helpText={
-                  key === 'nmapUnmanaged' && nmap?.version ? (
-                    <>
-                      {help} <span data-test-subj="vmNmapVersion">(nmap {nmap.version})</span>
-                    </>
-                  ) : (
-                    help
-                  )
-                }
-              >
-                <EuiSwitch
-                  label={label}
-                  checked={checks[key]}
-                  onChange={(e) => setChoices({ ...choices, [key]: e.target.checked })}
-                  disabled={busy || (key === 'nmapUnmanaged' && nmapMissing)}
-                  data-test-subj={testSubj}
-                />
-              </EuiFormRow>
-            ))}
-            {nmapMissing && <NmapMissing checking={checking} onCheckAgain={checkAgain} />}
-            {checks.nmapUnmanaged && (
-              <EuiFormRow helpText="Off: a host nmap answered for in the last 24 hours reuses that answer (nmap-cache.json beside the graph). On: every host is scanned again.">
-                <EuiSwitch
-                  label="Fresh service scan"
-                  checked={freshServiceScan}
-                  onChange={(e) => setFreshServiceScan(e.target.checked)}
-                  disabled={busy}
-                  data-test-subj="vmFreshServiceScan"
-                />
-              </EuiFormRow>
-            )}
             <EuiSpacer size="m" />
-            {offer && background && (
+            <EuiForm>
+              <EuiFormRow
+                label="SNMP community string"
+                helpText="Sent to the server with this scan only and never stored in the browser. Leave empty to use the SNMP settings of the dashboard server's environment."
+              >
+                <EuiFieldPassword
+                  type="password"
+                  value={community}
+                  onChange={(e) => setCommunity(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') run();
+                  }}
+                  autoComplete="new-password"
+                  disabled={busy}
+                  data-test-subj="vmCommunity"
+                />
+              </EuiFormRow>
+              <EuiFormRow
+                label="Crawl starts from"
+                helpText="Set with vulnmapper.seeds in opensearch_dashboards.yml."
+              >
+                <EuiText size="s" data-test-subj="vmSeeds">
+                  {seeds.length
+                    ? seeds.join(', ')
+                    : "The dashboard server's default gateway and LLDP neighbours (no vulnmapper.seeds set)"}
+                </EuiText>
+              </EuiFormRow>
+              <EuiFormRow helpText="Off: if no network device answers SNMP, the scan fails and the current map is kept.">
+                <EuiSwitch
+                  label="Replace the map even if no device answered"
+                  checked={replaceEmpty}
+                  onChange={(e) => setReplaceEmpty(e.target.checked)}
+                  disabled={busy}
+                  data-test-subj="vmReplaceEmpty"
+                />
+              </EuiFormRow>
+              <EuiSpacer size="m" />
+              <EuiTitle size="xxs">
+                <h3>Active checks: optional, off by default</h3>
+              </EuiTitle>
+              <EuiText size="xs" color="subdued">
+                <p>Each one sends something to the network that the scan otherwise would not.</p>
+              </EuiText>
+              <EuiSpacer size="s" />
+              {ACTIVE_CHECKS.map(({ key, label, help, testSubj }) => (
+                <EuiFormRow
+                  key={key}
+                  helpText={
+                    key === 'nmapUnmanaged' && nmap?.version ? (
+                      <>
+                        {help} <span data-test-subj="vmNmapVersion">(nmap {nmap.version})</span>
+                      </>
+                    ) : (
+                      help
+                    )
+                  }
+                >
+                  <EuiSwitch
+                    label={label}
+                    checked={checks[key]}
+                    onChange={(e) => setChoices({ ...choices, [key]: e.target.checked })}
+                    disabled={busy || (key === 'nmapUnmanaged' && nmapMissing)}
+                    data-test-subj={testSubj}
+                  />
+                </EuiFormRow>
+              ))}
+              {nmapMissing && <NmapMissing checking={checking} onCheckAgain={checkAgain} />}
+              {checks.nmapUnmanaged && (
+                <EuiFormRow helpText="Off: a host nmap answered for in the last 24 hours reuses that answer (nmap-cache.json beside the graph). On: every host is scanned again.">
+                  <EuiSwitch
+                    label="Fresh service scan"
+                    checked={freshServiceScan}
+                    onChange={(e) => setFreshServiceScan(e.target.checked)}
+                    disabled={busy}
+                    data-test-subj="vmFreshServiceScan"
+                  />
+                </EuiFormRow>
+              )}
+              <EuiSpacer size="m" />
+              {offer && background && (
+                <>
+                  <EuiCallOut size="s" color="primary" iconType="clock" title={offer} data-test-subj="vmBackgroundScanOffer">
+                    <EuiFlexGroup gutterSize="s" responsive={false}>
+                      <EuiFlexItem grow={false}>
+                        <EuiButton size="s" onClick={() => setOffer(null)} data-test-subj="vmWaitForScan">
+                          Wait for it
+                        </EuiButton>
+                      </EuiFlexItem>
+                      <EuiFlexItem grow={false}>
+                        <EuiButton size="s" color="warning" onClick={stopAndRun} data-test-subj="vmStopAndRun">
+                          Stop it and run mine
+                        </EuiButton>
+                      </EuiFlexItem>
+                    </EuiFlexGroup>
+                  </EuiCallOut>
+                  <EuiSpacer size="m" />
+                </>
+              )}
+              <EuiButton fill iconType="play" onClick={run} isLoading={busy} data-test-subj="vmRunScan">
+                {busy ? 'Scanning…' : 'Run scan'}
+              </EuiButton>
+            </EuiForm>
+            <EuiSpacer size="m" />
+            <ScanStatus scan={scan} hasGraph={!!graph} />
+          </EuiPanel>
+        </EuiFlexItem>
+        <EuiFlexItem grow={2}>
+          <GraphSource />
+        </EuiFlexItem>
+      </EuiFlexGroup>
+    ),
+    schedule: () => <ScheduledScans />,
+    credentials: () => (
+      <>
+        <NvdKey />
+        <EuiSpacer size="m" />
+        <GraphCredentials />
+      </>
+    ),
+    history: () => (
+      <>
+        <ScanHistory />
+        <EuiSpacer size="m" />
+        <LastScan />
+      </>
+    ),
+  };
+
+  return (
+    <>
+      <EuiTabs>
+        {(Object.keys(TABS) as Tab[]).map((id) => (
+          <EuiTab
+            key={id}
+            id={`vmScanTab-${id}`}
+            isSelected={id === tab}
+            aria-controls="vmScanTabPanel"
+            onClick={() => history.push(`/scan?tab=${id}`)}
+            data-test-subj={`vmScanTab-${id}`}
+          >
+            {TABS[id]}
+            {id === 'run' && running && (
               <>
-                <EuiCallOut size="s" color="primary" iconType="clock" title={offer} data-test-subj="vmBackgroundScanOffer">
-                  <EuiFlexGroup gutterSize="s" responsive={false}>
-                    <EuiFlexItem grow={false}>
-                      <EuiButton size="s" onClick={() => setOffer(null)} data-test-subj="vmWaitForScan">
-                        Wait for it
-                      </EuiButton>
-                    </EuiFlexItem>
-                    <EuiFlexItem grow={false}>
-                      <EuiButton size="s" color="warning" onClick={stopAndRun} data-test-subj="vmStopAndRun">
-                        Stop it and run mine
-                      </EuiButton>
-                    </EuiFlexItem>
-                  </EuiFlexGroup>
-                </EuiCallOut>
-                <EuiSpacer size="m" />
+                {' '}
+                <EuiLoadingSpinner size="s" aria-label="A scan is running" data-test-subj="vmScanTabRunning" />
               </>
             )}
-            <EuiButton fill iconType="play" onClick={run} isLoading={busy} data-test-subj="vmRunScan">
-              {busy ? 'Scanning…' : 'Run scan'}
-            </EuiButton>
-          </EuiForm>
-          <EuiSpacer size="m" />
-          <ScanStatus scan={scan} hasGraph={!!graph} />
-        </EuiPanel>
-        <EuiSpacer size="m" />
-        <ScheduledScans />
-        <EuiSpacer size="m" />
-        <ScanHistory />
-      </EuiFlexItem>
-      <EuiFlexItem grow={2}>
-        <div className="vmScanSettings__nvd">
-          <NvdKey />
-        </div>
-        <EuiSpacer size="m" />
-        <GraphSource />
-      </EuiFlexItem>
-    </EuiFlexGroup>
+          </EuiTab>
+        ))}
+      </EuiTabs>
+      <EuiSpacer size="m" />
+      <div role="tabpanel" id="vmScanTabPanel" aria-labelledby={`vmScanTab-${tab}`}>
+        {content[tab]()}
+      </div>
+    </>
   );
 }

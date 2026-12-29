@@ -65,5 +65,5 @@ it('sums the newest change up on the overview and links to it', async () => {
   act(() => {
     (root.querySelector('button, a') as HTMLElement).click();
   });
-  expect(mockPush).toHaveBeenCalledWith(`/scan?history=${newer.id}`);
+  expect(mockPush).toHaveBeenCalledWith(`/scan?tab=history&history=${newer.id}`);
 });

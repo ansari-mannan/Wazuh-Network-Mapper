@@ -7,6 +7,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { act, Simulate } from 'react-dom/test-utils';
+import { MemoryRouter } from 'react-router-dom';
 import labGraph from '../test/fixtures/lab.graph.json';
 import labVulns from '../test/fixtures/lab.vulnerabilities.json';
 import labPaths from '../test/fixtures/lab.attack_paths.json';
@@ -111,27 +112,23 @@ describe('page rendering on the golden lab outputs', () => {
     ['failed', { status: 'failed', message: 'nmap exploded', finishedAt: '2026-10-07T09:00:00Z' }],
     ['done', { status: 'done', message: 'Scan finished.', finishedAt: '2026-10-07T09:00:00Z', defaults: { nmapUnmanaged: true } }],
   ];
+  const settings = (tab: string) => (
+    <MemoryRouter initialEntries={[`/scan?tab=${tab}`]}>
+      <ScanSettingsPage />
+    </MemoryRouter>
+  );
   for (const [name, scan] of scans) {
     it(`scan settings: ${name}`, () => {
       data.scan = { scan, start: async () => {} };
-      expect(html(<ScanSettingsPage />)).toMatchSnapshot();
+      expect(html(settings('run'))).toMatchSnapshot();
     });
   }
-
-  it('scan settings: the NVD key panel opens the right column, above the current graph', () => {
-    data.scan = { scan: null, start: async () => {} };
-    const root = document.createElement('div');
-    act(() => {
-      ReactDOM.render(<ScanSettingsPage />, root);
+  for (const tab of ['schedule', 'credentials', 'history']) {
+    it(`scan settings, ${tab} tab`, () => {
+      data.scan = { scan: null, start: async () => {} };
+      expect(html(settings(tab))).toMatchSnapshot();
     });
-    const right = root.querySelector('.vmScanSettings')!.children[1];
-    expect(right.firstElementChild!.querySelector('[data-test-subj="vmNvdKey"]')).not.toBeNull();
-    expect(right.lastElementChild!.querySelector('h2')!.textContent).toBe('Current graph');
-    expect(root.querySelector('.vmScanSettings')!.children[0].querySelector('[data-test-subj="vmNvdKey"]')).toBeNull();
-    act(() => {
-      ReactDOM.unmountComponentAtNode(root);
-    });
-  });
+  }
 });
 
 describe('device drawer width', () => {

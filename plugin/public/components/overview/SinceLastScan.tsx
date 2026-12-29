@@ -22,7 +22,7 @@ export function SinceLastScan() {
       <EuiText size="s">
         <p>
           <strong>Since the last scan:</strong> {summary}.{' '}
-          <EuiLink onClick={() => history.push(`/scan?history=${encodeURIComponent(latest)}`)}>Scan history</EuiLink>
+          <EuiLink onClick={() => history.push(`/scan?tab=history&history=${encodeURIComponent(latest)}`)}>Scan history</EuiLink>
         </p>
       </EuiText>
     </EuiPanel>
