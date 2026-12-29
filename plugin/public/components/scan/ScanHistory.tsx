@@ -15,7 +15,7 @@ import {
 } from '@elastic/eui';
 import { HistoryEntry, ScanTrigger } from '../../../common';
 import { useHistoryChanges, useHistoryIndex } from '../../lib/history';
-import { ChangedAsset, CveChange, scanChanges } from '../../lib/scanChanges';
+import { ChangedAsset, CveChange, scanChanges, SKIPPED_TITLE } from '../../lib/scanChanges';
 import { useServices } from '../../lib/services';
 import { NODE_LEVEL_META } from '../../lib/risk';
 import { ScanStages } from './GraphSource';
@@ -47,6 +47,7 @@ function Changes({ id }: { id: string }) {
   };
   add('Added', changes.added.length ? [names(changes.added)] : []);
   add('Removed', changes.removed.length ? [names(changes.removed)] : []);
+  add(SKIPPED_TITLE, changes.skipped.length ? [names(changes.skipped)] : []);
   add('Went offline', changes.wentOffline.length ? [names(changes.wentOffline)] : []);
   add('Back online', changes.backOnline.length ? [names(changes.backOnline)] : []);
   add('New CVEs', cveLines(changes.newCves || []));

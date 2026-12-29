@@ -250,8 +250,8 @@ still polled and drawn, but no Wi-Fi client is in the graph, so neither are the
 attack paths that start from one. The graph says so (`metadata.scope`
 `{"wifi_clients": false}` and a `wifi_skipped` warning naming the access
 points), and a note appears on the scan result, the Overview, the Attack paths
-page and the map's Connection filter. The first such scan lists the clients
-as removed under "what changed". A Wi-Fi client with a Wazuh agent stays, since
+page and the map's Connection filter. The first such scan lists the missing
+clients under "what changed" as "Skipped (Wi-Fi clients off)", not as removed. A Wi-Fi client with a Wazuh agent stays, since
 Wazuh reports it; it then hangs off the switch port of its access point.
 
 The scan form and the schedule each have their own switch (the schedule's is

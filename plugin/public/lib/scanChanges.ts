@@ -4,6 +4,7 @@
 // worst configuration finding when there is no tier: what the map colours by).
 import { ArchivedScan, GraphNode } from '../../common';
 import { isOfflineHost } from '../components/topology/inactive';
+import { wirelessHosts } from './mapFilters';
 import { findingsBadge } from './findingsBadge';
 import { NodeLevel, nodeLevel } from './riskRule';
 
@@ -13,6 +14,8 @@ export type CveChange = { asset: ChangedAsset; cves: string[] };
 export type ScanChanges = {
   added: ChangedAsset[];
   removed: ChangedAsset[];
+  /** Wi-Fi clients the later scan left out on purpose: not known to be gone */
+  skipped: ChangedAsset[];
   wentOffline: ChangedAsset[];
   backOnline: ChangedAsset[];
   /** null when either scan has no vulnerabilities.json to compare */
@@ -58,6 +61,7 @@ export function scanChanges(before: Scan, after: Scan): ScanChanges {
   const out: ScanChanges = {
     added: [],
     removed: [],
+    skipped: [],
     wentOffline: [],
     backOnline: [],
     newCves: compareCves ? [] : null,
@@ -85,9 +89,14 @@ export function scanChanges(before: Scan, after: Scan): ScanChanges {
     const to = displayedRisk(n);
     if (from !== to) out.riskChanged.push({ asset: asset(n), from, to });
   }
-  for (const [id, n] of prev) if (!next.has(id)) out.removed.push(asset(n));
+  const clientsOff = after.graph.metadata?.scope?.wifi_clients === false;
+  const clients = clientsOff ? wirelessHosts(before.graph) : new Set<string>();
+  for (const [id, n] of prev) if (!next.has(id)) (clients.has(id) ? out.skipped : out.removed).push(asset(n));
   return out;
 }
+
+/** What a list of skipped clients is called, wherever changes are shown. */
+export const SKIPPED_TITLE = 'Skipped (Wi-Fi clients off)';
 
 const count = (list: CveChange[] | null) => (list || []).reduce((sum, c) => sum + c.cves.length, 0);
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
@@ -101,6 +110,7 @@ export function changesSummary(c: ScanChanges): string {
   if (hosts(c.removed)) parts.push(`−${plural(hosts(c.removed), 'host')}`);
   if (devices(c.added)) parts.push(`+${plural(devices(c.added), 'device')}`);
   if (devices(c.removed)) parts.push(`−${plural(devices(c.removed), 'device')}`);
+  if (c.skipped.length) parts.push(`${c.skipped.length} skipped (Wi-Fi clients off)`);
   if (c.wentOffline.length) parts.push(`${c.wentOffline.length} went offline`);
   if (c.backOnline.length) parts.push(`${c.backOnline.length} back online`);
   if (count(c.newCves)) parts.push(`${count(c.newCves)} new CVE${count(c.newCves) === 1 ? '' : 's'}`);
