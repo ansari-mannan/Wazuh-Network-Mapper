@@ -12,6 +12,9 @@ import { findingsBadge, findingsBadgeText } from '../../lib/findingsBadge';
 import { roleLabel } from '../../lib/roleLabel';
 import { RouteMark } from './highlight';
 import { useLiveness } from '../../lib/liveness';
+import { plural } from '../../lib/deviceCveText';
+import { CORE_BOX } from './layout';
+import { Placed } from './placement';
 
 // A React Flow node whose `data` payload is a real graph node, plus its place
 // on the route being shown (Attack paths "Show on map").
@@ -96,6 +99,18 @@ export function CustomNode({ data }: NodeProps<TopologyNodeData>) {
           Unmanaged
         </span>
       )}
+    </div>
+  );
+}
+
+/** A box of the VLAN view: its title and how many hosts it holds; moving it moves them. */
+export function BoxNode({ id, data }: NodeProps<Placed>) {
+  return (
+    <div className={`mapBox ${id === CORE_BOX ? 'mapBox--core' : ''}`}>
+      <div className="mapBox__title">
+        {data.title}
+        {data.hosts && ` · ${plural(data.hosts.length, 'host')}`}
+      </div>
     </div>
   );
 }

@@ -1,7 +1,9 @@
-// Renders the dagre-positioned graph with distinct edge styles for lldp,
-// endpoint_link (by confidence) and inferred links. Nodes are draggable, and
+// Renders the placed graph (the tree or the VLAN view, placement.ts) with
+// distinct edge styles for lldp, endpoint_link (by confidence) and inferred
+// links. Nodes are draggable, and
 // every link is drawn from the upper node to the lower one (see orientForDrawing).
-import React, { CSSProperties, forwardRef, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { CSSProperties, forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { EuiCallOut, EuiFlexGroup, EuiFlexItem, EuiLoadingSpinner } from '@elastic/eui';
 import ReactFlow, {
   Background,
   BezierEdge,
@@ -12,20 +14,24 @@ import ReactFlow, {
   MarkerType,
   NodeChange,
   ReactFlowInstance,
-  XYPosition,
   useNodesState,
 } from 'react-flow-renderer';
 import { GraphResponse } from '../../../common';
-import { layoutGraph, LayoutEdge } from './layout';
+import { LayoutEdge } from './layout';
+import { BaseLayout, Crowded, MapMode, placedLinks, treeBase, vlanBase } from './placement';
+import { recallPositions, rememberPositions } from '../../lib/mapStorage';
 import { highlightClass, RouteEntry, routeArrows, routeMarks } from './highlight';
-import { CustomNode, TopologyFlowNode } from './CustomNode';
+import { BoxNode, CustomNode, TopologyFlowNode } from './CustomNode';
 import { pointOnLink, portLabels, PortLabels } from './edgeLabels';
 import { graphColors, themeVars } from '../../lib/theme';
 import { isWireless, wirelessText } from '../../lib/wireless';
 import { useHoverTip } from '../layout/HoverTip';
 import { entryPortsText } from '../../lib/attackPaths';
 
-const nodeTypes = { device: CustomNode };
+const nodeTypes = { device: CustomNode, box: BoxNode };
+
+const NONE = new Set<string>();
+const NO_CROWDS: Crowded = new Map();
 
 // How far along a device-to-device link its two port labels sit, from each end.
 const PORT_LABEL_T = 0.22;
@@ -194,13 +200,10 @@ function orientForDrawing(
   return { source: e.source, target: e.target };
 }
 
-// Positions of nodes the user dragged, per loaded graph object. Kept outside the
-// component so they survive leaving and re-entering the page; a reload fetches
-// a new graph object, so the moved positions are dropped with the old one.
-const movedPositions = new WeakMap<GraphResponse, Map<string, XYPosition>>();
-
 export interface TopologyViewHandle {
-  /** put every node back on its computed layout position and refit */
+  /** whether the user has dragged anything in this view */
+  hasMoved: () => boolean;
+  /** forget this view's dragged positions: every node back on its computed place, refitted */
   resetLayout: () => void;
 }
 
@@ -208,12 +211,10 @@ interface TopologyViewProps {
   graph: GraphResponse;
   onSelect: (nodeId: string | null) => void;
   selectedId: string | null;
-  /**
-   * node_ids left off the canvas (with their edges), sorted and joined by
-   * newlines. A string so the layout re-runs only when the set changes, not
-   * whenever the caller builds a new array.
-   */
-  hiddenKey?: string;
+  /** the tree, or the VLAN view */
+  mode?: MapMode;
+  /** node_ids of the offline hosts, left off the canvas */
+  offline?: Set<string>;
   /**
    * node_ids of one route to spotlight (comma-separated), from Attack paths
    * "Show on map". When set, hosts off the route and edges off it are dimmed.
@@ -260,20 +261,32 @@ function routeEdge(e: Edge, arrow: 'start' | 'end'): Edge {
   };
 }
 
-// The graph without the hidden nodes and any edge that touches one.
-function withoutHidden(graph: GraphResponse, hiddenKey: string): GraphResponse {
-  if (!hiddenKey) return graph;
-  const hidden = new Set(hiddenKey.split('\n'));
-  return {
-    ...graph,
-    nodes: graph.nodes.filter((n) => !hidden.has(n.node_id)),
-    edges: graph.edges.filter((e) => !hidden.has(e.source) && !hidden.has(e.target)),
-  };
+/**
+ * The engine's layout for a view. It runs again only for another graph, view or
+ * (in the tree) set of offline hosts, never for a filter, a colour or an opened
+ * bubble. The tree is ready at once; the VLAN view arrives from its worker.
+ */
+function useBaseLayout(graph: GraphResponse, mode: MapMode, offline: Set<string>, crowded: Crowded) {
+  const tree = useMemo(() => (mode === 'tree' ? treeBase(graph, offline, crowded) : null), [mode, graph, offline, crowded]);
+  const [vlan, setVlan] = useState<{ graph: GraphResponse; crowded: Crowded; base?: BaseLayout; error?: string } | null>(null);
+  useEffect(() => {
+    if (mode !== 'vlan') return;
+    let current = true;
+    vlanBase(graph, crowded).then(
+      (base) => current && setVlan({ graph, crowded, base }),
+      (e) => current && setVlan({ graph, crowded, error: e?.message || String(e) })
+    );
+    return () => {
+      current = false;
+    };
+  }, [mode, graph, crowded]);
+  if (mode === 'tree') return { base: tree, error: undefined };
+  return vlan?.graph === graph && vlan.crowded === crowded ? { base: vlan.base ?? null, error: vlan.error } : { base: null, error: undefined };
 }
 
 export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
   (
-    { graph, onSelect, selectedId, hiddenKey = '', highlightKey = '', passKey = '', routeKey = '', entry },
+    { graph, onSelect, selectedId, mode = 'tree', offline = NONE, highlightKey = '', passKey = '', routeKey = '', entry },
     ref
   ) => {
     const highlight = useMemo(
@@ -283,18 +296,28 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
     const passThrough = useMemo(() => new Set(passKey ? passKey.split(',') : []), [passKey]);
     const walk = useMemo(() => (routeKey ? routeKey.split(',') : []), [routeKey]);
     const marks = useMemo(() => (walk.length ? routeMarks(walk) : null), [walk]);
+    const crowded = NO_CROWDS;
+    const expanded = NONE;
+    const { base, error } = useBaseLayout(graph, mode, offline, crowded);
+    const placed = useMemo(() => base?.place(expanded, offline) ?? [], [base, expanded, offline]);
     const { layoutNodes, edges } = useMemo(() => {
-      // layoutGraph is the pure layout-prep module: it computes positions/ranks
-      // from the real edges and returns the edges to draw (incl. dashed "inferred"
-      // links). We only translate its output into React Flow styling here.
-      const { nodes: laidOut, edges: laidEdges } = layoutGraph(withoutHidden(graph, hiddenKey));
-      const layoutY = new Map(laidOut.map((n) => [n.id, n.position.y]));
-      const rfNodes: TopologyFlowNode[] = laidOut.map((p) => ({
-        id: p.id,
-        type: p.type,
-        position: p.position,
-        data: p.data,
-      }));
+      // placement.ts says where everything stands and which links there are
+      // (incl. dashed "inferred" ones). We only translate its output into React
+      // Flow styling here; a node in a box is positioned relative to the box.
+      const at = new Map(placed.map((p) => [p.id, p]));
+      const laidEdges = placedLinks(graph, placed, base?.inferred ?? []);
+      const layoutY = new Map(placed.map((p) => [p.id, p.y]));
+      const rfNodes = placed.map((p) => {
+        const box = p.parent ? at.get(p.parent)! : undefined;
+        return {
+          id: p.id,
+          type: p.type,
+          position: { x: p.x - (box?.x ?? 0), y: p.y - (box?.y ?? 0) },
+          ...(box ? { parentNode: box.id } : {}),
+          ...(p.type === 'box' ? { style: { width: p.width, height: p.height }, selectable: false } : {}),
+          data: p.node ?? p,
+        } as TopologyFlowNode;
+      });
 
       // Three legible channels (Issue 6):
       //   lldp           -> solid slate, width 2, arrow (confirmed device adjacency)
@@ -339,7 +362,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
       });
 
       return { layoutNodes: rfNodes, edges: rfEdges };
-    }, [graph, hiddenKey]);
+    }, [graph, placed, base]);
     const arrows = useMemo(() => (walk.length ? routeArrows(walk, edges) : null), [walk, edges]);
     // The spare ports a route enters by, on its first switch: display only, so
     // never part of the layout or the counts.
@@ -347,11 +370,9 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
     const entryText = useMemo(() => entry && entryPortsText(entry.ports, entry.vlan), [entry]);
     const loop = entryAt && walk.length === 1;
 
-    const moved = useMemo(() => {
-      let m = movedPositions.get(graph);
-      if (!m) movedPositions.set(graph, (m = new Map()));
-      return m;
-    }, [graph]);
+    // Where the user dragged nodes to, remembered per view for this scan.
+    const scan = graph.metadata?.scan_time || '';
+    const moved = useMemo(() => recallPositions(mode, scan), [mode, scan]);
 
     const withMoves = (list: TopologyFlowNode[]) =>
       list.map((n) => (moved.has(n.id) ? { ...n, position: moved.get(n.id)! } : n));
@@ -359,8 +380,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
     const [nodes, setNodes, onNodesChange] = useNodesState(withMoves(layoutNodes));
     const instance = useRef<ReactFlowInstance | null>(null);
 
-    // A new graph (reload), or a change in the hidden set, replaces the nodes;
-    // positions the user dragged are kept (they are keyed by the full graph).
+    // Another layout replaces the nodes, except where the user has dragged them.
     const lastLayout = useRef(layoutNodes);
     if (lastLayout.current !== layoutNodes) {
       lastLayout.current = layoutNodes;
@@ -368,8 +388,10 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
     }
 
     useImperativeHandle(ref, () => ({
+      hasMoved: () => moved.size > 0,
       resetLayout: () => {
         moved.clear();
+        rememberPositions(mode, scan, moved);
         setNodes(layoutNodes);
         window.requestAnimationFrame(() => instance.current?.fitView());
       },
@@ -377,7 +399,9 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
 
     const handleNodesChange = (changes: NodeChange[]) => {
       for (const c of changes) {
-        if (c.type === 'position' && c.position) moved.set(c.id, c.position);
+        if (c.type !== 'position') continue;
+        if (c.position) moved.set(c.id, c.position);
+        else if (!c.dragging) rememberPositions(mode, scan, moved); // dropped
       }
       onNodesChange(changes);
     };
@@ -386,11 +410,26 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
       return <div className="empty">The graph is empty (0 nodes).</div>;
     }
 
+    if (error) {
+      return <EuiCallOut color="danger" iconType="alert" title={`The VLAN view could not be laid out: ${error}`} />;
+    }
+    if (!base) {
+      return (
+        <EuiFlexGroup className="empty" justifyContent="center" alignItems="center" gutterSize="s" responsive={false} role="status" data-test-subj="vmLayingOut">
+          <EuiFlexItem grow={false}>
+            <EuiLoadingSpinner size="m" />
+          </EuiFlexItem>
+          <EuiFlexItem grow={false}>Laying out…</EuiFlexItem>
+        </EuiFlexGroup>
+      );
+    }
+
     // Spotlight one route (highlight.ts): its nodes ringed and numbered in
     // travel order, its links pointing the way it travels; every node off it
     // fades.
     const lit = (id: string) => highlight!.has(id) || passThrough.has(id);
-    const displayNodes = nodes.map((n) => {
+    const displayNodes = nodes.filter((n) => !offline.has(n.id)).map((n) => {
+      if (n.type === 'box') return n;
       const sel = n.id === selectedId;
       const className = highlightClass(n.id, highlight, passThrough, marks);
       const route = (highlight && marks?.get(n.id)) || undefined;
@@ -403,9 +442,10 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
       highlight && loop
         ? [routeEdge({ id: 'vmEntryLoop', source: entryAt!, target: entryAt!, type: 'loop', data: entryText }, 'end')]
         : [];
+    const shownEdges = edges.filter((e) => !offline.has(e.source) && !offline.has(e.target));
     const displayEdges = !highlight
-      ? edges
-      : edges.map((e) => {
+      ? shownEdges
+      : shownEdges.map((e) => {
           const arrow = arrows?.get(e.id);
           if (arrow) return routeEdge(e, arrow);
           // a link off the route fades; an old link without the walk lights
@@ -419,12 +459,14 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
         style={{ '--vm-route': graphColors.route, '--vm-route-text': graphColors.routeText } as CSSProperties}
       >
         <ReactFlow
+          // another view starts from its own fitted viewport
+          key={mode}
           nodes={displayNodes}
           edges={displayEdges}
           nodeTypes={nodeTypes}
           edgeTypes={edgeTypes}
           onNodesChange={handleNodesChange}
-          onNodeClick={(_, n) => onSelect(n.id)}
+          onNodeClick={(_, n) => n.type === 'device' && onSelect(n.id)}
           onPaneClick={() => onSelect(null)}
           onInit={(rf) => {
             instance.current = rf;

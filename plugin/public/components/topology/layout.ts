@@ -135,23 +135,16 @@ export function subnet24(ip: unknown): string | null {
   return parts.length === 4 ? parts.slice(0, 3).join(".") : null;
 }
 
-/**
- * Pure layout-prep. Input: the raw graph.json ({ nodes, edges }). Output:
- *   {
- *     nodes: [{ id, type, position:{x,y}, tier, data }],
- *     edges: [{ id, source, target, label, type, inferred }],
- *   }
- * No side effects; the input objects are passed through untouched on `data`.
- * `parent_id` is intentionally NOT used for layout — it's discovery provenance,
- * not display hierarchy (it stays on `data` for the detail panel).
- */
-export function layoutGraph(
-  graph: Pick<GraphResponse, "nodes" | "edges"> | null | undefined
-): LayoutResult {
-  const nodes = (graph && graph.nodes) || [];
-  const rawEdges = (graph && graph.edges) || [];
-  if (!nodes.length) return { nodes: [], edges: [] };
+type Ranking = {
+  root: string | null;
+  tier: Map<string, number>;
+  inferredEdges: { from: string; to: string }[]; // device -> host — dashed/tentative
+  bottomLane: string[]; // node_ids with no link and no subnet match
+  maxTier: number;
+};
 
+/** The rank of every node, and the inferred links that place unlinked ones. */
+function rankNodes(nodes: GraphNode[], rawEdges: GraphEdge[]): Ranking {
   const adj = buildAdjacency(nodes, rawEdges);
   const root = pickRoot(nodes, adj);
   const depth = bfsDepths(root, adj);
@@ -184,6 +177,58 @@ export function layoutGraph(
   // never float to the top.
   let maxTier = 0;
   for (const v of tier.values()) maxTier = Math.max(maxTier, v);
+  return { root, tier, inferredEdges, bottomLane, maxTier };
+}
+
+/** Links drawn dashed as "inferred": an unlinked host under the device of its /24. */
+export function inferLinks(graph: Pick<GraphResponse, "nodes" | "edges">): LayoutEdge[] {
+  return inferredLinks(rankNodes(graph.nodes, graph.edges).inferredEdges);
+}
+
+const inferredLinks = (edges: Ranking["inferredEdges"]): LayoutEdge[] =>
+  edges.map((ie, i) => ({
+    id: `inf${i}`,
+    source: ie.from,
+    target: ie.to,
+    label: undefined,
+    type: "inferred",
+    inferred: true,
+  }));
+
+/** Every recorded link whose two ends are in `ids`, as the map draws it. */
+export function confirmedLinks(rawEdges: GraphEdge[], ids: Set<string>): LayoutEdge[] {
+  return rawEdges
+    .filter((e) => ids.has(e.source) && ids.has(e.target))
+    .map((e, i) => ({
+      id: `e${i}`,
+      source: e.source,
+      target: e.target,
+      label: e.local_port || undefined,
+      remotePort: e.remote_port || undefined,
+      type: e.type,
+      confidence: e.confidence,
+      inferred: false,
+    }));
+}
+
+/**
+ * Pure layout-prep. Input: the raw graph.json ({ nodes, edges }). Output:
+ *   {
+ *     nodes: [{ id, type, position:{x,y}, tier, data }],
+ *     edges: [{ id, source, target, label, type, inferred }],
+ *   }
+ * No side effects; the input objects are passed through untouched on `data`.
+ * `parent_id` is intentionally NOT used for layout — it's discovery provenance,
+ * not display hierarchy (it stays on `data` for the detail panel).
+ */
+export function layoutGraph(
+  graph: Pick<GraphResponse, "nodes" | "edges"> | null | undefined
+): LayoutResult {
+  const nodes = (graph && graph.nodes) || [];
+  const rawEdges = (graph && graph.edges) || [];
+  if (!nodes.length) return { nodes: [], edges: [] };
+
+  const { root, tier, inferredEdges, bottomLane, maxTier } = rankNodes(nodes, rawEdges);
   const bottomRank = maxTier + 1;
   for (const id of bottomLane) tier.set(id, bottomRank);
 
@@ -228,28 +273,7 @@ export function layoutGraph(
   // Rendered edges: every confirmed link (inferred:false) plus the dashed
   // inferred links so the UI can style them as tentative.
   const ids = new Set(nodes.map((n) => n.node_id));
-  const confirmed: LayoutEdge[] = rawEdges
-    .filter((e) => ids.has(e.source) && ids.has(e.target))
-    .map((e, i) => ({
-      id: `e${i}`,
-      source: e.source,
-      target: e.target,
-      label: e.local_port || undefined,
-      remotePort: e.remote_port || undefined,
-      type: e.type,
-      confidence: e.confidence,
-      inferred: false,
-    }));
-  const inferred: LayoutEdge[] = inferredEdges.map((ie, i) => ({
-    id: `inf${i}`,
-    source: ie.from,
-    target: ie.to,
-    label: undefined,
-    type: "inferred",
-    inferred: true,
-  }));
-
-  return { nodes: outNodes, edges: [...confirmed, ...inferred] };
+  return { nodes: outNodes, edges: [...confirmedLinks(rawEdges, ids), ...inferredLinks(inferredEdges)] };
 }
 
 export type Rect = { x: number; y: number; width: number; height: number };

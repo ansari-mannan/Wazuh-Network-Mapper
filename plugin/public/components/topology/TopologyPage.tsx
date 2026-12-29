@@ -5,6 +5,7 @@ import { useLocation } from 'react-router-dom';
 import {
   EuiButton,
   EuiCallOut,
+  EuiConfirmModal,
   EuiFlexGroup,
   EuiFlexItem,
   EuiListGroup,
@@ -27,6 +28,8 @@ import { RouteEntry } from './highlight';
 import { graphColors } from '../../lib/theme';
 import { DeviceDetail } from './DeviceDetail';
 import { MapLegend } from './MapLegend';
+import { MapMode } from './placement';
+import { recall, remember } from '../../lib/mapStorage';
 import { hiddenKeyOf, offlineHosts, visibleSelection } from './inactive';
 import { NoScanYet } from '../layout/NoScanYet';
 
@@ -135,6 +138,8 @@ export function TopologyPage() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [hideInactive, setHideInactive] = useState(true);
   const view = useRef<TopologyViewHandle>(null);
+  const [mode, setMode] = useState<MapMode>(() => (recall<unknown>('vlanView', false) === true ? 'vlan' : 'tree'));
+  const [confirmArrange, setConfirmArrange] = useState(false);
   const { ref, height } = useFillHeight();
   const selected = graph?.nodes.find((n) => n.node_id === selectedId) || null;
 
@@ -142,7 +147,8 @@ export function TopologyPage() {
   // are gone; shown, they are grouped greyed in a column on the right.
   const offline = useMemo(() => (graph ? offlineHosts(graph, liveness) : []), [graph, liveness]);
   // The canvas re-lays out only when this key changes, not on every poll.
-  const hiddenKey = hiddenKeyOf(offline);
+  const offlineKey = hiddenKeyOf(offline);
+  const offlineIds = useMemo(() => new Set(offlineKey ? offlineKey.split('\n') : []), [offlineKey]);
   const column = hideInactive ? [] : offline;
   useEffect(() => {
     const keep = visibleSelection(selectedId, hideInactive ? offline : []);
@@ -171,11 +177,23 @@ export function TopologyPage() {
             size="s"
             iconType="editorUndo"
             isDisabled={!graph}
-            onClick={() => view.current?.resetLayout()}
-            data-test-subj="vmResetLayout"
+            onClick={() => (view.current?.hasMoved() ? setConfirmArrange(true) : view.current?.resetLayout())}
+            data-test-subj="vmRearrange"
           >
-            Reset layout
+            Re-arrange
           </EuiButton>
+        </EuiFlexItem>
+        <EuiFlexItem grow={false}>
+          <EuiSwitch
+            compressed
+            label="VLAN view"
+            checked={mode === 'vlan'}
+            onChange={(e) => {
+              setMode(e.target.checked ? 'vlan' : 'tree');
+              remember('vlanView', e.target.checked);
+            }}
+            data-test-subj="vmVlanView"
+          />
         </EuiFlexItem>
         <EuiFlexItem grow={false}>
           <EuiSwitch
@@ -233,7 +251,8 @@ export function TopologyPage() {
                   graph={graph}
                   selectedId={selectedId}
                   onSelect={setSelectedId}
-                  hiddenKey={hiddenKey}
+                  mode={mode}
+                  offline={offlineIds}
                   highlightKey={highlightKey}
                   passKey={passKey}
                   routeKey={routeKey}
@@ -253,6 +272,21 @@ export function TopologyPage() {
           loading && <EuiLoadingSpinner size="xl" />
         )}
       </div>
+      {confirmArrange && (
+        <EuiConfirmModal
+          title="Re-arrange the map?"
+          cancelButtonText="Cancel"
+          confirmButtonText="Re-arrange"
+          onCancel={() => setConfirmArrange(false)}
+          onConfirm={() => {
+            setConfirmArrange(false);
+            view.current?.resetLayout();
+          }}
+          data-test-subj="vmRearrangeConfirm"
+        >
+          <p>The positions you dragged nodes to in this view are forgotten, and it is laid out again.</p>
+        </EuiConfirmModal>
+      )}
       {selected && (
         <DeviceDetail
           node={selected}
