@@ -217,7 +217,7 @@ export function TopologyPage() {
 
   return (
     <>
-      <EuiFlexGroup alignItems="center" gutterSize="s" responsive={false} wrap>
+      <EuiFlexGroup alignItems="center" gutterSize="s" className="vmMapToolbar" responsive={false} wrap>
         <EuiFlexItem grow={false}>
           <SearchBox
             nodes={graph?.nodes || []}
@@ -228,32 +228,6 @@ export function TopologyPage() {
               setFocus({ id });
             }}
           />
-        </EuiFlexItem>
-        <EuiFlexItem grow={false}>
-          <EuiButton
-            size="s"
-            iconType="refresh"
-            isLoading={loading}
-            onClick={() => {
-              setSelectedId(null);
-              setCleared(false);
-              reload();
-            }}
-            data-test-subj="vmReloadGraph"
-          >
-            Reload graph
-          </EuiButton>
-        </EuiFlexItem>
-        <EuiFlexItem grow={false}>
-          <EuiButton
-            size="s"
-            iconType="editorUndo"
-            isDisabled={!graph || cleared}
-            onClick={() => (view.current?.hasMoved() ? setConfirmArrange(true) : view.current?.resetLayout())}
-            data-test-subj="vmRearrange"
-          >
-            Re-arrange
-          </EuiButton>
         </EuiFlexItem>
         <EuiFlexItem grow={false}>
           <EuiSwitch
@@ -296,6 +270,32 @@ export function TopologyPage() {
         <EuiFlexItem grow={false}>
           <EuiButton
             size="s"
+            iconType="refresh"
+            isLoading={loading}
+            onClick={() => {
+              setSelectedId(null);
+              setCleared(false);
+              reload();
+            }}
+            data-test-subj="vmReloadGraph"
+          >
+            Reload
+          </EuiButton>
+        </EuiFlexItem>
+        <EuiFlexItem grow={false}>
+          <EuiButton
+            size="s"
+            iconType="editorUndo"
+            isDisabled={!graph || cleared}
+            onClick={() => (view.current?.hasMoved() ? setConfirmArrange(true) : view.current?.resetLayout())}
+            data-test-subj="vmRearrange"
+          >
+            Re-arrange
+          </EuiButton>
+        </EuiFlexItem>
+        <EuiFlexItem grow={false}>
+          <EuiButton
+            size="s"
             iconType="eraser"
             isDisabled={!graph || cleared}
             onClick={() => {
@@ -322,7 +322,7 @@ export function TopologyPage() {
             </EuiButton>
           </EuiFlexItem>
         )}
-        <EuiFlexItem>
+        <EuiFlexItem className="vmMapToolbar__count">
           {graph && !cleared && (
             <EuiText size="s" color="subdued" data-test-subj="vmCounts">
               <p title={counts(graph)}>

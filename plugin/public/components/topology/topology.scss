@@ -230,6 +230,10 @@
   to { box-shadow: 0 0 0 22px transparentize($euiColorPrimary, 1); }
 }
 
+// The toolbar: wraps, with the count at the right end of its last line.
+.vmMapToolbar .euiFlexItem { flex: none; }
+.vmMapToolbar .vmMapToolbar__count { margin-left: auto; }
+
 // The search box and its results (SearchBox.tsx).
 .vmMapSearch { position: relative; width: 240px; }
 .vmMapSearch__results { position: absolute; z-index: 20; top: calc(100% + 4px); left: 0; width: 320px; max-width: 90vw; }

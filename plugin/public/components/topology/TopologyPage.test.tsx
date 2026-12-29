@@ -457,3 +457,45 @@ describe('Clear view', () => {
     expect(q('vmMapCleared')).toBeNull();
   });
 });
+
+it('the toolbar runs in order', async () => {
+  await open('/topology?vlan=20');
+  const wanted = ['vmMapSearch', 'vmVlanView', 'vmColourBy', 'vmFilters', 'vmReloadGraph', 'vmRearrange', 'vmClearView', 'vmExport', 'vmCounts'];
+  const found = Array.from(document.querySelectorAll('.vmMapToolbar [data-test-subj]')).map((e) => e.getAttribute('data-test-subj'));
+  expect(found.filter((s) => wanted.includes(s!))).toEqual(wanted);
+});
+
+describe('a big network', () => {
+  // 40 switches under two routers, 520 hosts in 10 VLANs, and 38 more with no VLAN
+  const big = () => {
+    const nodes = [
+      device('r0', { role: 'router' }), device('r1', { role: 'l3-switch' }),
+      ...Array.from({ length: 40 }, (_, i) => device(`sw${i}`)),
+      ...Array.from({ length: 520 }, (_, i) => host(`h${i}`, { vlan: 10 * (1 + (i % 10)), ip: `10.0.${i % 10}.${i % 250}` })),
+      ...Array.from({ length: 38 }, (_, i) => host(`x${i}`, { ip: `10.9.0.${i}` })),
+    ];
+    const edges = [
+      link('r0', 'r1', { type: 'lldp' }),
+      ...Array.from({ length: 40 }, (_, i) => link(`r${i % 2}`, `sw${i}`, { type: 'lldp' })),
+      ...Array.from({ length: 520 }, (_, i) => link(`h${i}`, `sw${i % 40}`)),
+    ];
+    return graph({ nodes, edges });
+  };
+
+  it.each(['tree', 'vlan'])('%s: 600 nodes render, and filters and colours never run the layout again', async (mode) => {
+    window.localStorage.setItem('vulnmapper.map.vlanView', String(mode === 'vlan'));
+    mockData.graph.graph = big();
+    const run = jest.spyOn(layout, mode === 'tree' ? 'layoutGraph' : 'layoutVlan');
+    await open();
+    await flush();
+    expect(q('vmCounts')!.textContent).toBe('Showing 600 of 600');
+    expect(mockFlow.nodes.filter((n: any) => n.type === 'bubble').length).toBeGreaterThanOrEqual(40);
+    expect(run).toHaveBeenCalledTimes(1);
+    check('vmFilter-vlan-20'); // opens the bubbles it chooses from
+    expect(ids().filter((id: string) => id.startsWith('h'))).toHaveLength(52);
+    check('vmFilter-conn-wired');
+    act(() => { Simulate.change(q('vmColourBy')!, { target: { value: 'vlan' } } as any); });
+    click(q('vmClearFilters'));
+    expect(run).toHaveBeenCalledTimes(1);
+  });
+});
