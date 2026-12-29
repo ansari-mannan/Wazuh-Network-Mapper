@@ -6,7 +6,8 @@ import { isOfflineHost } from '../components/topology/inactive';
 import { isWireless } from './wireless';
 
 export type FilterId = 'vlan' | 'device' | 'conn' | 'role' | 'os' | 'status' | 'tier' | 'agent' | 'state' | 'finding';
-/** The chosen values per filter; a filter left out shows everything (status: its default). */
+/** The chosen values per filter; a filter left out shows everything, except
+ *  Status, whose default leaves offline hosts out (every status: no filter). */
 export type MapFilters = Partial<Record<FilterId, string[]>>;
 
 export interface FilterOption {
@@ -25,6 +26,7 @@ export interface FilterGroup {
 const VLAN_NONE = 'none';
 /** What Status shows until the user changes it: offline hosts stay off the map. */
 export const DEFAULT_STATUS = ['up', 'discovered'];
+export const ANY_STATUS = ['up', 'offline', 'discovered'];
 
 type Context = { liveness: LivenessResponse | null | undefined; wireless: Set<string> };
 
@@ -56,19 +58,25 @@ export const endpointState = (n: GraphNode): string => (n.stale ? 'stale' : (n.s
 
 const FINDINGS = ['high', 'medium', 'low', 'advisory'] as const;
 
-// Each filter's values for one node; none when the filter is not about it.
+// Filters about hosts: the network devices stay whatever they say.
+const HOST_ONLY = new Set<FilterId>(['vlan', 'conn', 'os', 'status', 'tier', 'agent', 'state']);
+
 const VALUES: Record<FilterId, (n: GraphNode, c: Context) => string[]> = {
-  vlan: (n) => (n.kind === 'endpoint' ? [String(vlanOf(n) ?? VLAN_NONE)] : []),
+  vlan: (n) => [String(vlanOf(n) ?? VLAN_NONE)],
   device: (n) => [n.kind === 'device' ? 'network' : 'pc'],
-  conn: (n, c) => (n.kind === 'endpoint' ? [c.wireless.has(n.node_id) ? 'wireless' : 'wired'] : []),
+  conn: (n, c) => [c.wireless.has(n.node_id) ? 'wireless' : 'wired'],
   role: (n) => [roleOf(n)],
-  os: (n) => [n.os?.family || (n.kind === 'device' ? 'network' : 'unknown')],
+  os: (n) => [n.os?.family || 'unknown'],
   status: (n, c) => [statusOf(n, c.liveness)],
   tier: (n) => (n.node_tier ? [n.node_tier.toLowerCase()] : n.ovss_status === 'Unassessed' ? ['unassessed'] : []),
-  agent: (n) => (n.kind === 'endpoint' ? [n.agent_id === null || n.agent_id === undefined ? 'unmanaged' : 'managed'] : []),
-  state: (n) => (n.kind === 'endpoint' ? [endpointState(n)] : []),
+  agent: (n) => [n.kind === 'endpoint' && n.agent_id ? 'managed' : 'unmanaged'],
+  state: (n) => [endpointState(n)],
   finding: (n) => (n.kind === 'device' ? FINDINGS.filter((k) => (n.config_summary?.findings[k] || 0) > 0) : []),
 };
+
+/** A node's values for one filter; none when the filter is not about it. */
+const valuesOf = (id: FilterId, n: GraphNode, c: Context): string[] =>
+  HOST_ONLY.has(id) && n.kind !== 'endpoint' ? [] : VALUES[id](n, c);
 
 type Fixed = { title: string; labels: Record<string, string>; onlyWhenSet?: boolean };
 // In panel order. A value found in the graph but not listed here (a VLAN, an
@@ -99,14 +107,15 @@ export function wirelessHosts(graph: GraphResponse): Set<string> {
   ]);
 }
 
-/** Every filter with its values in this graph and how many nodes have each. */
+/** Every filter with its values in this graph and how many nodes (hosts, for a
+ *  filter about hosts) have each. */
 export function filterGroups(graph: GraphResponse, liveness: LivenessResponse | null | undefined): FilterGroup[] {
   const context = { liveness, wireless: wirelessHosts(graph) };
   return GROUPS.map(({ id, title, labels, label, onlyWhenSet }) => {
     const count = new Map(Object.keys(labels).map((v) => [v, 0]));
     const extra = new Map<string, number>();
     for (const n of graph.nodes)
-      for (const v of VALUES[id](n, context)) {
+      for (const v of valuesOf(id, n, context)) {
         const into = count.has(v) ? count : extra;
         into.set(v, (into.get(v) || 0) + 1);
       }
@@ -120,9 +129,10 @@ export function filterGroups(graph: GraphResponse, liveness: LivenessResponse | 
 
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((v) => b.includes(v));
 
-/** One filter's chosen values set; none, or Status back at its default, leaves it out. */
+/** One filter's chosen values set; none is no filter, and Status at its default is left out. */
 export function withFilter(filters: MapFilters, id: FilterId, values: string[]): MapFilters {
   const { [id]: _, ...rest } = filters;
+  if (id === 'status' && values.length === 0) return { ...rest, status: ANY_STATUS };
   return values.length === 0 || (id === 'status' && same(values, DEFAULT_STATUS)) ? rest : { ...rest, [id]: values };
 }
 
@@ -141,7 +151,8 @@ export function readFilters(search: string, groups: FilterGroup[]): MapFilters {
   for (const { id, options } of groups) {
     if (isEntryVlan(id, params)) continue;
     const asked = (params.get(id) || '').toLowerCase().split(',');
-    out = withFilter(out, id, options.map((o) => o.value).filter((v) => asked.includes(v)));
+    const known = options.map((o) => o.value).filter((v) => asked.includes(v));
+    if (known.length) out = withFilter(out, id, known);
   }
   return out;
 }
@@ -160,7 +171,7 @@ export function writeFilters(search: string, filters: MapFilters): string {
 
 /** The map, showing the nodes the filters choose, offline hosts included. */
 export function mapUrl(filters: MapFilters): string {
-  return `/topology${writeFilters('', { ...filters, status: filters.status ?? ['up', 'offline', 'discovered'] })}`;
+  return `/topology${writeFilters('', { ...filters, status: filters.status ?? ANY_STATUS })}`;
 }
 
 /** Every node's next node on its way to the rest of the network (none for a root). */
@@ -189,14 +200,49 @@ export function uplinks(graph: GraphResponse, root: string | null, links: Array<
   return up;
 }
 
-/** Why a node is on the map: it matches; it links a match to the rest (faded);
- *  or only a highlighted route keeps it ("hidden by filter"). */
-export type Shown = 'match' | 'context' | 'route';
+/**
+ * Whether the filters (but `except`) leave a node on the map. A host needs one
+ * of its values in every set filter. The network devices are the map's
+ * skeleton: only a filter about devices hides one, that is a Role naming
+ * device roles, or a configuration finding (the Overview's links).
+ */
+function passes(n: GraphNode, filters: MapFilters, c: Context, except?: FilterId): boolean {
+  const chosen = (id: FilterId) => (id === except ? undefined : filters[id]);
+  const has = (id: FilterId) => {
+    const values = chosen(id);
+    return !values || valuesOf(id, n, c).some((v) => values.includes(v));
+  };
+  if (n.kind === 'device') {
+    const onlyHosts = chosen('role')?.every((role) => role === 'host');
+    return (onlyHosts || has('role')) && has('finding');
+  }
+  return (chosen('status') || except === 'status' || !isOfflineHost(n, c.liveness)) && GROUPS.every((g) => has(g.id));
+}
+
+/** Per filter and value, how many of its nodes the other filters leave on the map. */
+export function shownCounts(
+  graph: GraphResponse,
+  filters: MapFilters,
+  liveness: LivenessResponse | null | undefined
+): Record<FilterId, Record<string, number>> {
+  const context = { liveness, wireless: wirelessHosts(graph) };
+  const out = {} as Record<FilterId, Record<string, number>>;
+  for (const { id } of GROUPS) {
+    out[id] = {};
+    for (const n of graph.nodes)
+      if (passes(n, filters, context, id)) for (const v of valuesOf(id, n, context)) out[id][v] = (out[id][v] || 0) + 1;
+  }
+  return out;
+}
+
+/** Why a node is on the map: the filters leave it there; it is a device off
+ *  the chosen VLANs (faded); or only a highlighted route keeps it ("hidden by filter"). */
+export type Shown = 'match' | 'faded' | 'route';
 
 /**
- * The nodes left on the map. A node matches when every set filter has one of
- * its values. The devices between a match and the rest of the network stay,
- * so nothing floats alone, and so does every node of a highlighted route.
+ * The nodes left on the map (see `passes`), with every node of a highlighted
+ * route. With a VLAN chosen, the devices none of its hosts reach the network
+ * through fade.
  */
 export function shownNodes(
   graph: GraphResponse,
@@ -207,19 +253,15 @@ export function shownNodes(
   revealed: Set<string>
 ): Map<string, Shown> {
   const context = { liveness, wireless: wirelessHosts(graph) };
-  const set = GROUPS.map((g) => g.id).filter((id) => filters[id]);
-  const matches = (n: GraphNode) =>
-    revealed.has(n.node_id) ||
-    ((filters.status || !isOfflineHost(n, liveness)) &&
-      set.every((id) => VALUES[id](n, context).some((v) => filters[id]!.includes(v))));
+  const carrying = new Set<string>();
+  for (const n of graph.nodes)
+    if (filters.vlan && valuesOf('vlan', n, context).some((v) => filters.vlan!.includes(v)))
+      for (let at = up.get(n.node_id); at && !carrying.has(at); at = up.get(at)) carrying.add(at);
   const out = new Map<string, Shown>();
-  for (const n of graph.nodes) if (matches(n)) out.set(n.node_id, 'match');
+  for (const n of graph.nodes) {
+    if (!revealed.has(n.node_id) && !passes(n, filters, context)) continue;
+    out.set(n.node_id, filters.vlan && n.kind === 'device' && !carrying.has(n.node_id) ? 'faded' : 'match');
+  }
   for (const id of route) if (!out.has(id)) out.set(id, 'route');
-  // only a filter that leaves devices out needs them brought back
-  if (set.length || revealed.size)
-    for (const [id, why] of [...out])
-      if (why === 'match')
-        for (let at = up.get(id); at && (!out.has(at) || out.get(at) === 'route'); at = up.get(at))
-          if (!out.has(at)) out.set(at, 'context');
   return out;
 }

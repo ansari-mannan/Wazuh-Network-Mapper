@@ -1,5 +1,5 @@
 import { GraphResponse } from '../../common';
-import { filterGroups, MapFilters, mapUrl, readFilters, shownNodes, statusOf, toggled, uplinks, writeFilters } from './mapFilters';
+import { filterGroups, MapFilters, mapUrl, readFilters, shownCounts, shownNodes, statusOf, toggled, uplinks, writeFilters } from './mapFilters';
 
 const host = (id: string, extra: Record<string, unknown> = {}): any => ({ node_id: id, kind: 'endpoint', role: 'host', status: 'active', agent_id: '1', ...extra });
 const device = (id: string, role: string, extra: Record<string, unknown> = {}): any => ({ node_id: id, kind: 'device', role, status: 'online', os: { family: 'network' }, ...extra });
@@ -30,6 +30,8 @@ const show = (filters: MapFilters, route: string[] = [], revealed: string[] = []
   shownNodes(graph, filters, null, up, new Set(route), new Set(revealed));
 const matched = (filters: MapFilters) => [...show(filters)].filter(([, why]) => why === 'match').map(([id]) => id);
 const ANY = ['up', 'offline', 'discovered'];
+const DEVICES = ['fw', 'core', 'acc', 'ap'];
+const matchedHosts = (filters: MapFilters) => matched(filters).filter((id) => !DEVICES.includes(id));
 
 describe('filters', () => {
   it('offers the values of the graph, with counts', () => {
@@ -44,40 +46,67 @@ describe('filters', () => {
 
   it('by default leaves out only the offline hosts, never a device', () => {
     expect(matched({})).toEqual(['fw', 'core', 'acc', 'ap', 'win', 'mac', 'lone']);
-    expect([...show({}).values()]).not.toContain('context');
   });
 
   it.each([
-    [{ vlan: ['20', '80'] }, ['win', 'mac']],
-    [{ device: ['network'] }, ['fw', 'core', 'acc', 'ap']],
     [{ device: ['pc'] }, ['win', 'mac', 'lone']],
+    [{ conn: ['wired'] }, ['win', 'lone']],
     [{ conn: ['wireless'] }, ['mac']],
-    [{ role: ['router', 'access-point'] }, ['fw', 'ap']],
     [{ os: ['windows', 'macos'] }, ['win', 'mac']],
     [{ os: ['unknown'] }, ['lone']],
-    [{ status: ['offline'] }, ['ap', 'lin']],
+    [{ status: ['offline'] }, ['lin']],
     [{ status: ['discovered'] }, ['mac', 'lone']],
-    [{ tier: ['p0', 'p1'] }, ['core', 'win']],
+    [{ tier: ['p0', 'p1'] }, ['win']],
     [{ tier: ['unassessed'], status: ANY }, ['lin']],
     [{ agent: ['managed'], status: ANY }, ['win', 'lin']],
     [{ state: ['stale'] }, ['lone']],
-    [{ finding: ['high'] }, ['core']],
+    [{ role: ['host'] }, ['win', 'mac', 'lone']],
     [{ vlan: ['20'], os: ['linux'] }, []],
-  ] as Array<[MapFilters, string[]]>)('%j', (filters, ids) => expect(matched(filters)).toEqual(ids));
+  ] as Array<[MapFilters, string[]]>)('%j is about hosts: every device stays', (filters, ids) => {
+    const shown = show(filters);
+    expect(matchedHosts(filters)).toEqual(ids);
+    expect(DEVICES.every((id) => shown.has(id))).toBe(true);
+    if (!filters.vlan) expect([...shown.values()]).not.toContain('faded');
+  });
 
-  it('keeps the devices that link a match to the rest, as context', () => {
-    expect(Object.fromEntries(show({ vlan: ['20'] }))).toEqual({ win: 'match', acc: 'context', core: 'context', fw: 'context' });
+  it.each([
+    [{ device: ['network'] }, DEVICES],
+    [{ device: ['network'], status: ANY, os: ['windows'] }, DEVICES],
+    [{ role: ['l2-switch'] }, ['acc']],
+    [{ role: ['router', 'access-point'] }, ['fw', 'ap']],
+    [{ role: ['l2-switch', 'host'] }, ['acc', 'win', 'mac', 'lone']],
+    [{ finding: ['high'] }, ['core']],
+  ] as Array<[MapFilters, string[]]>)('%j is about devices', (filters, ids) => expect(matched(filters)).toEqual(ids));
+
+  it('a VLAN fades the devices none of its hosts is behind', () => {
+    expect(Object.fromEntries(show({ vlan: ['20'] }))).toEqual({ win: 'match', acc: 'match', core: 'match', fw: 'match', ap: 'faded' });
+    expect(show({ vlan: ['20', '80'] }).get('ap')).toBe('match');
+  });
+
+  it('counts how many of each value the other filters leave', () => {
+    const counts = (filters: MapFilters) => shownCounts(graph, filters, null);
+    expect(counts({}).device).toEqual({ network: 4, pc: 3 }); // of 4 hosts, one is offline
+    expect(counts({}).status).toEqual({ up: 1, offline: 1, discovered: 2 }); // its own choice does not count
+    expect(counts({ status: ANY }).device.pc).toBe(4);
+    expect(counts({ vlan: ['20'] }).os).toEqual({ windows: 1 });
+  });
+
+  it('an offline Wi-Fi client is still Wireless', () => {
+    const offline = { ...graph, nodes: graph.nodes.map((n) => (n.node_id === 'mac' ? { ...n, agent_id: '9', status: 'disconnected' } : n)) } as GraphResponse;
+    const wireless = filterGroups(offline, null).find((g) => g.id === 'conn')!.options.find((o) => o.value === 'wireless');
+    expect(wireless!.count).toBe(1);
+    expect(shownCounts(offline, {}, null).conn.wireless).toBeUndefined();
+    const seen = (filters: MapFilters) => shownNodes(offline, filters, null, up, new Set(), new Set()).has('mac');
+    expect([seen({ conn: ['wireless'] }), seen({ conn: ['wireless'], status: ANY })]).toEqual([false, true]);
   });
 
   it('keeps a route whatever the filters, and says it is only the route', () => {
-    const shown = show({ vlan: ['20'] }, ['mac', 'ap', 'core']);
-    expect(['mac', 'ap', 'core'].map((id) => shown.get(id))).toEqual(['route', 'route', 'route']);
-    expect(shown.get('fw')).toBe('context'); // past the route's own nodes
+    const shown = show({ role: ['l3-switch'] }, ['mac', 'ap', 'core']);
+    expect(['mac', 'ap', 'core'].map((id) => shown.get(id))).toEqual(['route', 'route', 'match']);
   });
 
-  it('shows a revealed node, linked', () => {
+  it('shows a revealed node', () => {
     expect(show({ os: ['windows'] }, [], ['mac']).get('mac')).toBe('match');
-    expect(show({ os: ['windows'] }, [], ['mac']).get('ap')).toBe('context');
   });
 
   it('takes the status from liveness when it is on', () => {
@@ -111,6 +140,7 @@ describe('filters in the URL', () => {
     expect(toggled({}, 'status', 'offline')).toEqual({ status: ['up', 'discovered', 'offline'] });
     expect(toggled({ status: ['up', 'discovered', 'offline'] }, 'status', 'offline')).toEqual({});
     expect(toggled({ vlan: ['20'] }, 'vlan', '20')).toEqual({});
+    expect(toggled({ status: ['up'] }, 'status', 'up')).toEqual({ status: ANY }); // none ticked: no filter
   });
 
   it('links to the map with offline hosts included', () => {

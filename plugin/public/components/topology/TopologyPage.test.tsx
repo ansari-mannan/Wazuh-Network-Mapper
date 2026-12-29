@@ -160,42 +160,75 @@ const check = (id: string) => act(() => {
 const links = () => mockFlow.edges.map((e: any) => [e.source, e.target].sort().join('-')).sort();
 
 describe('filters', () => {
-  it('shows today\'s map by default: offline hosts left out, no chips', async () => {
+  it('leaves offline hosts out by default, as a filter to see and remove', async () => {
     await open();
     expect(ids()).toEqual(['acc', 'ap', 'core', 'pc1', 'phone']);
-    expect(q('vmFilterChips')).toBeNull();
-    expect(q('vmCounts')!.textContent).toBe('Showing 5 of 6');
+    expect(q('vmCounts')!.textContent).toBe('Showing 2 of 3 hosts · 3 devices');
     expect(q('vmFilter-tier')).toBeNull();
+    const ticked = (v: string) => (document.getElementById(`vmFilter-status-${v}`) as HTMLInputElement).checked;
+    expect(['up', 'offline', 'discovered'].map(ticked)).toEqual([true, false, true]);
+    expect(q('vmFilter-device')!.textContent).toContain('PCs (3 · 2 shown)');
+    click(document.querySelector('[aria-label="Remove filter: Status: Up, Discovered"]'));
+    expect(ids()).toContain('pc2');
+    expect(q('vmCounts')!.textContent).toBe('Showing 3 of 3 hosts · 3 devices');
+    expect(q('vmFilter-device')!.textContent).toContain('PCs (3)');
+    expect(history.location.search).toBe('?status=up,offline,discovered');
+    expect(document.querySelector('[aria-label^="Remove filter"]')).toBeNull();
   });
 
-  it('a VLAN filter keeps the linking devices faded, hides other links and goes in the URL', async () => {
+  it('a VLAN filter fades the devices off it, hides other hosts and goes in the URL', async () => {
     await open();
     check('vmFilter-vlan-20');
     expect(history.location.search).toBe('?vlan=20');
-    expect(ids()).toEqual(['acc', 'core', 'pc1']);
-    expect([node('acc').className, node('core').className, node('pc1').className]).toEqual(['vmContext', 'vmContext', '']);
-    expect(links()).toEqual(['acc-core', 'acc-pc1']);
-    expect(q('vmCounts')!.textContent).toBe('Showing 1 of 6');
-    expect(q('vmFilters')!.textContent).toContain('Filters (1)');
+    expect(ids()).toEqual(['acc', 'ap', 'core', 'pc1']);
+    expect(['acc', 'core', 'pc1', 'ap'].map((id) => node(id).className)).toEqual(['', '', '', 'vmFaded']);
+    expect(links()).toEqual(['acc-core', 'acc-pc1', 'ap-core']);
+    expect(mockFlow.edges.find((e: any) => e.target === 'ap' || e.source === 'ap').style.opacity).toBe(0.55);
+    expect(q('vmCounts')!.textContent).toBe('Showing 1 of 3 hosts · 3 devices');
+    expect(q('vmFilters')!.textContent).toContain('Filters (2)');
+  });
+
+  it.each(['vmFilter-device-pc', 'vmFilter-conn-wired', 'vmFilter-os-windows'])('%s leaves every device as it was', async (id) => {
+    await open();
+    const look = () => ['core', 'acc', 'ap'].map((d) => [node(d).className, node(d).data]);
+    const before = look();
+    check(id);
+    expect(ids()).toContain('pc1');
+    expect(look()).toEqual(before);
+  });
+
+  it('Role: L2 switch hides the other devices', async () => {
+    await open();
+    check('vmFilter-role-l2-switch');
+    expect(ids()).toEqual(['acc']);
+  });
+
+  it('the Showing line ends the toolbar when it fits, else starts the chips', async () => {
+    await open(); // jsdom measures nothing: no room
+    expect(q('vmFilterChips')!.firstElementChild!.contains(q('vmCounts'))).toBe(true);
+    jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1600);
+    jest.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(100);
+    render();
+    expect(document.querySelectorAll('[data-test-subj="vmCounts"]')).toHaveLength(1);
+    expect(document.querySelector('.vmMapToolbar')!.lastElementChild!.contains(q('vmCounts'))).toBe(true);
   });
 
   it('reads the URL; chips remove one filter or all', async () => {
     await open('/topology?vlan=20,99&os=windows,beos&tier=p0');
     const chips = () => q('vmFilterChips')?.textContent;
-    expect(chips()).toBe('VLAN 20OS family: WindowsRisk tier: P0Clear all');
+    expect(chips()).toMatch(/devicesVLAN 20OS family: WindowsStatus: Up, DiscoveredRisk tier: P0Clear all$/);
     expect(q('vmFilter-tier')).not.toBeNull(); // in the panel once set
     click(document.querySelector('[aria-label="Remove filter: VLAN 20"]'));
     expect(history.location.search).toBe('?os=windows&tier=p0');
     click(q('vmClearFilters'));
-    expect(history.location.search).toBe('');
-    expect(chips()).toBeUndefined();
+    expect(history.location.search).toBe('?status=up,offline,discovered'); // nothing left out
+    expect(chips()).toBe('Showing 3 of 3 hosts · 3 devices');
   });
 
   it('Status takes over "Hide inactive hosts"', async () => {
     await open();
     check('vmFilter-status-offline');
     expect(ids()).toContain('pc2');
-    expect(q('vmFilterChips')!.textContent).toContain('offline included');
   });
 
   it('never runs the layout again', async () => {
@@ -217,14 +250,14 @@ describe('filters', () => {
     expect(links()).toHaveLength(4);
     click(q('vmClearHighlight'));
     expect(history.location.search).toBe('?vlan=20');
-    expect(ids()).toEqual(['acc', 'core', 'pc1']);
+    expect(ids()).toEqual(['acc', 'ap', 'core', 'pc1']);
   });
 
   it('counts what a VLAN box shows', async () => {
     window.localStorage.setItem('vulnmapper.map.vlanView', 'true');
     await open('/topology?vlan=20');
     expect(mockFlow.nodes.filter((n: any) => n.type === 'box').map((n: any) => [n.id, n.data.showing])).toEqual([
-      ['box:core', 2],
+      ['box:core', 3],
       ['box:vlan:20', 1],
     ]);
   });
@@ -278,7 +311,7 @@ describe('search', () => {
     type('172.20.30');
     expect(results()[0]).toContain('hidden by filter: show');
     click(document.querySelector('.vmMapSearch__result'));
-    expect(ids()).toEqual(['acc', 'core', 'pc1', 'pc2']);
+    expect(ids()).toEqual(['acc', 'ap', 'core', 'pc1', 'pc2']);
     expect(node('pc2').className).toBe('');
     expect(q('vmDrawer')!.textContent).toBe('pc2');
     expect(history.location.search).toBe('?os=windows');
@@ -331,7 +364,7 @@ describe('crowded switches', () => {
     expect(ids()).toEqual(['acc', 'ap', 'core', 'phone']);
     expect(bubbles()).toEqual([[15, '1 P0 · 3 P1']]);
     expect(links()).toContain('acc-bubble:acc');
-    expect(q('vmCounts')!.textContent).toBe('Showing 19 of 20');
+    expect(q('vmCounts')!.textContent).toBe('Showing 16 of 17 hosts · 3 devices');
     check('vmFilter-status-offline'); // lets one more in, chooses none
     expect(bubbles()).toEqual([[16, '1 P0 · 3 P1 · 1 offline']]);
   });
@@ -368,7 +401,7 @@ describe('crowded switches', () => {
     unmount();
     await open('/topology?vlan=40');
     expect(ids().filter((id: string) => id.startsWith('h'))).toHaveLength(7);
-    click(q('vmClearFilters'));
+    check('vmFilter-vlan-40');
     expect(bubbles()).toHaveLength(1);
     act(() => { Simulate.change(q('vmMapSearch')!, { target: { value: 'h13' } } as any); });
     const result = document.querySelector('.vmMapSearch__result')!;
@@ -421,7 +454,7 @@ describe('export', () => {
     const viewport = await run('png');
     expect(saved).toEqual(['ntm-map-2026-12-30.png']);
     expect(drawn!.footer).toContain('RiskP0P1P2P3Not assessedLinks');
-    expect(drawn!.footer).toMatch(/Scan .*2026.* · Filters: VLAN 20, OS family: Windows$/);
+    expect(drawn!.footer).toMatch(/Scan .*2026.* · Filters: VLAN 20, OS family: Windows, Status: Up, Discovered$/);
     expect(drawn!.options.width).toBe(8000); // 12 380 px of map, scaled to what a canvas can hold
     expect(viewport.children).toHaveLength(0); // cleaned up
     viewport.remove();
@@ -435,7 +468,7 @@ describe('export', () => {
     await open();
     await run('png');
     expect(root.textContent).toContain('The map could not be exported: no canvas');
-    expect(q('vmMapFooter')!.textContent).toContain('No filters');
+    expect(q('vmMapFooter')!.textContent).toContain('Filters: Status: Up, Discovered');
   });
 });
 
@@ -449,7 +482,7 @@ describe('Clear view', () => {
     click(q('vmReloadGraph'));
     expect(mockData.graph.reload).toHaveBeenCalledTimes(1);
     expect(q('vmMapCleared')).toBeNull();
-    expect(ids()).toEqual(['acc', 'core', 'pc1']); // the filters are as they were
+    expect(ids()).toEqual(['acc', 'ap', 'core', 'pc1']); // the filters are as they were
 
     click(q('vmClearView'));
     mockData.graph = { ...mockData.graph, graph: graph() }; // the file watcher picked up a new scan
@@ -460,7 +493,7 @@ describe('Clear view', () => {
 
 it('the toolbar runs in order', async () => {
   await open('/topology?vlan=20');
-  const wanted = ['vmMapSearch', 'vmVlanView', 'vmColourBy', 'vmFilters', 'vmReloadGraph', 'vmRearrange', 'vmClearView', 'vmExport', 'vmCounts'];
+  const wanted = ['vmMapSearch', 'vmVlanView', 'vmColourBy', 'vmFilters', 'vmReloadGraph', 'vmRearrange', 'vmClearView', 'vmExport'];
   const found = Array.from(document.querySelectorAll('.vmMapToolbar [data-test-subj]')).map((e) => e.getAttribute('data-test-subj'));
   expect(found.filter((s) => wanted.includes(s!))).toEqual(wanted);
 });
@@ -488,7 +521,7 @@ describe('a big network', () => {
     const run = jest.spyOn(layout, mode === 'tree' ? 'layoutGraph' : 'layoutVlan');
     await open();
     await flush();
-    expect(q('vmCounts')!.textContent).toBe('Showing 600 of 600');
+    expect(q('vmCounts')!.textContent).toBe('Showing 558 of 558 hosts · 42 devices');
     expect(mockFlow.nodes.filter((n: any) => n.type === 'bubble').length).toBeGreaterThanOrEqual(40);
     expect(run).toHaveBeenCalledTimes(1);
     check('vmFilter-vlan-20'); // opens the bubbles it chooses from

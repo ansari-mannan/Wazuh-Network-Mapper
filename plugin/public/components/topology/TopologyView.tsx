@@ -459,6 +459,17 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
     const toggleHosts = useRef(onToggleHosts);
     toggleHosts.current = onToggleHosts;
 
+    // Offline hosts stand past the tree's right edge: once a filter lets them in
+    // or out, fit the map again (after React Flow has measured the new nodes).
+    const offlineShown = [...offline].some((id) => !shown || shown.has(id));
+    const hadOffline = useRef(offlineShown);
+    useEffect(() => {
+      if (hadOffline.current === offlineShown || (focus ?? null) !== focused.current) return;
+      hadOffline.current = offlineShown;
+      const timer = window.setTimeout(() => instance.current?.fitView({ duration: 300 }), 100);
+      return () => window.clearTimeout(timer);
+    }, [offlineShown, focus]);
+
     // How each node left on the map looks. Spotlight one route (highlight.ts):
     // its nodes ringed and numbered in travel order, every node off it faded.
     // A filter never hides a route's nodes, only marks them. A box goes with
@@ -487,7 +498,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
         if (p.type !== 'device' || !why) continue;
         const className = [
           highlightClass(p.id, highlight, passThrough, marks),
-          why === 'context' && 'vmContext',
+          why === 'faded' && 'vmFaded',
           why === 'route' && 'vmFilteredOut',
           p.id === pulsing && 'vmPulse',
         ].filter(Boolean).join(' ');
@@ -538,9 +549,9 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
         // a link off the route fades; an old link without the walk lights
         // every edge between two lit nodes instead
         if (highlight && (arrows || !lit(e.source) || !lit(e.target))) return { ...e, style: { ...e.style, opacity: 0.12 } };
-        // a link to a device kept only to connect what the filters show
-        const faded = [e.source, e.target].some((id) => shown && shown.get(id) === 'context');
-        return faded ? { ...e, style: { ...e.style, opacity: 0.35 } } : e;
+        // a link of a device off the chosen VLANs
+        const faded = [e.source, e.target].some((id) => shown?.get(id) === 'faded');
+        return faded ? { ...e, style: { ...e.style, opacity: 0.55 } } : e;
       })
       .concat(loopEdges);
 

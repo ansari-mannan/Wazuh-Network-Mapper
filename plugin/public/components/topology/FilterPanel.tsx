@@ -13,7 +13,7 @@ import {
   EuiPanel,
   EuiTitle,
 } from '@elastic/eui';
-import { DEFAULT_STATUS, FilterGroup, MapFilters, toggled, withFilter } from '../../lib/mapFilters';
+import { ANY_STATUS, DEFAULT_STATUS, FilterGroup, FilterId, MapFilters, toggled, withFilter } from '../../lib/mapFilters';
 
 interface FilterProps {
   groups: FilterGroup[];
@@ -21,7 +21,12 @@ interface FilterProps {
   onChange: (next: MapFilters) => void;
 }
 
-export function FilterPanel({ groups, filters, onChange, over, onClose, children }: FilterProps & {
+/** "(9)", or "(9 · 4 shown)" when other filters hide some. */
+const countText = (count: number, shown: number) => (shown < count ? `(${count} · ${shown} shown)` : `(${count})`);
+
+export function FilterPanel({ groups, filters, counts, onChange, over, onClose, children }: FilterProps & {
+  /** per filter and value, how many the other filters leave on the map */
+  counts: Record<FilterId, Record<string, number>>;
   /** laid over the canvas (a narrow screen) */
   over: boolean;
   onClose: () => void;
@@ -53,7 +58,7 @@ export function FilterPanel({ groups, filters, onChange, over, onClose, children
                   compressed
                   label={
                     <>
-                      {o.label} <span className="vmFilterPanel__count">({o.count})</span>
+                      {o.label} <span className="vmFilterPanel__count">{countText(o.count, counts[g.id][o.value] || 0)}</span>
                     </>
                   }
                   checked={chosen.includes(o.value)}
@@ -69,12 +74,14 @@ export function FilterPanel({ groups, filters, onChange, over, onClose, children
   );
 }
 
-/** One entry per chosen value, e.g. "VLAN 20" or "OS family: Windows"; Status with every value is one "any". */
+/** One entry per chosen value, e.g. "VLAN 20" or "OS family: Windows"; one for Status, unless it shows every status. */
 export function activeFilters({ groups, filters }: Pick<FilterProps, 'groups' | 'filters'>) {
   return groups.flatMap((g) => {
-    const chosen = g.options.filter((o) => filters[g.id]?.includes(o.value));
-    if (g.id === 'status' && chosen.length === g.options.length) {
-      return [{ id: g.id, value: '*', text: 'Status: any, offline included', without: withFilter(filters, 'status', []) }];
+    const values = filters[g.id] ?? (g.id === 'status' ? DEFAULT_STATUS : []);
+    const chosen = g.options.filter((o) => values.includes(o.value));
+    if (g.id === 'status') {
+      const text = `Status: ${chosen.map((o) => o.label).join(', ')}`;
+      return chosen.length === g.options.length ? [] : [{ id: g.id, value: '*', text, without: withFilter(filters, 'status', ANY_STATUS) }];
     }
     return chosen.map((o) => ({
       id: g.id,
@@ -85,11 +92,13 @@ export function activeFilters({ groups, filters }: Pick<FilterProps, 'groups' | 
   });
 }
 
-export function FilterChips({ groups, filters, onChange }: FilterProps) {
+/** The chips, after `children` (the "Showing" line, when the toolbar has no room for it). */
+export function FilterChips({ groups, filters, onChange, children }: FilterProps & { children?: ReactNode }) {
   const active = activeFilters({ groups, filters });
-  if (!active.length) return null;
+  if (!active.length && !children) return null;
   return (
     <EuiFlexGroup gutterSize="xs" alignItems="center" wrap responsive={false} className="vmFilterChips" data-test-subj="vmFilterChips">
+      {children && <EuiFlexItem grow={false}>{children}</EuiFlexItem>}
       {active.map((f) => (
         <EuiFlexItem grow={false} key={`${f.id}-${f.value}`}>
           <EuiBadge
@@ -103,11 +112,13 @@ export function FilterChips({ groups, filters, onChange }: FilterProps) {
           </EuiBadge>
         </EuiFlexItem>
       ))}
-      <EuiFlexItem grow={false}>
-        <EuiButtonEmpty size="xs" onClick={() => onChange({})} data-test-subj="vmClearFilters">
-          Clear all
-        </EuiButtonEmpty>
-      </EuiFlexItem>
+      {active.length > 0 && (
+        <EuiFlexItem grow={false}>
+          <EuiButtonEmpty size="xs" onClick={() => onChange({ status: ANY_STATUS })} data-test-subj="vmClearFilters">
+            Clear all
+          </EuiButtonEmpty>
+        </EuiFlexItem>
+      )}
     </EuiFlexGroup>
   );
 }

@@ -126,8 +126,8 @@
   .react-flow__node.vmDim {
     opacity: 0.18;
   }
-  // a device kept only to connect what the filters show to the rest
-  .react-flow__node.vmContext .nodeWrap { opacity: 0.4; }
+  // with a VLAN chosen, a device none of its hosts is behind
+  .react-flow__node.vmFaded .nodeWrap { opacity: 0.55; }
   // a search result, just moved to
   .react-flow__node.vmPulse .node { animation: vmPulse 0.8s ease-out 3; }
   @media (prefers-reduced-motion: reduce) {
@@ -230,7 +230,9 @@
   to { box-shadow: 0 0 0 22px transparentize($euiColorPrimary, 1); }
 }
 
-// The toolbar: wraps, with the count at the right end of its last line.
+// The toolbar: wraps; the "Showing" line ends it, or starts the chips' row when
+// there is no room (TopologyPage).
+.vmShowing { white-space: nowrap; }
 .vmMapToolbar .euiFlexItem { flex: none; }
 .vmMapToolbar .vmMapToolbar__count { margin-left: auto; }
 
@@ -258,7 +260,7 @@
 }
 @keyframes vmSlideIn { from { transform: translateX(-100%); } }
 @media (prefers-reduced-motion: reduce) { .vmFilterPanel--over { animation: none; } }
-.vmFilterPanel__count { color: $euiTextSubduedColor; }
+.vmFilterPanel__count { color: $euiTextSubduedColor; white-space: nowrap; }
 .vmFilterPanel fieldset { margin-bottom: $euiSizeM; }
 
 .vmMapFooter p { margin-top: $euiSizeS; font-size: 13px; color: $euiTextColor; }

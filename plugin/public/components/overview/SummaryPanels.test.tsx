@@ -1,7 +1,7 @@
 /**
  * @jest-environment jsdom
  */
-// Every count of the Overview opens the map on exactly the nodes it counts.
+// Every count of the Overview opens the map on the nodes it counts.
 import React from 'react';
 import ReactDOM from 'react-dom';
 import { act } from 'react-dom/test-utils';
@@ -45,9 +45,15 @@ it.each([
   expect(mockPushed.pop()).toBe(url);
 
   const shown = shownNodes(graph, readFilters(url.split('?')[1], groups), null, new Map(), new Set(), new Set());
-  // a finding count is of findings, not of the devices that have them
-  if (url.includes('finding')) expect(shown.size).toBeGreaterThan(0);
-  else expect(shown.size).toBe(Number(link.textContent));
+  const count = (kind: string) => graph.nodes.filter((n) => n.kind === kind && shown.has(n.node_id)).length;
+  // a finding count is of findings, not of the devices that have them; a tier's
+  // is of hosts and devices, and the map narrows only the hosts
+  if (url.includes('finding')) expect([count('device') > 0, count('endpoint')]).toEqual([true, 0]);
+  else if (url.includes('role')) expect(shown.size).toBe(Number(link.textContent));
+  else {
+    expect(count('device')).toBe(5);
+    if (!url.includes('tier')) expect(count('endpoint')).toBe(Number(link.textContent));
+  }
 });
 
 it('a count of none is no link', () => {

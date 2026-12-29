@@ -119,8 +119,13 @@ report: it only changes what the map shows.
   status; the Overview's links add risk tier, Wazuh agent, endpoint status and
   configuration finding. They are kept in the URL
   (`/topology?vlan=20,30&os=windows&status=up`; values the graph does not have
-  are ignored). The devices that link a match to the rest stay, faded, and
-  "Showing X of Y" does not count them. An attack route always shows in full,
+  are ignored). They choose hosts: the network
+  devices stay as the map's skeleton, and only the Role filter, "Network
+  devices" chosen alone (which hides the hosts) and the Overview's
+  configuration findings say otherwise. With a VLAN chosen, the devices none of its
+  hosts is behind fade. Offline hosts are left out by the chip "Status: Up,
+  Discovered"; its ✕ brings them back. "PCs (9 · 4 shown)" means other filters
+  hide five. An attack route always shows in full,
   its filtered-out nodes marked "hidden by filter".
 - **Search** ("/"): name, IP, MAC in any notation, or node id. It also finds
   hosts a filter or a bubble hides, and brings the chosen one back until the

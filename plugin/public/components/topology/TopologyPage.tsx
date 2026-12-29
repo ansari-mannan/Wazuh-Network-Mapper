@@ -20,7 +20,7 @@ import { useLiveness } from '../../lib/liveness';
 import { useServices } from '../../lib/services';
 import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
 import { plural } from '../../lib/deviceCveText';
-import { DEFAULT_STATUS, filterGroups, MapFilters, readFilters, shownNodes, uplinks, writeFilters } from '../../lib/mapFilters';
+import { DEFAULT_STATUS, filterGroups, MapFilters, readFilters, shownCounts, shownNodes, uplinks, writeFilters } from '../../lib/mapFilters';
 import { ROUTE_DASH, TopologyView, TopologyViewHandle } from './TopologyView';
 import { RouteEntry } from './highlight';
 import { graphColors } from '../../lib/theme';
@@ -40,7 +40,7 @@ import { NoScanYet } from '../layout/NoScanYet';
 
 // Counts line, all from the loaded graph. "Unparented" = endpoints the scanner
 // could not attach to a switch port (parent_id null).
-function counts(graph: GraphResponse) {
+function summary(graph: GraphResponse) {
   const devices = graph.nodes.filter((n) => n.kind === 'device').length;
   const endpoints = graph.nodes.filter((n) => n.kind === 'endpoint');
   return [
@@ -87,6 +87,32 @@ function useWindowWidth() {
 // The query parameters of "Show on map" (Attack paths).
 const ROUTE_PARAMS = ['highlight', 'pass', 'route', 'entry', 'entryVlan', 'ports'];
 
+// Whether the toolbar has room for the "Showing" line on its one line, measured
+// after every render and when the toolbar's width changes (window, side menu).
+const SHOWING_WIDTH = 240;
+const TOOLBAR_GAP = 8;
+
+function useToolbarRoom() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(false);
+  const update = () => {
+    const items = Array.from(ref.current?.querySelectorAll<HTMLElement>('.vmMapToolbar > .euiFlexItem') || []);
+    const used = items
+      .filter((el) => !el.classList.contains('vmMapToolbar__count'))
+      .reduce((sum, el) => sum + el.offsetWidth + TOOLBAR_GAP, 0);
+    setRoom((ref.current?.clientWidth || 0) - used >= SHOWING_WIDTH);
+  };
+  useLayoutEffect(update);
+  useEffect(() => {
+    const Observer = (window as any).ResizeObserver; // not in this TypeScript's DOM types
+    if (!ref.current || !Observer) return;
+    const observer = new Observer(update);
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+  return { ref, room };
+}
+
 export function TopologyPage() {
   const { graph, loading, error, noGraph, reload } = useGraph();
   const { liveness } = useLiveness();
@@ -123,6 +149,7 @@ export function TopologyPage() {
   });
   const [confirmArrange, setConfirmArrange] = useState(false);
   const { ref, height } = useFillHeight();
+  const { ref: toolbar, room } = useToolbarRoom();
   const selected = graph?.nodes.find((n) => n.node_id === selectedId) || null;
 
   // Offline hosts (the shared rule) are filtered out until Status includes them.
@@ -149,7 +176,17 @@ export function TopologyPage() {
     () => (graph ? shownNodes(graph, filters, liveness, up, onRoute, revealed) : new Map()),
     [graph, filters, liveness, up, onRoute, revealed]
   );
-  const matches = [...shown.values()].filter((why) => why === 'match').length;
+  const counts = useMemo(() => graph && shownCounts(graph, filters, liveness), [graph, filters, liveness]);
+  const hosts = graph?.nodes.filter((n) => n.kind === 'endpoint') || [];
+  const onMap = (n: GraphNode) => shown.has(n.node_id) && shown.get(n.node_id) !== 'route';
+  const devicesShown = graph?.nodes.filter((n) => n.kind === 'device' && onMap(n)).length || 0;
+  const showing = graph && !cleared && (
+    <EuiText size="s" color="subdued" className="vmShowing" data-test-subj="vmCounts">
+      <p title={summary(graph)}>
+        Showing {hosts.filter(onMap).length} of {plural(hosts.length, 'host')} · {plural(devicesShown, 'device')}
+      </p>
+    </EuiText>
+  );
   // the drawer of a node that leaves the map closes
   useEffect(() => {
     if (selectedId && !shown.has(selectedId)) setSelectedId(null);
@@ -218,6 +255,7 @@ export function TopologyPage() {
 
   return (
     <>
+      <div ref={toolbar}>
       <EuiFlexGroup alignItems="center" gutterSize="s" className="vmMapToolbar" responsive={false} wrap>
         <EuiFlexItem grow={false}>
           <SearchBox
@@ -323,18 +361,17 @@ export function TopologyPage() {
             </EuiButton>
           </EuiFlexItem>
         )}
-        <EuiFlexItem className="vmMapToolbar__count">
-          {graph && !cleared && (
-            <EuiText size="s" color="subdued" data-test-subj="vmCounts">
-              <p title={counts(graph)}>
-                Showing {matches} of {graph.nodes.length}
-              </p>
-            </EuiText>
-          )}
-        </EuiFlexItem>
+        {room && showing && (
+          <EuiFlexItem grow={false} className="vmMapToolbar__count">
+            {showing}
+          </EuiFlexItem>
+        )}
       </EuiFlexGroup>
+      </div>
       <div style={{ height: 8 }} />
-      <FilterChips groups={groups} filters={filters} onChange={setFilters} />
+      <FilterChips groups={groups} filters={filters} onChange={setFilters}>
+        {!room && showing}
+      </FilterChips>
       {routeKey && (
         <>
           <EuiText size="xs" color="subdued" data-test-subj="vmRouteLegend">
@@ -359,7 +396,7 @@ export function TopologyPage() {
         ) : graph ? (
           <div className="vmMapBody">
             {panelShown && (
-              <FilterPanel groups={groups} filters={filters} onChange={setFilters} over={narrow} onClose={() => setPanel(false)}>
+              <FilterPanel groups={groups} filters={filters} counts={counts!} onChange={setFilters} over={narrow} onClose={() => setPanel(false)}>
                 <MapLegend colourBy={colourBy} graph={graph} />
               </FilterPanel>
             )}
