@@ -144,7 +144,9 @@ report: it only changes what the map shows.
 - **Clear view** empties the canvas until Reload or a new scan.
 - **Export** saves everything the map shows, with the legend, scan time and
   filters, as `ntm-map-<scan date>.png` or `.svg`. A very large map is scaled
-  down to 8000 px in a PNG; the SVG is not.
+  down to 8000 px in a PNG; the SVG is not. **JSON** saves the visible nodes
+  (with their `position` in the current view) and links, the `filters`,
+  `colour_by`, `view` and `scan_time`; a bubble lists its visible `hosts`.
 
 ## The device drawer
 

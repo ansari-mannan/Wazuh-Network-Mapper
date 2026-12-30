@@ -16,7 +16,7 @@ import ReactFlow, {
   ReactFlowInstance,
   useNodesState,
 } from 'react-flow-renderer';
-import { GraphResponse, LivenessResponse } from '../../../common';
+import { GraphNode, GraphResponse, LivenessResponse } from '../../../common';
 import { bubbleColour, ColourBy, nodeColour } from './colourBy';
 import { MapOverview } from './MapOverview';
 import { exportMap, ImageKind } from './exportMap';
@@ -209,11 +209,18 @@ function orientForDrawing(
   return { source: e.source, target: e.target };
 }
 
+type Position = { x: number; y: number };
+/** A node of the graph, or the bubble that stands for a crowded switch's hosts. */
+export type ShownNode = (GraphNode | { node_id: string; kind: 'bubble'; switch: string; hosts: string[] }) & { position: Position };
+export type ShownLink = Pick<LayoutEdge, 'source' | 'target' | 'type' | 'confidence'> & { local_port?: string; remote_port?: string };
+
 export interface TopologyViewHandle {
   /** whether the user has dragged anything in this view */
   hasMoved: () => boolean;
   /** save what the canvas shows, with `footer` under it, as an image file */
   exportImage: (kind: ImageKind, footer: HTMLElement, name: string) => Promise<void>;
+  /** the nodes and links on the canvas, each node with its position there */
+  shownGraph: () => { nodes: ShownNode[]; links: ShownLink[] };
   /** forget this view's dragged positions: every node back on its computed place, refitted */
   resetLayout: () => void;
 }
@@ -321,7 +328,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
     const marks = useMemo(() => (walk.length ? routeMarks(walk) : null), [walk]);
     const { base, error } = useBaseLayout(graph, mode, offline, crowded);
     const placed = useMemo(() => base?.place(expanded, offline) ?? [], [base, expanded, offline]);
-    const { layoutNodes, edges } = useMemo(() => {
+    const { layoutNodes, laidEdges, edges } = useMemo(() => {
       // placement.ts says where everything stands and which links there are
       // (incl. dashed "inferred" ones). We only translate its output into React
       // Flow styling here; a node in a box is positioned relative to the box.
@@ -382,7 +389,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
         };
       });
 
-      return { layoutNodes: rfNodes, edges: rfEdges };
+      return { layoutNodes: rfNodes, laidEdges, edges: rfEdges };
     }, [graph, placed, base]);
     const arrows = useMemo(() => (walk.length ? routeArrows(walk, edges) : null), [walk, edges]);
     // The spare ports a route enters by, on its first switch: display only, so
@@ -416,6 +423,34 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
         if (viewport && instance.current) {
           await exportMap(viewport, instance.current.getNodes(), footer, themeVars.euiPageBackgroundColor, kind, name);
         }
+      },
+      shownGraph: () => {
+        if (!base) throw new Error('it is still being laid out');
+        const at = new Map(nodes.map((n) => [n.id, n]));
+        const position = (id: string): Position => {
+          const n = at.get(id)!;
+          const box = n.parentNode ? position(n.parentNode) : { x: 0, y: 0 }; // a boxed node's is relative to its box
+          return { x: box.x + n.position.x, y: box.y + n.position.y };
+        };
+        return {
+          nodes: placed.filter((p) => p.type !== 'box' && looks.has(p.id)).map((p) => ({
+            ...(p.node ?? {
+              node_id: p.id,
+              kind: 'bubble' as const,
+              switch: p.switchId!,
+              hosts: p.hosts!.map((h) => h.node_id).filter((id) => !shown || shown.has(id)),
+            }),
+            position: position(p.id),
+          })),
+          links: laidEdges.filter((e) => looks.has(e.source) && looks.has(e.target)).map((e) => ({
+            source: e.source,
+            target: e.target,
+            type: e.type,
+            confidence: e.confidence,
+            local_port: e.label,
+            remote_port: e.remotePort,
+          })),
+        };
       },
       resetLayout: () => {
         moved.clear();

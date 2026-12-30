@@ -13,7 +13,7 @@ const MARGIN = 48;
 const FOOTER_GAP = 24;
 const MIN_WIDTH = 640;
 
-export function exportName(scanTime: string | null | undefined, kind: ImageKind): string {
+export function exportName(scanTime: string | null | undefined, kind: ImageKind | 'json'): string {
   return `ntm-map-${scanTime?.slice(0, 10) || 'unknown'}.${kind}`;
 }
 

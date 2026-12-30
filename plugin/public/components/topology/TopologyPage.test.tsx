@@ -491,6 +491,61 @@ describe('export', () => {
     expect(drawn!.options.width).toBe(12380);
   });
 
+  const runJson = async () => {
+    const parts: any[] = [];
+    const Real = global.Blob;
+    (global as any).Blob = function (p: any[]) { parts.push(...p); };
+    try {
+      click(q('vmExport'));
+      click(q('vmExport-json'));
+      await flush();
+    } finally {
+      global.Blob = Real;
+    }
+    return JSON.parse(parts[0]);
+  };
+
+  it('JSON holds only the visible nodes and links, where they stand, and the URL\'s filters', async () => {
+    await open('/topology?vlan=20&os=windows');
+    drag('pc1', 7, 9);
+    const doc = await runJson();
+    expect(saved).toEqual(['ntm-map-2026-12-30.json']);
+    expect(doc.nodes.map((n: any) => n.node_id).sort()).toEqual(ids());
+    expect(ids()).toEqual(['acc', 'ap', 'core', 'pc1']);
+    expect(doc.nodes.find((n: any) => n.node_id === 'pc1')).toMatchObject({ ip: '172.20.20.5', node_tier: 'P0', position: { x: 7, y: 9 } });
+    expect(doc.links.map((l: any) => `${l.source}-${l.target}`).sort()).toEqual(['core-acc', 'core-ap', 'pc1-acc']);
+    expect(JSON.stringify(doc)).not.toMatch(/pc2|phone/);
+    expect(doc.filters).toEqual({ vlan: ['20'], os: ['windows'], status: ['up', 'discovered'] });
+    expect([doc.scan_time, doc.view, doc.colour_by]).toEqual(['2026-12-30T09:00:00+00:00', 'tree', 'risk']);
+  });
+
+  it('JSON takes the status in the URL, and places VLAN view nodes on the canvas, not in their box', async () => {
+    window.localStorage.setItem('vulnmapper.map.vlanView', 'true');
+    await open('/topology?status=offline');
+    const doc = await runJson();
+    expect([doc.view, doc.filters]).toEqual(['vlan', { status: ['offline'] }]);
+    const box = node(node('pc2').parentNode).position;
+    const { x, y } = node('pc2').position;
+    expect(doc.nodes.find((n: any) => n.node_id === 'pc2').position).toEqual({ x: box.x + x, y: box.y + y });
+    expect(doc.nodes.some((n: any) => n.node_id.startsWith('box:'))).toBe(false);
+  });
+
+  it('JSON lists a bubble with only its visible hosts', async () => {
+    const g = graph();
+    for (let i = 0; i < 14; i++) {
+      g.nodes.push(host(`h${i}`, i === 0 ? { agent_id: '9', status: 'disconnected' } : {}));
+      g.edges.push(link(`h${i}`, 'ap'));
+    }
+    mockData.graph.graph = g;
+    await open();
+    const doc = await runJson();
+    const bubble = doc.nodes.find((n: any) => n.kind === 'bubble');
+    expect(bubble).toMatchObject({ node_id: 'bubble:ap', switch: 'ap' });
+    expect(bubble.hosts).toHaveLength(14); // phone and 13 of the 14
+    expect(bubble.hosts).not.toContain('h0');
+    expect(doc.links).toContainEqual(expect.objectContaining({ source: 'bubble:ap', target: 'ap' }));
+  });
+
   it('says so when it fails', async () => {
     mockImage.toBlob.mockRejectedValue(new Error('no canvas'));
     await open();

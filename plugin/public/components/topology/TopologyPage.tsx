@@ -16,6 +16,7 @@ import {
 } from '@elastic/eui';
 import { GraphNode, GraphResponse } from '../../../common';
 import { useGraph } from '../../lib/graph';
+import { downloadBlob } from '../../lib/download';
 import { useLiveness } from '../../lib/liveness';
 import { useServices } from '../../lib/services';
 import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
@@ -247,10 +248,19 @@ export function TopologyPage() {
   const footer = useRef<HTMLDivElement>(null);
   const [exportError, setExportError] = useState<string | null>(null);
   const active = activeFilters({ groups, filters });
-  const exportImage = async (kind: ImageKind) => {
+  const exportAs = async (kind: ImageKind | 'json') => {
     setExportError(null);
     try {
-      await view.current!.exportImage(kind, footer.current!, exportName(graph!.metadata?.scan_time, kind));
+      const name = exportName(graph!.metadata?.scan_time, kind);
+      if (kind !== 'json') return await view.current!.exportImage(kind, footer.current!, name);
+      const doc = {
+        scan_time: graph!.metadata?.scan_time ?? null,
+        view: mode,
+        colour_by: colourBy,
+        filters: { status: DEFAULT_STATUS, ...filters },
+        ...view.current!.shownGraph(),
+      };
+      downloadBlob(new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }), name);
     } catch (e) {
       setExportError(e?.message || String(e));
     }
@@ -359,9 +369,10 @@ export function TopologyPage() {
             formats={[
               { id: 'png', label: 'PNG' },
               { id: 'svg', label: 'SVG' },
+              { id: 'json', label: 'JSON' },
             ]}
             disabled={!graph || cleared}
-            onExport={exportImage}
+            onExport={exportAs}
           />
         </EuiFlexItem>
         {highlightKey && (
