@@ -184,6 +184,28 @@ describe('filters', () => {
     expect(document.querySelector('[aria-label^="Remove filter"]')).toBeNull();
   });
 
+  // the lab's CYFOR-1 and Laptop-1: agents that are gone, with no link, which the tree stands at its top right
+  it.each([['off', null], ['not sure', { enabled: true, nodes: { cyfor: { state: 'unknown' }, laptop: { state: 'unknown' } } }]])(
+    'hides unlinked inactive agents until the Status chip is removed, liveness %s', async (_, liveness) => {
+      mockData.liveness = liveness;
+      const g = graph();
+      g.nodes.push(
+        host('cyfor', { hostname: 'CYFOR-1', agent_id: '004', status: 'disconnected' }),
+        host('laptop', { hostname: 'Laptop-1', agent_id: '006', status: 'never_connected' })
+      );
+      mockData.graph.graph = g;
+      await open();
+      expect(ids()).toEqual(['acc', 'ap', 'core', 'pc1', 'phone']);
+      expect(q('vmCounts')!.textContent).toBe('Showing 2 of 5 hosts and 3 devices');
+      expect(q('vmFilter-status')!.textContent).toContain('Offline (3)');
+      expect(q('vmFilter-device')!.textContent).toContain('PCs (5, 2 shown)');
+      click(document.querySelector('[aria-label="Remove filter: Status: Up, Discovered"]'));
+      expect(ids()).toEqual(['acc', 'ap', 'core', 'cyfor', 'laptop', 'pc1', 'pc2', 'phone']);
+      expect(q('vmCounts')!.textContent).toBe('Showing 5 of 5 hosts and 3 devices');
+      expect(q('vmFilter-device')!.textContent).toContain('PCs (5)');
+    }
+  );
+
   it('a VLAN filter fades the devices off it, hides other hosts and goes in the URL', async () => {
     await open();
     check('vmFilter-vlan-20');
