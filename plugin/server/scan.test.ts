@@ -25,9 +25,9 @@ import {
   stopBackgroundScan,
 } from './scan';
 
-const OUT = { vulns: '/tmp/v.json', paths: '/tmp/p.json', targets: '/data/targets.json' };
+const OUT = { vulns: '/tmp/v.json', paths: '/tmp/p.json', targets: '/data/targets.json', placements: '/data/placements.json' };
 // the arguments every scan gets
-const BASE = ['--vulns-out', '/tmp/v.json', '--paths-out', '/tmp/p.json', '--targets', '/data/targets.json', '--records-in-background'];
+const BASE = ['--vulns-out', '/tmp/v.json', '--paths-out', '/tmp/p.json', '--targets', '/data/targets.json', '--placements', '/data/placements.json', '--records-in-background'];
 
 describe('scanArgs', () => {
   it('runs every stage and no probe by default', () => {

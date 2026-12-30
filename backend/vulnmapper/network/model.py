@@ -91,6 +91,8 @@ class Device:
     # {mac: ip} from the ARP table, and the device's own interface MACs, which
     # keep its SVI and gateway MACs from turning into hosts.
     arp: dict = field(default_factory=dict)
+    # its own addresses, "172.20.10.254/24"
+    addresses: list = field(default_factory=list)
     own_macs: list = field(default_factory=list)
     # The platform string a neighbour's CDP table gave for this device.
     platform: Optional[str] = None
@@ -130,6 +132,8 @@ class Device:
             "arp": self.arp,
             "own_macs": self.own_macs,
         }
+        if self.addresses:
+            node["addresses"] = self.addresses
         if self.inferred_ports:
             node["inferred_ports"] = sorted(self.inferred_ports)
         if self.ports:

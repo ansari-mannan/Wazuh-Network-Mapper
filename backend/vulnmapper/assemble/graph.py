@@ -5,6 +5,7 @@ Runs right after the two inputs are read; every later stage works on its graph.
 
 from __future__ import annotations
 
+import ipaddress
 from collections import defaultdict, deque
 from datetime import datetime, timezone
 from typing import Optional
@@ -15,14 +16,18 @@ from ..network.roles import derive_role
 from ..schema import (
     CONF_FDB,
     CONF_LLDP,
+    CONF_NAT,
     CONF_SUBNET_FALLBACK,
     CONF_WIFI,
     DISCOVERY_SNMP_FDB,
     EDGE_ENDPOINT_LINK,
     EDGE_LLDP,
+    EDGE_NAT,
     KIND_DEVICE,
     KIND_ENDPOINT,
     ROLE_ACCESS_POINT,
+    UNPLACED_NOT_IN_TABLES,
+    UNPLACED_OUTSIDE,
     Edge,
     Node,
     canonical_mac,
@@ -121,12 +126,18 @@ class GraphAssembler:
       3. its /24 matches a device, for an endpoint that is online; else it stays
          unparented, with the reason.
 
+    A host the tables did not place then hangs off the node whose address the
+    manager sees it connect from, or the one the owner chose (``placements``):
+    a NAT link. What is left is marked "unplaced", with the reason.
+
     Hosts with no agent are added from the same evidence (LLDP announcements,
     forwarding tables, access point client lists), then every node gets a
     ``discovery_order`` and ``parent_id`` and the metadata is counted.
     """
 
-    def __init__(self, endpoints: list[dict], network_doc: dict) -> None:
+    def __init__(self, endpoints: list[dict], network_doc: dict,
+                 placements: Optional[dict] = None) -> None:
+        self.placements = placements or {}
         self.endpoints = endpoints
         self.network_doc = network_doc
 
@@ -141,6 +152,8 @@ class GraphAssembler:
         self._add_lldp_end_hosts()
         self._add_table_hosts()
         self._place_wifi_clients()
+        self._place_behind_nat()
+        self._explain_unplaced()
         self._warn_hosts_on_agent_ips()
         self._stamp_vlans()
         return self._document()
@@ -475,6 +488,72 @@ class GraphAssembler:
                 if client.get("vlan") is not None:
                     node.wifi["vlan"] = client["vlan"]
 
+    def _own_addresses(self, node: Node) -> set:
+        raw = self.raw_by_chassis.get(node.chassis_id) or {}
+        return {node.ip} | {a.split("/")[0] for a in raw.get("addresses") or []}
+
+    def _place_behind_nat(self) -> None:
+        """Hosts behind another node's address. No switch sees such a host's
+        MAC, only that node's; a shared /24 (rung 3) is weaker evidence than
+        the address it connects from, the switches' tables are stronger."""
+        by_id = {n.node_id: n for n in self.device_nodes + self.endpoint_nodes + self._new_hosts}
+
+        def placed(node: Node) -> bool:
+            return node.kind == KIND_DEVICE or self.parent_of[node.node_id][0] is not None
+
+        def is_behind(node_id: Optional[str], other: str) -> bool:
+            while node_id is not None and node_id != other:
+                node_id = self.parent_of.get(node_id, _UNPLACED)[0]
+            return node_id == other
+
+        def attach(host: Node, through: Node, outside_ip: Optional[str], manual: bool) -> None:
+            self.parent_of[host.node_id] = (through.node_id, None, CONF_NAT)
+            self.unparented_reason.pop(host.node_id, None)
+            host.behind_nat = {"node_id": through.node_id, "outside_ip": outside_ip,
+                               "manual": manual}
+
+        for raw, ep in zip(self.endpoints, self.endpoint_nodes):
+            outside = raw.get("connects_from")
+            if not outside or self.parent_of[ep.node_id][2] not in (None, CONF_SUBNET_FALLBACK):
+                continue
+            owners = [n for n in by_id.values() if outside in self._own_addresses(n)
+                      and not n.stale and placed(n) and not is_behind(n.node_id, ep.node_id)]
+            if len(owners) == 1:        # two nodes on one address: no guess
+                attach(ep, owners[0], outside, False)
+
+        waiting = {host: entry for host, entry in self.placements.items()
+                   if host in by_id and not placed(by_id[host])}
+        # one host may be connected through another that is waiting too
+        while True:
+            ready = [host for host, entry in waiting.items()
+                     if entry["through"] in by_id and placed(by_id[entry["through"]])]
+            if not ready:
+                break
+            for host in ready:
+                through = by_id[waiting.pop(host)["through"]]
+                attach(by_id[host], through, through.ip, True)
+        for host, entry in waiting.items():
+            by_id[host].placement_through = {
+                "node_id": entry["through"], "name": entry.get("name"),
+                "state": "unplaced" if entry["through"] in by_id else "gone"}
+
+    def _explain_unplaced(self) -> None:
+        subnets = [ipaddress.ip_interface(a).network
+                   for raw in self.raw_nodes for a in raw.get("addresses") or []]
+        for node in self.endpoint_nodes + self._new_hosts:
+            if self.parent_of[node.node_id][0] is not None:
+                continue
+            node.placement = "unplaced"
+            node.placement_reason = UNPLACED_NOT_IN_TABLES
+            try:
+                ip = ipaddress.ip_address(node.ip or "")
+            except ValueError:
+                continue
+            # a device that gave no masks still counts for the /24 it is in
+            if self.device_nodes and not any(ip in net for net in subnets) \
+                    and not any(same_subnet(d.ip, node.ip) for d in self.device_nodes):
+                node.placement_reason = UNPLACED_OUTSIDE
+
     @property
     def _new_hosts(self) -> list[Node]:
         return self.lldp_hosts + self.discovered_nodes + self.wifi_hosts
@@ -512,15 +591,16 @@ class GraphAssembler:
     # ---- output ---------------------------------------------------------------
 
     def _document(self) -> dict:
+        nodes_by_id = {n.node_id: n for n in
+                       self.device_nodes + self.endpoint_nodes + self._new_hosts}
         # endpoint edges carry no remote_port: a host's MAC is not a switch port
         endpoint_edges = [
-            Edge(source=ep_id, target=parent, type=EDGE_ENDPOINT_LINK,
-                 local_port=port, confidence=conf)
+            Edge(source=ep_id, target=parent, type=EDGE_NAT if conf == CONF_NAT else EDGE_ENDPOINT_LINK,
+                 local_port=port, confidence=conf,
+                 manual=True if conf == CONF_NAT and nodes_by_id[ep_id].behind_nat["manual"] else None)
             for ep_id, (parent, port, conf) in self.parent_of.items()
             if parent is not None
         ]
-        nodes_by_id = {n.node_id: n for n in
-                       self.device_nodes + self.endpoint_nodes + self._new_hosts}
         unparented = self._stamp_discovery_order(nodes_by_id)
 
         def name_of(node_id: str) -> str:
@@ -531,7 +611,7 @@ class GraphAssembler:
             out = {"source": edge.source, "source_name": name_of(edge.source),
                    "target": edge.target, "target_name": name_of(edge.target),
                    "type": edge.type}
-            for key in ("local_port", "remote_port", "confidence", "protocol"):
+            for key in ("local_port", "remote_port", "confidence", "protocol", "manual"):
                 if getattr(edge, key) is not None:
                     out[key] = getattr(edge, key)
             return out
@@ -622,10 +702,12 @@ class GraphAssembler:
 
 
 def assemble(endpoints: list[dict], network_doc: dict,
-             previous_graph: Optional[dict] = None) -> dict:
+             previous_graph: Optional[dict] = None,
+             placements: Optional[dict] = None) -> dict:
     """The unified graph, with every host labelled managed or unmanaged
     (``hosts.label``) and every device port's state (``ports.set_port_states``,
-    which reads ``previous_graph``, the graph this one replaces)."""
-    graph = label(GraphAssembler(endpoints, network_doc).build())
+    which reads ``previous_graph``, the graph this one replaces). ``placements``
+    is placements.json: ``{host node_id: {through: node_id, name}}``."""
+    graph = label(GraphAssembler(endpoints, network_doc, placements).build())
     set_port_states(graph, previous_graph)
     return graph

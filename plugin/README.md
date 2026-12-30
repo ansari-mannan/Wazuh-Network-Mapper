@@ -131,6 +131,9 @@ report: it only changes what the map shows.
   "Status: Up, Discovered"; its ✕ brings them back. "PCs (9, 4 shown)" means
   other filters hide five. An attack route always shows in full,
   its filtered-out nodes marked "hidden by filter".
+- **Behind NAT**: a host behind another node's address hangs off that node by a
+  dashed "NAT" link and has a "Behind NAT" tag. Hosts the scan could not place
+  are in one box, "Not placed on the map"; their drawer says why.
 - **Search** ("/"): name, IP, MAC in any notation, or node id. It also finds
   hosts a filter or a bubble hides, and brings the chosen one back until the
   filters change.
@@ -153,7 +156,9 @@ report: it only changes what the map shows.
 A click on a node opens its drawer. The header names the device, its tier and
 why ("Driven by CVE-…"), how it was found, and has the **Criticality** menu: High, Moderate or
 Low, which raises the asset's OVSS and makes it a target on Attack paths. The button
-shows the level once one is set, and the menu then also has Unmark. The rest is in four tabs, and the open one stays from one device to the
+shows the level once one is set, and the menu then also has Unmark. A host with no place on the map also has **Connected through**: choose the device or host it sits
+behind (a NAT firewall, say), or Clear. It is saved in `placements.json` at once and the next scan
+draws it; if the node is gone by then the drawer says so. The rest is in four tabs, and the open one stays from one device to the
 next:
 
 - **Overview**: a device's front panel (Ports), then Device info: status, role, addresses, vendor and model, a network device's
@@ -182,6 +187,9 @@ A card shows its route as a chain, for example "Spare port Gi1/0/12 on HP-Switch
 opens that device's drawer. A route of more than 6 hops shows the first two and
 the last two, and all of them in a tooltip. "Show on map" draws the route on the
 topology map. The panel on the right explains the selected route step by step.
+
+A host behind NAT is an entry and a hop like any other, through its NAT node. A
+host with no place on the map is in no route, and is listed under "Not placed on the map".
 
 ## OVSS on the pages
 
@@ -303,7 +311,7 @@ what stays, and works once RESET is typed.
 
 | Deleted | Kept |
 |---|---|
-| `graph.json`, `vulnerabilities.json`, `attack_paths.json`, `liveness.json`, `recommendations.json` | `targets.json` (critical assets), `schedule.json`, `nvd-key` |
+| `graph.json`, `vulnerabilities.json`, `attack_paths.json`, `liveness.json`, `recommendations.json` | `targets.json` (critical assets), `placements.json` (hosts placed by hand), `schedule.json`, `nvd-key` |
 | `history/`, only with "Also delete scan history" | `history/` otherwise; every cache; the server's settings and credentials |
 
 "Keep a backup copy" (on by default) moves the files to
@@ -442,6 +450,8 @@ pass only on Linux or macOS, where the dashboard server runs.
 | `GET /api/vulnmapper/attack-paths` | the computed `attack_paths.json` read from beside the graph; a missing file is returned as `{ metadata: { state: "absent" }, ... }` rather than an error |
 | `GET /api/vulnmapper/vulnerabilities` | the full per-asset CVE list (`vulnerabilities.json`) read from beside the graph, plus `org` (from `vulnmapper.reportOrg`); a missing file is returned as `{ metadata: { state: "absent" }, cves: {}, hosts: {}, org }` rather than an error |
 | `POST /api/vulnmapper/targets` | mark, re-rate or unmark one critical asset; body `{ "id": string, "importance": "high" \| "moderate" \| "low" \| null }` (null unmarks); updates `targets.json` beside the graph and runs `<pythonBin> -m vulnmapper.scoring.rescore --graph <graphPath>`, which rescores `graph.json` and `vulnerabilities.json` (importance is an OVSS input) from the cached threat data, never downloading, and recomputes `attack_paths.json` (with `--liveness <liveness.json>` when liveness is on); 409 while a scan or another update runs, with nothing saved |
+| `GET /api/vulnmapper/placements` | the hosts placed by hand: `{ <host node id>: { through: <node id>, name } }`, `{}` when there are none |
+| `POST /api/vulnmapper/placements` | place one host; body `{ "id": string, "through": string \| null }` (null clears it); 400 when either is not on the map; saved to `placements.json`, applied by the next scan |
 | `GET /api/vulnmapper/schedule` | the scan schedule: `{ frequency, dailyHour, skipWifiClients, lastRun, nextRun, timeZone }` (`frequency` is `off`, `15m`, `30m`, `1h`, `3h`, `6h`, `12h` or `daily`; times are ISO, shown in the server's `timeZone`) |
 | `POST /api/vulnmapper/reset` | reset the scan data (see "Reset scan data"); body `{ "confirm": "RESET", "history"?: boolean (false), "backup"?: boolean (true) }`; returns `{ removed: [names], backup: folder or null }`. 400 without RESET, 409 with the reason while something writes the files; if a file cannot be moved, those already moved are put back (500) |
 | `POST /api/vulnmapper/schedule` | set the schedule; body `{ "frequency": ..., "dailyHour": 0-23, "skipWifiClients"?: boolean }` (left out: unchanged); saved atomically to `schedule.json` beside the graph and the timer re-armed. Scheduled scans run with every active check off and the SNMP credential from the server environment |

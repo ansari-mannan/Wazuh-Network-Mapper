@@ -136,7 +136,7 @@ describe('map: wired and wireless clients', () => {
 
   it('lists the wireless link in the legend', () => {
     render(<MapLegend colourBy="status" graph={graph} />);
-    expect(root.textContent).toBe('StatusUpOfflineDiscoveredLinksDevice linkHost linkWireless linkInferred');
+    expect(root.textContent).toBe('StatusUpOfflineDiscoveredLinksDevice linkHost linkWireless linkBehind NATInferred');
     expect(root.querySelectorAll('.vmWifiGlyph')).toHaveLength(1);
   });
 });
@@ -155,7 +155,7 @@ describe('map: a route from spare switch ports', () => {
   const node = (id: string) => mockNodes.find((n) => n.id === id)!;
   const tags = (id: string) => [node(id).data.route?.step, node(id).data.route?.end];
   const chips = () => mockNodes.filter((n) => n.data.entry);
-  const real = () => mockNodes.length;
+  const real = () => mockNodes.filter((n) => n.type === 'device').length;
 
   it('one hop: a loop from the switch back into itself, labelled with its ports, tagged Start and target', () => {
     show([L3], { switch: L3, vlan: 20, ports });

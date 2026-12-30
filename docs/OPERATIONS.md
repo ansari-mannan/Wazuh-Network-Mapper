@@ -71,7 +71,7 @@ the Schedule tab. See [DECISIONS.md](DECISIONS.md), D11.
 
 "Reset scan data", at the bottom of Scan settings, Run a scan, empties the map, the reports, the
 liveness state and the recommendation statuses, and on request the scan
-history. Critical assets, the schedule, the saved NVD key, the caches and the
+history. Critical assets, hosts placed by hand, the schedule, the saved NVD key, the caches and the
 env file stay. See [DECISIONS.md](DECISIONS.md), D12.
 
 Unless the backup is turned off, the old files are in

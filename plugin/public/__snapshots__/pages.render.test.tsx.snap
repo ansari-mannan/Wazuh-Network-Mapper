@@ -6970,6 +6970,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:00
 <p>Driven by CVE-2026-90000 (CISA KEV)</p>
 </div>
 </div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class=\\"euiSpacer euiSpacer--s\\">
 </div>
 <div class=\\"euiTabs euiTabs--condensed euiTabs--small\\" role=\\"tablist\\">
@@ -7124,6 +7160,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:00
 <div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmTierReason\\">
 <div class=\\"euiTextColor euiTextColor--subdued\\">
 <p>Driven by CVE-2026-90000 (CISA KEV)</p>
+</div>
+</div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class=\\"euiSpacer euiSpacer--s\\">
@@ -7439,6 +7511,42 @@ Not a real advisory.</p>
 <p>Driven by CVE-2026-90000 (CISA KEV)</p>
 </div>
 </div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class=\\"euiSpacer euiSpacer--s\\">
 </div>
 <div class=\\"euiTabs euiTabs--condensed euiTabs--small\\" role=\\"tablist\\">
@@ -7543,6 +7651,42 @@ Not a real advisory.</p>
 <div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmTierReason\\">
 <div class=\\"euiTextColor euiTextColor--subdued\\">
 <p>Driven by CVE-2026-90000 (CISA KEV)</p>
+</div>
+</div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class=\\"euiSpacer euiSpacer--s\\">
@@ -7703,6 +7847,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <p>Driven by CVE-2026-90000 (CISA KEV)</p>
 </div>
 </div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class=\\"euiSpacer euiSpacer--s\\">
 </div>
 <div class=\\"euiTabs euiTabs--condensed euiTabs--small\\" role=\\"tablist\\">
@@ -7857,6 +8037,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmTierReason\\">
 <div class=\\"euiTextColor euiTextColor--subdued\\">
 <p>Driven by CVE-2026-90000 (CISA KEV)</p>
+</div>
+</div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class=\\"euiSpacer euiSpacer--s\\">
@@ -8500,6 +8716,42 @@ Not a real advisory.</p>
 <p>Driven by CVE-2026-90000 (CISA KEV)</p>
 </div>
 </div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class=\\"euiSpacer euiSpacer--s\\">
 </div>
 <div class=\\"euiTabs euiTabs--condensed euiTabs--small\\" role=\\"tablist\\">
@@ -8604,6 +8856,42 @@ Not a real advisory.</p>
 <div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmTierReason\\">
 <div class=\\"euiTextColor euiTextColor--subdued\\">
 <p>Driven by CVE-2026-90000 (CISA KEV)</p>
+</div>
+</div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class=\\"euiSpacer euiSpacer--s\\">
@@ -8769,6 +9057,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <p>Driven by CVE-2026-90000 (CISA KEV)</p>
 </div>
 </div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class=\\"euiSpacer euiSpacer--s\\">
 </div>
 <div class=\\"euiTabs euiTabs--condensed euiTabs--small\\" role=\\"tablist\\">
@@ -8928,6 +9252,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmTierReason\\">
 <div class=\\"euiTextColor euiTextColor--subdued\\">
 <p>Driven by CVE-2026-90000 (CISA KEV)</p>
+</div>
+</div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class=\\"euiSpacer euiSpacer--s\\">
@@ -9322,6 +9682,42 @@ Not a real advisory.</p>
 <p>Driven by CVE-2026-90000 (CISA KEV)</p>
 </div>
 </div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class=\\"euiSpacer euiSpacer--s\\">
 </div>
 <div class=\\"euiTabs euiTabs--condensed euiTabs--small\\" role=\\"tablist\\">
@@ -9431,6 +9827,42 @@ Not a real advisory.</p>
 <div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmTierReason\\">
 <div class=\\"euiTextColor euiTextColor--subdued\\">
 <p>Driven by CVE-2026-90000 (CISA KEV)</p>
+</div>
+</div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
 </div>
 </div>
 <div class=\\"euiSpacer euiSpacer--s\\">
@@ -9591,6 +10023,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 </div>
 </div>
 </div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class=\\"euiSpacer euiSpacer--s\\">
 </div>
 <div class=\\"euiTabs euiTabs--condensed euiTabs--small\\" role=\\"tablist\\">
@@ -9743,6 +10211,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <span class=\\"euiButton__text\\">Criticality</span>
 </span>
 </button>
+</div>
+</div>
+</div>
+</div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -9972,6 +10476,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 </div>
 </div>
 </div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class=\\"euiSpacer euiSpacer--s\\">
 </div>
 <div class=\\"euiTabs euiTabs--condensed euiTabs--small\\" role=\\"tablist\\">
@@ -10074,6 +10614,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <span class=\\"euiButton__text\\">Criticality</span>
 </span>
 </button>
+</div>
+</div>
+</div>
+</div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -10231,6 +10807,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 </div>
 </div>
 </div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class=\\"euiSpacer euiSpacer--s\\">
 </div>
 <div class=\\"euiTabs euiTabs--condensed euiTabs--small\\" role=\\"tablist\\">
@@ -10378,6 +10990,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <span class=\\"euiButton__text\\">Criticality</span>
 </span>
 </button>
+</div>
+</div>
+</div>
+</div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -10563,6 +11211,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 </div>
 </div>
 </div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
 <div class=\\"euiSpacer euiSpacer--s\\">
 </div>
 <div class=\\"euiTabs euiTabs--condensed euiTabs--small\\" role=\\"tablist\\">
@@ -10660,6 +11344,42 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <span class=\\"euiButton__text\\">Criticality</span>
 </span>
 </button>
+</div>
+</div>
+</div>
+</div>
+<div class=\\"euiText euiText--extraSmall\\" data-test-subj=\\"vmUnplacedReason\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">
+<p>Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.</p>
+</div>
+</div>
+<div data-test-subj=\\"vmConnectedThrough\\">
+<div class=\\"euiSpacer euiSpacer--s\\">
+</div>
+<div class=\\"euiFlexGroup euiFlexGroup--gutterSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
+<div class=\\"euiFlexItem\\">
+<div aria-label=\\"Connected through\\" aria-expanded=\\"false\\" aria-haspopup=\\"listbox\\" class=\\"euiComboBox euiComboBox--compressed euiComboBox--fullWidth euiComboBox-isDisabled\\" data-test-subj=\\"vmConnectedThroughPick\\" role=\\"combobox\\">
+<div class=\\"euiFormControlLayout euiFormControlLayout--fullWidth euiFormControlLayout--compressed euiFormControlLayout--group\\">
+<label class=\\"euiFormLabel euiFormControlLayout__prepend\\">Connected through</label>
+<div class=\\"euiFormControlLayout__childrenWrapper\\">
+<div class=\\"euiComboBox__inputWrap euiComboBox__inputWrap--compressed euiComboBox__inputWrap--fullWidth euiComboBox__inputWrap--noWrap euiComboBox__inputWrap--inGroup\\" data-test-subj=\\"comboBoxInput\\" tabindex=\\"-1\\">
+<p class=\\"euiComboBoxPlaceholder\\">Choose a device or host</p>
+<div class=\\"euiComboBox__input\\" style=\\"font-size: 14px; display: inline-block;\\">
+<input aria-controls=\\"X\\" data-test-subj=\\"comboBoxSearchInput\\" disabled=\\"\\" role=\\"textbox\\" style=\\"box-sizing: content-box; width: 2px;\\" value=\\"\\">
+<div style=\\"position: absolute; top: 0px; left: 0px; visibility: hidden; height: 0px; overflow: scroll; white-space: pre; font-family: -webkit-small-control; letter-spacing: normal; text-transform: none;\\">
+</div>
+</div>
+</div>
+<div class=\\"euiFormControlLayoutIcons euiFormControlLayoutIcons--right\\">
+<button type=\\"button\\" class=\\"euiFormControlLayoutCustomIcon euiFormControlLayoutCustomIcon--clickable\\" aria-label=\\"Open list of options\\" data-test-subj=\\"comboBoxToggleListButton\\" disabled=\\"\\">
+<svg xmlns=\\"http://www.w3.org/2000/svg\\" width=\\"16\\" height=\\"16\\" viewBox=\\"0 0 16 16\\" class=\\"euiIcon euiIcon--small euiFormControlLayoutCustomIcon__icon\\" focusable=\\"false\\" role=\\"img\\" aria-hidden=\\"true\\">
+<path fill-rule=\\"non-zero\\" d=\\"M13.069 5.157 8.384 9.768a.546.546 0 0 1-.768 0L2.93 5.158a.552.552 0 0 0-.771 0 .53.53 0 0 0 0 .759l4.684 4.61c.641.631 1.672.63 2.312 0l4.684-4.61a.53.53 0 0 0 0-.76.552.552 0 0 0-.771 0Z\\">
+</path>
+</svg>
+</button>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -20198,6 +20918,7 @@ exports[`page rendering on the golden lab outputs vulnerability report 1`] = `
 <ul>
 <li>Assets in the same VLAN reach each other directly.</li>
 <li>Assets in different VLANs reach each other only through a device whose role is router or l3-switch with an up layer-3 interface in both VLANs; the lowest-id qualifying router is used.</li>
+<li>A host behind NAT is taken to be reached, and to reach others, through the node that hides it; port forwarding rules are not read.</li>
 <li>Routed VLANs are derived offline from each device's interface names.</li>
 <li>Firewall and access-control rules are not read, so a route that crosses a router shows only that the two VLANs are routed, not that traffic is permitted.</li>
 </ul>
@@ -21991,6 +22712,7 @@ exports[`page rendering on the golden lab outputs vulnerability report with live
 <ul>
 <li>Assets in the same VLAN reach each other directly.</li>
 <li>Assets in different VLANs reach each other only through a device whose role is router or l3-switch with an up layer-3 interface in both VLANs; the lowest-id qualifying router is used.</li>
+<li>A host behind NAT is taken to be reached, and to reach others, through the node that hides it; port forwarding rules are not read.</li>
 <li>Routed VLANs are derived offline from each device's interface names.</li>
 <li>Firewall and access-control rules are not read, so a route that crosses a router shows only that the two VLANs are routed, not that traffic is permitted.</li>
 </ul>

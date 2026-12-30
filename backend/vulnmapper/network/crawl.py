@@ -31,6 +31,7 @@ from .parse import (
     Neighbor,
     build_neighbors,
     cdp_is_infrastructure,
+    collect_addresses,
     collect_arp,
     collect_fdb,
     collect_ifindex_by_mac,
@@ -278,10 +279,11 @@ class Crawler:
             # Ethernet sub-interfaces) would misplace them, so it is not read.
             fdb_entries = [] if access_point else await collect_fdb(self._client, ip)
             arp = await collect_arp(self._client, ip)
+            addresses = await collect_addresses(self._client, ip)
             port_status, ports = await collect_ports(self._client, ip)
         except Exception:  # an unsupported MIB must not abort the device
             log.exception("FDB/ARP collection failed for %s", ip)
-            fdb_entries, arp, port_status, ports = [], {}, {}, []
+            fdb_entries, arp, addresses, port_status, ports = [], {}, [], {}, []
         async with self._lock:
             dev = self._devices.get(chassis_id)
             if dev is not None:
@@ -291,6 +293,7 @@ class Crawler:
                 dev.port_status = port_status
                 dev.ports = ports
                 dev.arp = arp
+                dev.addresses = addresses
                 dev.own_macs = own_macs
 
     async def _read_config(self, ip: str, chassis_id: str, info: dict) -> None:

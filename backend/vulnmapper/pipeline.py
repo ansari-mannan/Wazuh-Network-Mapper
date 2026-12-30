@@ -88,6 +88,8 @@ class ScanContext:
                                              if beside_graph else None)
         self.paths_out = args.paths_out or (attackpaths.default_path(beside_graph)
                                             if beside_graph else None)
+        self.placements_path = args.placements or (placements_path(beside_graph)
+                                                   if beside_graph else None)
         self.targets_path = args.targets or (attackpaths.targets_path(beside_graph)
                                              if beside_graph else None)
 
@@ -163,6 +165,19 @@ class ScanContext:
                             "status": "failed" if failed else "ran" if ran else "skipped",
                             "seconds": None if seconds is None else round(seconds, 1),
                             "note": note})
+
+    def assemble(self) -> None:
+        """``document`` from the endpoints and the crawl, with what the crawl
+        says about itself in the metadata."""
+        warnings = list(self.network_doc.get("warnings") or [])
+        placements = load_placements(self.placements_path, warnings)
+        self.document = assemble(self.endpoints, self.network_doc,
+                                 _previous_graph(self.args.previous_graph), placements)
+        metadata = self.document["metadata"]
+        metadata["warnings"].extend(warnings)
+        # snmp: which credential each device answered; seeds: the gateways
+        # tried besides --seed, and which answered (live crawls)
+        metadata.update({k: self.network_doc[k] for k in ("snmp", "seeds") if k in self.network_doc})
 
     def vulnerabilities(self, scan_time: Optional[str]) -> dict:
         """vulnerabilities.json as it stands."""
@@ -256,6 +271,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--targets", metavar="PATH",
                         help="important assets for the exposure-path stage (default: "
                              "targets.json beside -o; absent means no targets).")
+    parser.add_argument("--placements", metavar="PATH",
+                        help="hosts the owner placed behind another node, a NAT firewall say "
+                             "(default: placements.json beside -o; absent means none).")
     parser.add_argument("--paths-out", metavar="PATH",
                         help="write the exposure paths to PATH (default: attack_paths.json "
                              "beside -o; skipped when the graph goes to stdout).")
@@ -380,6 +398,35 @@ def _read_network(scan: ScanContext) -> None:
                 ran=not args.no_network)
 
 
+# The graph warning for a placements.json that was ignored.
+PLACEMENTS_INVALID = "placements_invalid"
+
+
+def placements_path(graph_path: str) -> str:
+    return os.path.join(os.path.dirname(os.path.abspath(graph_path)), "placements.json")
+
+
+def load_placements(path: Optional[str], warnings: list) -> Optional[dict]:
+    """``{host: {through, name?}}`` from placements.json; None when there is no
+    file, or (with a warning, logged and appended to ``warnings``) when it is
+    not that shape, so a hand-edited file cannot fail every scan."""
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        with open(path, encoding="utf-8") as f:
+            placements = json.load(f)
+    except (OSError, ValueError) as exc:
+        log.warning("ignoring placements file %s: %s", path, exc)
+        placements = None
+    if isinstance(placements, dict) and all(
+            isinstance(v, dict) and isinstance(v.get("through"), str) for v in placements.values()):
+        return placements
+    if placements is not None:
+        log.warning("ignoring placements file %s: expected {id: {through: id, name?}}", path)
+    warnings.append({"type": PLACEMENTS_INVALID})
+    return None
+
+
 def _previous_graph(path: Optional[str]) -> Optional[dict]:
     """The ``--previous-graph`` document, or None (the first scan has none)."""
     if not path:
@@ -497,13 +544,7 @@ class Pipeline:
         scan.prefetch_records()             # cve.org overlaps the crawl and the stages below
         _read_network(scan)
         t0 = time.monotonic()
-        scan.document = assemble(scan.endpoints, scan.network_doc,
-                                 _previous_graph(args.previous_graph))
-        scan.document["metadata"]["warnings"].extend(scan.network_doc.get("warnings") or [])
-        if "snmp" in scan.network_doc:      # live crawls: which credential each device answered
-            scan.document["metadata"]["snmp"] = scan.network_doc["snmp"]
-        if "seeds" in scan.network_doc:     # the gateways tried besides --seed, and which answered
-            scan.document["metadata"]["seeds"] = scan.network_doc["seeds"]
+        scan.assemble()
         scan.timing["assemble_s"] = time.monotonic() - t0
 
         _run_stage(scan, "SNMP question to unmanaged hosts", hosts.run_snmp_question,

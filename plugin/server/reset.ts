@@ -1,6 +1,6 @@
 // Reset scan data (Scan settings): move what the scans produced
 // out of the way, into a backup folder beside the graph, or delete it. What the
-// owner set up (critical assets, schedule, NVD key) and the caches stay.
+// owner set up (critical assets, placements, schedule, NVD key) and the caches stay.
 import { promises as fs } from 'fs';
 import path from 'path';
 import { schema } from '@osd/config-schema';

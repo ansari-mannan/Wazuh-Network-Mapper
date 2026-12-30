@@ -573,6 +573,16 @@ it('attack paths: says routes from Wi-Fi clients are missing when the scan skipp
   expect(html(attackPaths())).toContain(note);
 });
 
+it('attack paths: lists the hosts with no place, not every asset without a VLAN', () => {
+  load(labGraph);
+  const at = document.createElement('div');
+  at.innerHTML = html(attackPaths());
+  const text = at.querySelector('[data-test-subj="vmNotPlaced"]')!.textContent!.trim();
+  expect(text).toMatch(/^Not placed on the map \(5 hosts, in no route\): /);
+  expect(text).toContain('web-01 (its address is in no subnet of the devices the scan reached)');
+  expect(labPaths.not_placed.length).toBeGreaterThan(5);
+});
+
 describe('attack paths: groups', () => {
   const base = labPaths.targets[1].routes[0];
   const routes = [

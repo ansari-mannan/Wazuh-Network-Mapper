@@ -34,6 +34,7 @@ afterEach(() => {
 it('says what goes and what stays, and waits for RESET', async () => {
   expect(q('vmResetDeleted').textContent).toContain('recommendations.json');
   expect(q('vmResetKept').textContent).toContain('targets.json');
+  expect(q('vmResetKept').textContent).toContain('placements.json');
   expect(q('vmResetKept').textContent).toContain('history/');
   await click(document.getElementById('vmResetHistory')!);
   expect(q('vmResetDeleted').textContent).toContain('history/');

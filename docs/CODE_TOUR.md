@@ -80,6 +80,7 @@ credential from the server environment only.
 |---|---|---|
 | `graph.json`, `vulnerabilities.json`, `attack_paths.json` | a scan; all three by a rescore after a critical asset changes; attack paths also by a liveness recompute | the scan's output |
 | `targets.json` | the Criticality control | the owner's critical assets (also an OVSS input) |
+| `placements.json` | Connected through in the drawer | hosts the owner placed behind another node; read when a scan builds the graph |
 | `nvd-cache.json`, `cve-records.json`, `kev.json`, `epss_scores-current.csv.gz` | a scan | NVD answers, CVE records (30 days; 1 day for not found), and the KEV and EPSS feeds (refreshed at most daily); all optional caches |
 | `recommendations.json` | the Recommendations page | each action's status |
 | `liveness.json` | the liveness check | each node's last liveness state, and the graph's `scan_time` it was made for |

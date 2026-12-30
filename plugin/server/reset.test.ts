@@ -8,7 +8,7 @@ import { getScan, runExclusive, startScan } from './scan';
 
 const SCAN_FILES = ['graph.json', 'vulnerabilities.json', 'attack_paths.json', 'liveness.json', 'recommendations.json'];
 const KEPT = [
-  'targets.json', 'schedule.json', 'nvd-key', 'nvd-cache.json', 'cve-records.json', 'kev.json',
+  'targets.json', 'placements.json', 'schedule.json', 'nvd-key', 'nvd-cache.json', 'cve-records.json', 'kev.json',
   'epss_scores-current.csv.gz', 'osv-cache.json', 'nmap-cache.json',
 ];
 const idle = { status: 'idle' as const, message: null, startedAt: null, finishedAt: null };

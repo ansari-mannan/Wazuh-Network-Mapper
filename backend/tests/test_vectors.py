@@ -259,8 +259,10 @@ class TestPipeline(unittest.TestCase):
         out["vulnerabilities"]["metadata"].pop("scan_time")
         for node in out["graph"]["nodes"]:
             node.pop("ports", None)                   # added after this baseline,
-            node.pop("os")                            # and so were these two
+            node.pop("os")                            # and so were these
             (node.get("wifi") or {}).pop("vlan", None)
+            for key in ("placement", "placement_reason"):
+                node.pop(key, None)
         for doc in (out, today):                      # frozen before OVSS
             for part in doc.values():
                 strip_ovss(part)

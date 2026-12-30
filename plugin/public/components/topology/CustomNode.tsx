@@ -121,6 +121,11 @@ export function CustomNode({ data }: NodeProps<TopologyNodeData>) {
           Unmanaged
         </span>
       )}
+      {data.kind === 'endpoint' && data.behind_nat && (
+        <span className="node__nat" title={`The network sees it as ${data.behind_nat.outside_ip || 'the node it is linked to'}`}>
+          Behind NAT
+        </span>
+      )}
     </div>
   );
 }

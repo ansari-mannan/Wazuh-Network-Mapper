@@ -274,6 +274,14 @@ export type EndpointNode = GraphNodeBase & {
   wifi?: WifiInfo;
   // The VLAN its switch learned it on.
   vlan?: number;
+  // Behind another node's address: found from the address its agent connects
+  // from, or (manual) chosen in the drawer. A host nothing places has
+  // placement and its reason; placement_through is then the node chosen for it
+  // that did not help: gone from the scan, or not placed itself.
+  behind_nat?: { node_id: string; outside_ip: string | null; manual: boolean };
+  placement?: 'unplaced';
+  placement_reason?: 'outside' | 'not_in_switch_tables';
+  placement_through?: { node_id: string; name?: string | null; state: 'gone' | 'unplaced' };
   // Hosts (backend/vulnmapper/hosts.py); absent in older graphs.
   unmanaged?: boolean;                // true: no Wazuh agent reports from it
   mac_type?: 'global' | 'local';      // local: randomised or virtual, no manufacturer
@@ -302,12 +310,18 @@ export type Coverage = {
 // vlan: the client's VLAN as the access point reports it, when it does.
 export type WifiInfo = { ssid: string | null; access_point: string; radio: string | null; vlan?: number };
 
+// placements.json: host node_id -> the node it is connected through, and that
+// node's name when it was chosen. GET and POST /api/vulnmapper/placements.
+export type PlacementsFile = Record<string, { through: string; name?: string }>;
+
 export type GraphNode = DeviceNode | EndpointNode;
 
 export type GraphEdge = {
   source: string;
   target: string;
-  type: "lldp" | "endpoint_link";
+  // nat: a host to the node whose address it is hidden behind
+  type: "lldp" | "endpoint_link" | "nat";
+  manual?: boolean; // a nat link the owner set (placements.json)
   local_port?: string;
   remote_port?: string;
   source_name?: string;
@@ -623,7 +637,8 @@ export type AttackPathsDoc = {
   targets: AttackTarget[];
   starting_points: AttackStartingPoint[];
   per_asset: AttackAsset[];
-  not_placed: Array<{ id: string; reason: string }>;
+  // placement: a host with no place on the map (its placement_reason)
+  not_placed: Array<{ id: string; reason: string; placement?: string }>;
   // hosts not used as starts because their Wazuh agent is offline or (when
   // the recompute had a liveness pass for this graph) liveness marks them
   // inactive; absent in older files

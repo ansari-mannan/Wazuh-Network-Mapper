@@ -7,7 +7,7 @@ import { vlanOf } from '../../lib/mapFilters';
 import { TIERS } from '../../lib/riskRule';
 import { isWireless } from '../../lib/wireless';
 import {
-  BOX_PAD, confirmedLinks, CORE_BOX, inferLinks, LayoutEdge, layoutGraph, layoutVlan, NODE_H, NODE_W, Rect, subnet24,
+  BOX_PAD, confirmedLinks, CORE_BOX, inferLinks, isUnplaced, LayoutEdge, layoutGraph, layoutVlan, NODE_H, NODE_W, Rect, subnet24,
 } from './layout';
 
 export type MapMode = 'tree' | 'vlan';
@@ -21,9 +21,11 @@ export const MAX_HOSTS = 12;
 export function crowdedSwitches(graph: GraphResponse): Crowded {
   const byId = new Map(graph.nodes.map((n) => [n.node_id, n]));
   const hosts: Crowded = new Map();
+  // a node with a host behind it stands on its own, or that host's link would end nowhere
+  const hiding = new Set(graph.edges.filter((e) => e.type === 'nat').map((e) => e.target));
   for (const e of graph.edges) {
     const host = byId.get(e.source);
-    if (e.type !== 'endpoint_link' || host?.kind !== 'endpoint' || byId.get(e.target)?.kind !== 'device') continue;
+    if (e.type !== 'endpoint_link' || host?.kind !== 'endpoint' || byId.get(e.target)?.kind !== 'device' || hiding.has(e.source)) continue;
     if (!hosts.has(e.target)) hosts.set(e.target, []);
     hosts.get(e.target)!.push(host);
   }
@@ -36,6 +38,9 @@ export function breakdown(hosts: GraphNode[], offline: Set<string>): string {
   const off = hosts.filter((h) => offline.has(h.node_id)).length;
   return [...tiers, [off, 'offline'] as const].filter(([n]) => n > 0).map(([n, what]) => `${n} ${what}`).join(', ');
 }
+
+export const UNPLACED_BOX = 'box:unplaced';
+const UNPLACED_TITLE = 'Not placed on the map';
 
 export type VlanBox = { id: string; title: string; hosts: GraphNode[] };
 
@@ -63,7 +68,8 @@ const mostCommon = (values: string[]): string | null => {
 
 /**
  * One box per VLAN; a host without one goes to its SSID's box (Wi-Fi) or its
- * /24's, and with neither to "Unknown VLAN". VLANs first, by number.
+ * /24's, and with neither to "Unknown VLAN". VLANs first, by number; the hosts
+ * the scan could not place last, in a box of their own.
  */
 export function vlanBoxes(nodes: GraphNode[]): VlanBox[] {
   const boxes = new Map<string, VlanBox & { order: number }>();
@@ -73,6 +79,10 @@ export function vlanBoxes(nodes: GraphNode[]): VlanBox[] {
   };
   for (const n of nodes) {
     if (n.kind !== 'endpoint') continue;
+    if (isUnplaced(n)) {
+      add(4, UNPLACED_BOX, UNPLACED_TITLE, n);
+      continue;
+    }
     const vlan = vlanOf(n);
     const subnet = subnet24(n.ip);
     if (vlan !== null) add(0, `box:vlan:${vlan}`, `VLAN ${vlan}`, n);
@@ -124,11 +134,13 @@ const OFFLINE_ROWS = 10;
 
 /**
  * The tree, laid out without the offline hosts (they stand in columns to its
- * right) and with each crowded switch's hosts as one node.
+ * right) and with each crowded switch's hosts as one node. The hosts the scan
+ * could not place are in a box under it all.
  */
 export function treeBase(graph: GraphResponse, offline: Set<string>, crowded: Crowded): BaseLayout {
   const folded = new Set([...crowded.values()].flat().map((h) => h.node_id));
-  const kept = graph.nodes.filter((n) => !folded.has(n.node_id) && !offline.has(n.node_id));
+  const unplaced = graph.nodes.filter(isUnplaced);
+  const kept = graph.nodes.filter((n) => !folded.has(n.node_id) && !offline.has(n.node_id) && !isUnplaced(n));
   const bubbles = [...crowded].map(([switchId]) => ({ id: bubbleId(switchId), switchId }));
   const laid = layoutGraph({
     nodes: [...kept, ...bubbles.map((b) => ({ node_id: b.id, kind: 'endpoint', role: 'host', ip: null, parent_id: b.switchId } as GraphNode))],
@@ -160,7 +172,7 @@ export function treeBase(graph: GraphResponse, offline: Set<string>, crowded: Cr
     const right = Math.max(0, ...out.map((p) => p.x + p.width)) + 2 * CELL.dx - NODE_W;
     const top = Math.min(...out.map((p) => p.y), Infinity);
     graph.nodes
-      .filter((n) => offline.has(n.node_id) && !folded.has(n.node_id))
+      .filter((n) => offline.has(n.node_id) && !folded.has(n.node_id) && !isUnplaced(n))
       .forEach((n, i) =>
         out.push(deviceAt(n, {
           x: right + Math.floor(i / OFFLINE_ROWS) * CELL.dx,
@@ -169,6 +181,16 @@ export function treeBase(graph: GraphResponse, offline: Set<string>, crowded: Cr
           height: NODE_H,
         }))
       );
+    if (unplaced.length) {
+      const cols = Math.max(2, Math.min(6, Math.ceil(Math.sqrt(unplaced.length * 1.3))));
+      const x = Math.min(0, ...out.map((p) => p.x));
+      const y = Math.max(0, ...out.map((p) => p.y + p.height)) + CELL.dy;
+      const height = BOX_PAD.top + gridHeight(rowsOf(unplaced.length, cols)) + BOX_PAD.bottom;
+      out.push({ x, y, width: gridWidth(cols) + 2 * BOX_PAD.side, height, id: UNPLACED_BOX, type: 'box', title: UNPLACED_TITLE, hosts: unplaced });
+      offlineLast(unplaced, offlineNow).forEach((n, i) =>
+        out.push(deviceAt(n, cellAt(i, cols, x + BOX_PAD.side, y + BOX_PAD.top), UNPLACED_BOX))
+      );
+    }
     return out;
   };
   return { inferred: laid.edges.filter((e) => e.inferred), place };

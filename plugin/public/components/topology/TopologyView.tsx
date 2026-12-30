@@ -171,6 +171,9 @@ export function edgeStyle(e: Pick<LayoutEdge, 'inferred' | 'type' | 'confidence'
   if (e.inferred) {
     return { stroke: graphColors.edgeInferred, strokeWidth: 1.5, strokeDasharray: '6 3', opacity: 0.9 };
   }
+  if (e.type === 'nat') {
+    return { stroke: graphColors.edgeEndpoint, strokeWidth: 2, strokeDasharray: '10 4 2 4', opacity: 0.9 };
+  }
   if (e.type === 'endpoint_link') {
     // A Wi-Fi client hangs off its access point: teal dashes with a Wi-Fi
     // mark (WifiEdge), unlike any wired host link.
@@ -351,6 +354,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
       //   lldp           -> solid slate, width 2, arrow (confirmed device adjacency)
       //   endpoint_link  -> dashed slate, width 1.5 (a host attached to an access port)
       //     confidence=fdb -> lighter + finer dash (inferred-from-forwarding-table)
+      //   nat            -> long and short dashes, labelled NAT (hidden behind that node)
       //   inferred       -> dashed amber (tentative, subnet-guessed; not confirmed)
       // Port labels: an lldp link shows each device's port at that device's
       // end (see edgeLabels.ts); a host link shows the switch port in the middle.
@@ -373,7 +377,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
           ...drawn,
           ...(ports ? { type: 'ports', data: ports } : {}),
           ...(wifi ? { type: 'wifi', data: { tooltip: wirelessText(ssidOf.get(e.source), e.label) } } : {}),
-          label: e.inferred ? 'inferred' : ports || wifi ? undefined : e.label,
+          label: e.inferred ? 'inferred' : e.type === 'nat' ? 'NAT' : ports || wifi ? undefined : e.label,
           style,
           labelStyle: {
             fontSize: 10,

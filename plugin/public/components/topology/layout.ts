@@ -186,9 +186,12 @@ export function mapRoot(graph: Pick<GraphResponse, "nodes" | "edges">): string |
   return pickRoot(graph.nodes, buildAdjacency(graph.nodes, graph.edges));
 }
 
+/** A host the scan could not place: it goes in a box of its own, with no link. */
+export const isUnplaced = (n: GraphNode): boolean => n.kind === "endpoint" && n.placement === "unplaced";
+
 /** Links drawn dashed as "inferred": an unlinked host under the device of its /24. */
 export function inferLinks(graph: Pick<GraphResponse, "nodes" | "edges">): LayoutEdge[] {
-  return inferredLinks(rankNodes(graph.nodes, graph.edges).inferredEdges);
+  return inferredLinks(rankNodes(graph.nodes.filter((n) => !isUnplaced(n)), graph.edges).inferredEdges);
 }
 
 const inferredLinks = (edges: Ranking["inferredEdges"]): LayoutEdge[] =>

@@ -245,7 +245,6 @@ def run_snmp_question(scan: "ScanContext") -> StageResult:
     may be replaced. Any other host that answers keeps its node and gains what
     it reported.
     """
-    from .assemble import assemble
     from .network.config import load_credentials
     from .network.crawl import crawl_more
     from .network.document import merge_documents
@@ -283,7 +282,7 @@ def run_snmp_question(scan: "ScanContext") -> StageResult:
             port_connect=_port_connect(args), skip_wifi_clients=args.skip_wifi_clients))
         scan.network_doc = merge_documents(scan.network_doc, extra)
         new_devices = {n["chassis_id"] for n in extra["nodes"] if n.get("pollable")}
-        scan.document = assemble(scan.endpoints, scan.network_doc)
+        scan.assemble()
 
     info_by_ip = {ip: info for ip, info in answers.items() if info}
     for node in scan.document["nodes"]:

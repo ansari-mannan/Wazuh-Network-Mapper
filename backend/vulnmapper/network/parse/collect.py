@@ -9,6 +9,7 @@ from typing import Optional
 
 from .bridge import (
     ARP_BASE,
+    IPADDR_NETMASK_BASE,
     DOT1D_BASEPORT_IFINDEX_BASE,
     DOT1D_FDB_PORT_BASE,
     DOT1Q_FDB_PORT_BASE,
@@ -26,6 +27,7 @@ from .bridge import (
     build_fdb,
     build_port_status,
     build_ports,
+    parse_addresses,
     parse_arp,
     parse_ifnames,
     parse_ifphys_ifindex,
@@ -102,6 +104,11 @@ async def collect_arp(client, ip: str) -> dict:
     arp = parse_arp(await client.walk(ip, ARP_BASE))
     _log_fdb.info("%s: ARP has %d IP<->MAC mapping(s)", ip, len(arp))
     return arp
+
+
+async def collect_addresses(client, ip: str) -> list:
+    """The device's own IPv4 addresses with their prefix lengths."""
+    return parse_addresses(await client.walk(ip, IPADDR_NETMASK_BASE))
 
 
 async def collect_own_macs(client, ip: str) -> list:

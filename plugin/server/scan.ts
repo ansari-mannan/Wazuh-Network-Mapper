@@ -9,6 +9,7 @@ import { attackPathsFilePath, recomputeAttackPaths, targetsFilePath, vulnerabili
 import { archiveScan } from './history';
 import { writeFileAtomic } from './fsutil';
 import { withNvdKey } from './nvdKey';
+import { placementsFilePath } from './placements';
 
 // One module-level state object: the server process runs one scan at a time.
 const NO_SCAN: ScanState = { status: 'idle', message: null, startedAt: null, finishedAt: null };
@@ -181,7 +182,7 @@ export async function nmapStatus(refresh = false, pathEnv = process.env.PATH || 
 
 /** The scanner's arguments. Never a credential: those go through the environment. */
 export function scanArgs(
-  out: { vulns: string; paths: string; targets: string; previous?: string },
+  out: { vulns: string; paths: string; targets: string; placements: string; previous?: string },
   {
     deviceCves = true,
     checks = {},
@@ -196,7 +197,7 @@ export function scanArgs(
     skipWifiClients?: boolean;
   }
 ): string[] {
-  const args = ['-m', 'vulnmapper', '--vulns-out', out.vulns, '--paths-out', out.paths, '--targets', out.targets];
+  const args = ['-m', 'vulnmapper', '--vulns-out', out.vulns, '--paths-out', out.paths, '--targets', out.targets, '--placements', out.placements];
   // score with the CVE records in hand within 5 s; the rest arrive after the files (see startScan)
   args.push('--records-in-background');
   // the graph this scan replaces, for which ports lost their link; missing is fine
@@ -343,7 +344,7 @@ export function startScan({
   // server's) reaches the scanner through the environment like the other credentials. graphPath is replaced only after the
   // scanner exits, so it still holds the previous graph.
   const args = scanArgs(
-    { vulns: vulnsTmp, paths: pathsTmp, targets: targetsFilePath(graphPath), previous: graphPath },
+    { vulns: vulnsTmp, paths: pathsTmp, targets: targetsFilePath(graphPath), placements: placementsFilePath(graphPath), previous: graphPath },
     { deviceCves, checks, seeds, freshServiceScan, skipWifiClients }
   );
   logger.info(`scan started: ${pythonBin} ${args.join(' ')} (cwd ${backendDir})`);

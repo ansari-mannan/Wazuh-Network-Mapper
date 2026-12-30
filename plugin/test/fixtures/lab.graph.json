@@ -2489,6 +2489,8 @@
         "unknown": 1,
         "max_cvss": 9.8
       },
+      "placement": "unplaced",
+      "placement_reason": "outside",
       "unmanaged": false,
       "mac_type": "global",
       "mac_vendor": "Dell Inc.",
@@ -2644,6 +2646,8 @@
         "unknown": 0,
         "max_cvss": 9.8
       },
+      "placement": "unplaced",
+      "placement_reason": "outside",
       "unmanaged": false,
       "mac_type": "global",
       "mac_vendor": "Dell Inc.",
@@ -2702,6 +2706,8 @@
         "unknown": 0,
         "max_cvss": null
       },
+      "placement": "unplaced",
+      "placement_reason": "outside",
       "unmanaged": false,
       "mac_type": "global",
       "mac_vendor": "Dell Inc.",
@@ -2752,6 +2758,8 @@
       "stale": false,
       "top_cves": [],
       "cve_summary": null,
+      "placement": "unplaced",
+      "placement_reason": "outside",
       "unmanaged": false,
       "mac_type": "global",
       "mac_vendor": "Dell Inc.",
@@ -2865,6 +2873,8 @@
         "ecosystem": "Ubuntu:22.04:LTS",
         "packages": 3
       },
+      "placement": "unplaced",
+      "placement_reason": "outside",
       "unmanaged": false,
       "mac_type": "global",
       "mac_vendor": "Dell Inc.",

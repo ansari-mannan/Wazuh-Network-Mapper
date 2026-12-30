@@ -69,6 +69,16 @@ attached by subnet instead (to a device sharing its /24, confidence
 `subnet_fallback`); any other endpoint without evidence stays unparented and
 is listed in `metadata.unparented_endpoints` with its reason.
 
+A host those did not place (or placed only by subnet) is then looked for behind
+NAT: when the address its agent connects from (`registerIP`, see D13 in
+`../docs/DECISIONS.md`) is another node's, it hangs off that node by a link of
+type `nat` and has `behind_nat: {node_id, outside_ip, manual}`. Next come the
+owner's choices in `placements.json` beside the graph (`--placements`), marked
+`manual`. A host still without a place has `placement: "unplaced"` and a
+`placement_reason`: `outside` (its address is in no subnet of a crawled device,
+from their address tables) or `not_in_switch_tables`. When a chosen node did not
+help, `placement_through` names it with `state` `gone` or `unplaced`.
+
 `metadata.stages` lists every stage in run order as `{name, status ("ran" or
 "skipped"), seconds, note}`, the note a short outcome such as "nmap not
 installed" or "5 devices tested, 0 answered the default community". As each
@@ -687,7 +697,9 @@ read (no vector string is stored), so a v4 CVE is judged on its other fields and
 kept, not discarded. The NIST IR 7788 mapping is coarse (three values), so many
 routes tie, and it is applied beyond the CVSS version it was written for. Only
 the single highest-likelihood route is kept per target and start. Spare-port
-lists are truncated by the checklist. Assets with no known VLAN are left out. An
+lists are truncated by the checklist. Assets with no known VLAN, and hosts with no place on the map, are left out. A
+host behind NAT has its NAT node's VLANs, and routes cross that node; port
+forwarding is not read. An
 unverified asset is shown as unverified, not as safe.
 
 ### Unmanaged hosts

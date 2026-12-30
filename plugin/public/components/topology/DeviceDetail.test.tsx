@@ -13,8 +13,10 @@ jest.setTimeout(30000);
 const mockData: any = {};
 const mockPost = jest.fn();
 const mockReload = jest.fn(async () => undefined);
-jest.mock('../../lib/services', () => ({ useServices: () => ({ http: { post: mockPost } }) }));
-jest.mock('../../lib/graph', () => ({ useGraph: () => ({ graph: { nodes: [], edges: [], metadata: {} }, reload: mockReload }) }));
+const mockGet = jest.fn();
+const mockServices = { http: { post: mockPost, get: mockGet } };
+jest.mock('../../lib/services', () => ({ useServices: () => mockServices }));
+jest.mock('../../lib/graph', () => ({ useGraph: () => ({ graph: { nodes: mockData.nodes || [], edges: [], metadata: {} }, reload: mockReload }) }));
 jest.mock('../../lib/liveness', () => ({ useLiveness: () => ({ liveness: null }) }));
 jest.mock('../../lib/vulnerabilities', () => ({ useVulnerabilities: () => ({ reload: mockReload }) }));
 jest.mock('../../lib/attackPathsData', () => ({ useAttackPaths: () => ({ doc: { targets: mockData.targets }, reload: mockReload }) }));
@@ -129,6 +131,62 @@ describe('Criticality, in the header', () => {
     await click(q('vmCriticality'));
     await click(item('vmCriticality-low'));
     expect(q('vmCriticalityError').textContent).toBe('A scan is running');
+  });
+});
+
+describe('Connected through', () => {
+  const lost = { ...host, ip: '192.168.10.10', placement: 'unplaced', placement_reason: 'outside' };
+  const fw = { ...host, node_id: 'host:fw', hostname: 'fw', ip: '172.20.10.21', agent_id: null };
+  const saved = { 'endpoint:1': { through: 'host:fw', name: 'fw' } };
+  const open = async (node: any, placements: any = {}) => {
+    mockData.nodes = [node, fw, { ...lost, node_id: 'endpoint:2', hostname: 'other' }];
+    mockGet.mockResolvedValue(placements);
+    await act(async () => show(node));
+  };
+  const note = () => q('vmConnectedThroughNote')?.textContent;
+  const picked = () => q('vmConnectedThroughPick').textContent;
+
+  it('an unplaced host says why, and can be put behind a node that is on the map', async () => {
+    await open(lost);
+    expect(header().contains(q('vmConnectedThrough'))).toBe(true);
+    expect(q('vmUnplacedReason').textContent).toBe(
+      'Its address is in no subnet of the devices the scan reached. It may be behind NAT. Use Connected through to place it.'
+    );
+    expect(q('vmConnectedThroughClear')).toBeNull();
+    await click(q('vmConnectedThroughPick').querySelector('[data-test-subj="comboBoxToggleListButton"]') as HTMLElement);
+    const options = Array.from(document.querySelectorAll<HTMLElement>('.euiComboBoxOption, .euiFilterSelectItem'));
+    expect(options.map((o) => o.textContent)).toEqual(['fw (172.20.10.21)']); // not itself, nor another unplaced host
+    mockPost.mockResolvedValue(saved);
+    await click(options[0]);
+    expect(mockPost).toHaveBeenCalledWith('/api/vulnmapper/placements', { body: JSON.stringify({ id: 'endpoint:1', through: 'host:fw' }) });
+    expect(picked()).toContain('fw (172.20.10.21)');
+    expect(note()).toBe('Saved. The next scan applies it.');
+  });
+
+  it('a host placed by hand shows it, and Clear takes it back', async () => {
+    const { placement, placement_reason, ...rest } = lost;
+    await open({ ...rest, behind_nat: { node_id: 'host:fw', outside_ip: '172.20.10.21', manual: true } }, saved);
+    expect(value('Behind NAT')).toBe('Through fw, seen as 172.20.10.21 (set by hand)');
+    expect(note()).toBeUndefined();
+    mockPost.mockResolvedValue({});
+    await click(q('vmConnectedThroughClear'));
+    expect(JSON.parse(mockPost.mock.calls[0][1].body)).toEqual({ id: 'endpoint:1', through: null });
+    expect(note()).toBe('Cleared. The next scan applies it.');
+  });
+
+  it('says so when the chosen node is gone', async () => {
+    await open({ ...lost, placement_through: { node_id: 'host:x', name: 'old-fw', state: 'gone' } }, { 'endpoint:1': { through: 'host:x', name: 'old-fw' } });
+    expect(note()).toBe('old-fw was not found in the last scan, so this host is not placed. Choose another.');
+    expect(picked()).toContain('old-fw');
+  });
+
+  it('is not there for a placed host, one the scan found behind NAT, or a device', async () => {
+    const { placement, placement_reason, ...placed } = lost;
+    for (const n of [placed, { ...placed, behind_nat: { node_id: 'host:fw', outside_ip: '172.20.10.21', manual: false } }, device]) {
+      await open(n);
+      expect(q('vmConnectedThrough')).toBeNull();
+    }
+    expect(mockGet).not.toHaveBeenCalled();
   });
 });
 

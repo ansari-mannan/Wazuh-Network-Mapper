@@ -36,6 +36,7 @@ from .bridge import (
     build_fdb,
     build_port_status,
     build_ports,
+    parse_addresses,
     parse_arp,
     parse_baseport_ifindex,
     parse_dot1d_fdb,
@@ -85,6 +86,7 @@ from .wifi import (
 )
 from .collect import (
     MAC_LOOKUP_BATCH,
+    collect_addresses,
     collect_arp,
     collect_fdb,
     collect_ifindex_by_mac,

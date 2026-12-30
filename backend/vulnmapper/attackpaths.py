@@ -22,6 +22,7 @@ from .checklist import catalogue
 from .checklist import tables as t
 from .checklist.evaluate import l3_vlans
 from .common import StageResult, plural, setup_logging, write_json_atomic
+from .schema import UNPLACED_NOT_IN_TABLES, UNPLACED_OUTSIDE
 
 if TYPE_CHECKING:
     from .pipeline import ScanContext
@@ -36,6 +37,11 @@ ROUTER_ROLES = ("router", "l3-switch")
 # Wazuh agent states that mean the host is not there: never a starting point
 # (the plugin's offline rule, topology/inactive.ts, uses the same two).
 AGENT_OFFLINE = ("disconnected", "never_connected")
+# Why a host is in no route, by its placement_reason (schema.UNPLACED_*).
+UNPLACED_TEXT = {
+    UNPLACED_OUTSIDE: "its address is in no subnet of the devices the scan reached",
+    UNPLACED_NOT_IN_TABLES: "no switch or access point lists it",
+}
 FOUR = ("attack_vector", "attack_complexity", "privileges_required", "user_interaction")
 
 # NIST IR 7788 likelihood by CVSS attack complexity; the misconfiguration steps
@@ -61,6 +67,8 @@ REACHABILITY = [
     "Assets in different VLANs reach each other only through a device whose role "
     "is router or l3-switch with an up layer-3 interface in both VLANs; the "
     "lowest-id qualifying router is used.",
+    "A host behind NAT is taken to be reached, and to reach others, through the "
+    "node that hides it; port forwarding rules are not read.",
     "Routed VLANs are derived offline from each device's interface names.",
     "Firewall and access-control rules are not read, so a route that crosses a "
     "router shows only that the two VLANs are routed, not that traffic is "
@@ -170,7 +178,8 @@ class AttackPathEngine:
     are not read, so a route through a router says so. A host's VLAN is its
     ``vlan``, a Wi-Fi client's that of the one up sub-interface on its radio,
     a device's every VLAN it has an up layer-3 interface for; an asset with
-    none is "not placed", never guessed.
+    none is "not placed", never guessed. A host behind NAT is seen as the node
+    that hides it: it has that node's VLANs, and every way in or out crosses it.
 
     A route's likelihood is the product of its step values (NIST IR 7788):
     crossing a router is 1, taking an asset over is 0.9 / 0.6 / 0.2 by attack
@@ -186,6 +195,8 @@ class AttackPathEngine:
         self.vulns = vulns
         self.keep = keep
         self.by_id = {n["node_id"]: n for n in graph["nodes"]}
+        # host -> the nodes it is hidden behind, nearest first
+        self.nat: dict = {}
         self.placed, self.not_placed = self.placement()
         self.candidates = {nid: self._candidates(self.by_id[nid]) for nid in self.placed}
         self.routers = {nid: self._routes(n) for nid, n in self.by_id.items()
@@ -223,6 +234,7 @@ class AttackPathEngine:
     def placement(self) -> tuple[dict, list]:
         """``({node_id: {vlan, ...}}, [{"id", "reason"}])``: placed and not placed assets."""
         placed, not_placed = {}, []
+        hidden = []
         for nid, node in self.by_id.items():
             if node["kind"] == "device":
                 vlans = self._l3_vlans(node)
@@ -232,7 +244,13 @@ class AttackPathEngine:
                     not_placed.append({"id": nid,
                                        "reason": "no up layer-3 interface with a VLAN number"})
                 continue
-            if node.get("vlan"):
+            if node.get("placement") == "unplaced":
+                reason = node.get("placement_reason")
+                not_placed.append({"id": nid, "reason": UNPLACED_TEXT.get(reason, "not placed"),
+                                   "placement": reason})
+            elif node.get("behind_nat"):
+                hidden.append(nid)
+            elif node.get("vlan"):
                 placed[nid] = {int(node["vlan"])}
             elif node.get("wifi"):
                 radio = node["wifi"].get("radio")
@@ -247,6 +265,15 @@ class AttackPathEngine:
                     not_placed.append({"id": nid, "reason": why})
             else:
                 not_placed.append({"id": nid, "reason": "no known VLAN"})
+        for nid in hidden:
+            chain, at = [], nid
+            while (self.by_id.get(at) or {}).get("behind_nat") and at not in chain[:-1]:
+                at = self.by_id[at]["behind_nat"]["node_id"]
+                chain.append(at)
+            if at in placed:        # the outermost node, not hidden itself
+                self.nat[nid], placed[nid] = chain, placed[at]
+            else:
+                not_placed.append({"id": nid, "reason": "the node it is behind has no known VLAN"})
         return placed, not_placed
 
     def _candidates(self, node: dict) -> list:
@@ -277,6 +304,22 @@ class AttackPathEngine:
                 return rid
         return None
 
+    def _between(self, u: str, v: str, mu: set, mv: set) -> Optional[list]:
+        """The nodes crossed from ``u`` to ``v``, in order: the NAT nodes that
+        hide either, and a router when their VLANs differ. Empty when the two
+        reach each other directly, None when they cannot."""
+        out, into = [u] + self.nat.get(u, []), [v] + self.nat.get(v, [])
+        shared = next((nid for nid in out if nid in into), None)
+        if shared is not None:
+            # both are behind it, or one is it: it is not crossed
+            return out[1:out.index(shared)] + into[1:into.index(shared)][::-1]
+        nat = out[1:] + into[:0:-1]
+        if mu & mv or any(self.routers.get(n, set()) & mu and self.routers.get(n, set()) & mv
+                          for n in nat):
+            return nat
+        router = self._router_between(mu, mv, {u, v})
+        return None if router is None else out[1:] + [router] + into[:0:-1]
+
     def reachability_graph(self) -> nx.DiGraph:
         """Directed: an edge u->v means v can be taken over from a compromised u.
 
@@ -292,18 +335,15 @@ class AttackPathEngine:
             for v, mv in self.placed.items():
                 if u == v:
                     continue
-                if mu & mv:
-                    cross, router = False, None
-                else:
-                    router = self._router_between(mu, mv, {u, v})
-                    if router is None:
-                        continue
-                    cross = True
+                through = self._between(u, v, mu, mv)
+                if through is None:
+                    continue
+                cross = bool(through)
                 step = self.takeover[v][cross]
                 if step is None:
                     continue
                 g.add_edge(u, v, weight=-math.log(step["value"]), step=step,
-                           cross=cross, router=router)
+                           through=through)
         return g
 
     # ---- starting points --------------------------------------------------------
@@ -377,13 +417,17 @@ class AttackPathEngine:
         for a, b in zip(path, path[1:]):
             edge = self.reachability.edges[a, b]
             dest = self.by_id[b]
-            if edge["cross"]:
-                steps.append({"kind": "transit", "from": a, "through": edge["router"], "to": b,
-                              "value": 1.0, "source": _IR7788,
-                              "note": "firewall and access rules are not read"})
+            at = a
+            hiding = self.nat.get(a, []) + self.nat.get(b, [])
+            for via in edge["through"]:
+                nat = {"nat": True, "note": "port forwarding rules are not read"} if via in hiding \
+                    else {"note": "firewall and access rules are not read"}
+                steps.append({"kind": "transit", "from": at, "through": via, "to": b,
+                              "value": 1.0, "source": _IR7788, **nat})
+                at = via
             step = dict(edge["step"])
             likelihood *= step["value"]
-            step.update({"from": edge["router"] if edge["cross"] else a, "to": b,
+            step.update({"from": at, "to": b,
                          "destination_ovss": dest.get("risk_score"),
                          "context_findings": _context_findings(dest)})
             steps.append(step)
@@ -396,7 +440,7 @@ class AttackPathEngine:
             "steps": steps,
             "likelihood": round(likelihood, 6),
             "highest_ovss": max([s for s in scores if s is not None], default=0.0),
-            "crosses_router": any(s["kind"] == "transit" for s in steps),
+            "crosses_router": any(s["kind"] == "transit" and not s.get("nat") for s in steps),
             "narrative": self._narrative(start, steps, target),
         }
 
@@ -411,7 +455,10 @@ class AttackPathEngine:
             opening = f"From {self._label(start['id'])}, assumed already compromised"
         parts = [opening]
         for s in steps:
-            if s["kind"] == "transit":
+            if s.get("nat"):
+                parts.append(f"pass the NAT at {self._label(s['through'])} "
+                             "(port forwarding not checked)")
+            elif s["kind"] == "transit":
                 parts.append(f"cross into the target's VLAN through {self._label(s['through'])} "
                              "(firewall rules not checked)")
             elif s["kind"] == "weakness":

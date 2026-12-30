@@ -10,6 +10,7 @@ const ENTRIES: Array<[string, Parameters<typeof edgeStyle>[0], boolean]> = [
   ['Device link', { type: 'lldp', inferred: false }, false],
   ['Host link', { type: 'endpoint_link', confidence: 'lldp', inferred: false }, false],
   ['Wireless link', { type: 'endpoint_link', confidence: 'wifi', inferred: false }, true],
+  ['Behind NAT', { type: 'nat', inferred: false }, false],
   ['Inferred', { type: 'inferred', inferred: true }, false],
 ];
 

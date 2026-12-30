@@ -470,6 +470,39 @@ describe('crowded switches', () => {
   });
 });
 
+describe('NAT and hosts with no place', () => {
+  it('draws the NAT link labelled, the host tagged, and the unplaced in a box a filter can empty', async () => {
+    const g = graph();
+    g.nodes.push(
+      host('laptop', { ip: '192.168.10.10', agent_id: '6', status: 'active', behind_nat: { node_id: 'phone', outside_ip: '172.20.80.1', manual: true } }),
+      host('lost', { ip: '192.168.9.9', agent_id: '7', status: 'disconnected', placement: 'unplaced', placement_reason: 'outside' })
+    );
+    g.edges.push(link('laptop', 'phone', { type: 'nat', manual: true }));
+    mockData.graph.graph = g;
+    await open();
+    const nat = mockFlow.edges.find((e: any) => [e.source, e.target].includes('laptop'));
+    expect(nat.label).toBe('NAT');
+    expect(nat.style.strokeDasharray).toBeTruthy();
+    // the only host in the box is offline, so by default there is no empty box
+    expect(node('lost')).toBeUndefined();
+    expect(node('box:unplaced')).toBeUndefined();
+    click(document.querySelector('[aria-label="Remove filter: Status: Up, Discovered"]'));
+    expect(node('lost').parentNode).toBe('box:unplaced');
+    expect(node('box:unplaced').data.title).toBe('Not placed on the map');
+
+    const { ReactFlowProvider } = jest.requireActual('react-flow-renderer');
+    const Device = mockFlow.nodeTypes.device;
+    const at = document.createElement('div');
+    const drawn = (id: string) => {
+      act(() => { ReactDOM.render(<ReactFlowProvider><Device data={node(id).data} /></ReactFlowProvider>, at); });
+      return at.textContent;
+    };
+    expect(drawn('laptop')).toContain('Behind NAT');
+    expect(drawn('lost')).not.toContain('Behind NAT');
+    ReactDOM.unmountComponentAtNode(at);
+  });
+});
+
 describe('export', () => {
   let saved: string[];
   let drawn: { footer: string; options: any } | null;

@@ -40,6 +40,7 @@
     "reachability": [
       "Assets in the same VLAN reach each other directly.",
       "Assets in different VLANs reach each other only through a device whose role is router or l3-switch with an up layer-3 interface in both VLANs; the lowest-id qualifying router is used.",
+      "A host behind NAT is taken to be reached, and to reach others, through the node that hides it; port forwarding rules are not read.",
       "Routed VLANs are derived offline from each device's interface names.",
       "Firewall and access-control rules are not read, so a route that crosses a router shows only that the two VLANs are routed, not that traffic is permitted."
     ],

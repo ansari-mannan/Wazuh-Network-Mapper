@@ -11,6 +11,7 @@ import { forgetScan, getScan, nmapStatus, runExclusive, startScan, stopBackgroun
 import { scheduleBody, Scheduler } from '../schedule';
 import { historyDir, historyParams, readChanges, readIndex } from '../history';
 import { attackPathsFilePath, fileTimes, recomputeAttackPaths, targetsFilePath, updateTarget, vulnerabilitiesFilePath } from '../targets';
+import { placementRefusal, readPlacements, savePlacement } from '../placements';
 import { applyRecommendationStatus, readRecommendations, recommendationsFilePath } from '../recommendations';
 import { resetBody, resetRefusal, resetScanData } from '../reset';
 import { withFileLock, writeFileAtomic } from '../fsutil';
@@ -187,6 +188,44 @@ export function defineRoutes(
         return response.customError({ statusCode: result.status, body: { message: result.message } });
       }
       return response.ok({ body: { targets: result.targets } });
+    }
+  );
+
+  // Where the owner placed hosts by hand (placements.json beside the graph).
+  // A change is a file write: the next scan applies it.
+  const placementsError = (e: Error) => ({ statusCode: 500, body: { message: `placements.json: ${e.message}` } });
+  router.get({ path: '/api/vulnmapper/placements', validate: false }, async (context, request, response) => {
+    if (!config.graphPath) return response.customError(notConfigured('graphPath'));
+    try {
+      return response.ok({ body: await readPlacements(config.graphPath) });
+    } catch (e) {
+      return response.customError(placementsError(e as Error));
+    }
+  });
+
+  router.post(
+    {
+      path: '/api/vulnmapper/placements',
+      validate: {
+        body: schema.object({
+          id: schema.string({ minLength: 1, maxLength: 512 }),
+          through: schema.nullable(schema.string({ minLength: 1, maxLength: 512 })), // null clears it
+        }),
+      },
+    },
+    async (context, request, response) => {
+      const { graphPath } = config;
+      if (!graphPath) return response.customError(notConfigured('graphPath'));
+      const { id, through } = request.body;
+      try {
+        // clearing needs no graph: the host may be gone from it
+        const graph = through === null ? null : JSON.parse(await fs.readFile(graphPath, 'utf-8'));
+        const refusal = through === null ? null : placementRefusal(graph, id, through);
+        if (refusal) return response.badRequest({ body: { message: refusal } });
+        return response.ok({ body: await savePlacement(graphPath, graph, id, through) });
+      } catch (e) {
+        return response.customError(placementsError(e as Error));
+      }
     }
   );
 

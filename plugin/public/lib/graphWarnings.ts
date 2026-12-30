@@ -26,6 +26,8 @@ function sentence(w: GraphWarning, snmp?: Snmp): string | null {
       return `The scan step "${String(w.stage)}" failed (${String(w.error)}), and the scan finished without it.`;
     case 'targets_invalid':
       return 'targets.json is not in the expected form, so no critical assets were used for this scan.';
+    case 'placements_invalid':
+      return 'placements.json is not in the expected form, so no host was placed by hand in this scan.';
     default:
       return null;
   }

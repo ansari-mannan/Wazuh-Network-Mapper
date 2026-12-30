@@ -166,6 +166,7 @@ DISCOVERY_SNMP_FDB = "snmp_fdb"    # a host found only in switch and router tabl
 
 EDGE_LLDP = "lldp"                    # device to device
 EDGE_ENDPOINT_LINK = "endpoint_link"  # host to the switch port (or access point) it is on
+EDGE_NAT = "nat"                      # host to the node whose address it connects from
 
 # An endpoint_link's ``confidence``: the evidence that placed the host there.
 CONF_LLDP = "lldp"                        # it announced itself to the switch over LLDP
@@ -174,6 +175,11 @@ CONF_TIEBREAK = "tiebreak"                # several did; the port with the fewes
 CONF_SUBNET_FALLBACK = "subnet_fallback"  # only its /24 matched a device
 CONF_FDB = "fdb"                          # a host known only from a forwarding table
 CONF_WIFI = "wifi"                        # in an access point's client list
+CONF_NAT = "nat"                          # behind another node's address (an EDGE_NAT link)
+
+# Why a host has ``placement`` "unplaced".
+UNPLACED_OUTSIDE = "outside"                      # its address is in no crawled device's subnet
+UNPLACED_NOT_IN_TABLES = "not_in_switch_tables"
 
 ROLE_ACCESS_POINT = "access-point"
 
@@ -206,6 +212,8 @@ class Edge:
     confidence: Optional[str] = None
     # A device link found only over CDP says so ("cdp"); None means LLDP.
     protocol: Optional[str] = None
+    # A NAT link the owner set (placements.json); None: found by the scan.
+    manual: Optional[bool] = None
 
 
 @dataclass
@@ -262,6 +270,14 @@ class Node:
     vlan: Optional[int] = None
     # An access point: how many clients it reported; None for anything else.
     wifi_clients: Optional[int] = None
+    # Behind another node's address: {node_id, outside_ip, manual}.
+    behind_nat: Optional[dict] = None
+    # "unplaced" when nothing says where the host is, with the reason
+    # (UNPLACED_*). placement_through: the node placements.json names for it,
+    # {node_id, name, state}, when that did not help: "gone" or "unplaced".
+    placement: Optional[str] = None
+    placement_reason: Optional[str] = None
+    placement_through: Optional[dict] = None
     # True when this endpoint's IP collides with a currently-active endpoint and
     # its own status is disconnected (a stale Wazuh agent — IP reassigned).
     stale: bool = False
@@ -318,6 +334,9 @@ class Node:
                 out["wifi"] = self.wifi
             if self.vlan is not None:
                 out["vlan"] = self.vlan
+            for key in ("behind_nat", "placement", "placement_reason", "placement_through"):
+                if getattr(self, key) is not None:
+                    out[key] = getattr(self, key)
         else:
             out["chassis_id"] = self.chassis_id
             out["pollable"] = self.pollable

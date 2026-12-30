@@ -23,6 +23,7 @@ import { useAttackPaths } from '../../lib/attackPathsData';
 import { useGraph } from '../../lib/graph';
 import { WIFI_SKIPPED, wifiSkipped } from '../../lib/graphWarnings';
 import { DrawerTab } from '../../lib/drawer';
+import { plural } from '../../lib/deviceCveText';
 import { useServices } from '../../lib/services';
 import {
   chainText,
@@ -295,6 +296,7 @@ export function AttackPathsPage() {
   );
   if (state !== 'ok' || !doc) return header;
   const offlineStarts = doc.offline_starts || [];
+  const unplaced = (doc.not_placed || []).filter((n) => n.placement);
 
   const starts = doc.starting_points;
   const targetName = (t: AttackTarget) => t.label || nameOf(t.id);
@@ -313,6 +315,17 @@ export function AttackPathsPage() {
           <p>
             Not used as starting points ({offlineStarts.length} offline):{' '}
             {offlineStarts.map((s) => `${nameOf(s.id)} (${s.detail})`).join(', ')}
+          </p>
+        </EuiText>
+      </>
+    )}
+    {unplaced.length > 0 && (
+      <>
+        <EuiSpacer size="s" />
+        <EuiText size="xs" color="subdued" data-test-subj="vmNotPlaced">
+          <p>
+            Not placed on the map ({plural(unplaced.length, 'host')}, in no route):{' '}
+            {unplaced.map((n) => `${nameOf(n.id)} (${n.reason})`).join(', ')}
           </p>
         </EuiText>
       </>

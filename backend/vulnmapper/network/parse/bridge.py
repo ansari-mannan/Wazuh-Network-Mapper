@@ -4,6 +4,7 @@ per VLAN on Cisco), ARP, interface names, MACs and link state.
 
 from __future__ import annotations
 
+import ipaddress
 import re
 from typing import Optional
 
@@ -24,6 +25,7 @@ IFALIAS_BASE = "1.3.6.1.2.1.31.1.1.1.18"              # ifAlias (the port descri
 DOT1Q_VLAN_STATIC_NAME_BASE = "1.3.6.1.2.1.17.7.1.4.3.1.1"  # dot1qVlanStaticName
 VTP_VLAN_STATE_BASE = "1.3.6.1.4.1.9.9.46.1.3.1.1.2"  # Cisco vtpVlanState (VLAN list)
 ARP_BASE = "1.3.6.1.2.1.4.22.1.2"                     # ipNetToMediaPhysAddress (IP<->MAC)
+IPADDR_NETMASK_BASE = "1.3.6.1.2.1.4.20.1.3"          # ipAdEntNetMask (the device's own addresses)
 IFPHYS_BASE = "1.3.6.1.2.1.2.2.1.6"                   # ifPhysAddress (device's own MACs)
 
 # vtpVlanState value 1 == operational; reserved VLANs 1002-1005 are skipped.
@@ -85,6 +87,24 @@ def parse_arp(rows: list[tuple[str, Optional[str]]]) -> dict[str, str]:
         if len(parts) < 5:
             continue
         out[mac] = ".".join(parts[-4:])
+    return out
+
+
+def parse_addresses(rows: list[tuple[str, Optional[str]]]) -> list[str]:
+    """ipAdEntNetMask rows -> the device's own addresses, as ``"172.20.10.254/24"``.
+
+    The index is the address, the value its mask. Loopback, and a mask that
+    covers everything or cannot be read, is left out.
+    """
+    out = []
+    for oid, value in rows:
+        index = index_after(oid, IPADDR_NETMASK_BASE)
+        try:
+            own = ipaddress.IPv4Interface(f"{index}/{value}")
+        except ValueError:
+            continue
+        if own.network.prefixlen and not own.is_loopback:
+            out.append(str(own))
     return out
 
 

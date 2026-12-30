@@ -129,3 +129,26 @@ must be typed, and the server checks the word too. It holds the scan lock and is
 refused, not queued, while anything writes the files. A liveness pass in
 progress is not a reason to refuse (there is one every interval): it finds the
 graph gone and saves nothing.
+
+## D13. A host behind NAT is placed by registerIP, or by hand
+
+A switch never sees the MAC of a host behind NAT, so its tables cannot place it.
+What would is the address the manager sees the agent connect from. Read in the
+source of Wazuh 4.14, that address is not exposed as such:
+
+- `ip` (Manager API, `/agents`) is what the agent reads off its own socket and
+  sends in its keepalive (`client-agent/notify.c`): the private address. The API
+  documentation's wording, "IP where the agent communicates with the manager",
+  suggests otherwise.
+- The connection's real source address is used by `remoted` and written only to
+  a debug line in `ossec.log`. It is in neither wazuh-db nor the indexer.
+- `registerIP` is `any` by default. When the agent was enrolled with an address
+  (authd's `<use_source_ip>yes</use_source_ip>`, or added by hand with one), it
+  is that address, and `remoted` refuses the agent from any other. Then it is
+  the address the agent connects from.
+
+So a single address in `registerIP` that differs from `ip` and belongs to exactly
+one other node places the host behind it. With the default `any` nothing is
+guessed, and the drawer's Connected through is the way. Turning `use_source_ip`
+on only affects agents enrolled afterwards, and locks each one to its address, so
+it does not suit agents whose address changes; we do not recommend it for this.

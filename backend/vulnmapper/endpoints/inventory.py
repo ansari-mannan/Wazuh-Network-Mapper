@@ -6,6 +6,7 @@ server's own address. No I/O.
 from __future__ import annotations
 
 import ipaddress
+from typing import Optional
 
 from ..schema import canonical_mac, format_mac
 
@@ -139,10 +140,27 @@ def _serial(hardware):
     return None if (not s or s in _JUNK_SERIALS) else s
 
 
+def _connects_from(agent) -> Optional[str]:
+    """The address the manager sees the agent connect from, when Wazuh knows it
+    and it is not the agent's own: behind NAT, the outside address.
+
+    ``ip`` is what the agent reads off its own socket. ``registerIP`` is "any"
+    unless the agent was enrolled with an address (authd's use_source_ip, or by
+    hand); the manager then refuses it from anywhere else.
+    """
+    try:
+        registered = str(ipaddress.ip_address(agent.get("registerIP") or ""))
+    except ValueError:      # "any", a range, or none
+        return None
+    return registered if registered != agent.get("ip") else None
+
+
 def normalize_agent(agent, netiface, hardware, netaddr=None):
     """Map a raw Wazuh agent + syscollector data into the shared node schema."""
     os_info = agent.get("os", {}) or {}
+    connects_from = _connects_from(agent)
     return {
+        **({"connects_from": connects_from} if connects_from else {}),
         "agent_id":         agent.get("id"),       # hard join key + node_id source
         "ip":               agent.get("ip"),
         "hostname":         agent.get("name"),

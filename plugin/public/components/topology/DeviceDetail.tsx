@@ -29,6 +29,7 @@ import { deviceHintText, manufacturerText, nameSourceText, unmanagedText } from 
 import { NODE_LEVEL_META, nodeLevel } from '../../lib/risk';
 import { findingsBadge } from '../../lib/findingsBadge';
 import { tierReason } from '../../lib/ovssText';
+import { unplacedText } from '../../lib/placement';
 import { roleLabel } from '../../lib/roleLabel';
 import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
 import { ConfigChecks } from './ConfigChecks';
@@ -36,13 +37,22 @@ import { DevicePorts, hasPorts, TopologyPorts, fields, LivenessValue, OpenPorts,
 import { iconForRole } from './icons';
 import { OvssLine, TierTip } from '../layout/TierReason';
 import { isOffline } from './nodeStyle';
+import { ConnectedThrough } from './ConnectedThrough';
 import { CriticalityControl } from './CriticalityControl';
+import { isUnplaced } from './layout';
 import { RouteEntry } from './highlight';
 
 type Rows = Array<[string, ReactNode]>;
 
+/** The node a host is behind, and the address the network sees it as. */
+function natRow(node: GraphNode, nameOf: (id: string) => string): Rows {
+  const nat = node.kind === 'endpoint' ? node.behind_nat : undefined;
+  if (!nat) return [];
+  return [['Behind NAT', `Through ${nameOf(nat.node_id)}${nat.outside_ip ? `, seen as ${nat.outside_ip}` : ''}${nat.manual ? ' (set by hand)' : ''}`]];
+}
+
 /** The rows of the Overview tab: what one asks first. */
-function overviewRows(node: GraphNode, liveness: Rows): Rows {
+function overviewRows(node: GraphNode, nameOf: (id: string) => string, liveness: Rows): Rows {
   const vlan = vlanOf(node);
   return [
     ['Status', node.status],
@@ -57,6 +67,7 @@ function overviewRows(node: GraphNode, liveness: Rows): Rows {
       : [
           ['OS', [node.os?.name, node.os?.version].filter(Boolean).join(' ')],
           ['VLAN', vlan],
+          ...natRow(node, nameOf),
         ]) as Rows),
   ];
 }
@@ -143,6 +154,7 @@ export function DeviceDetail({
   // do those of a host without an agent that answered SNMP.
   const lookup = node.cve_lookup;
   const unmanaged = unmanagedText(node);
+  const unplaced = unplacedText(node);
   const showCves = !isDevice || hasDeviceFindings(lookup);
   const reason = node.node_tier ? '' : unscoredReason(node);
   const why = tierReason(node.node_tier, cves);
@@ -230,6 +242,14 @@ export function DeviceDetail({
             <p>{unmanaged}</p>
           </EuiText>
         )}
+        {unplaced && (
+          <EuiText size="xs" color="subdued" data-test-subj="vmUnplacedReason">
+            <p>{unplaced}</p>
+          </EuiText>
+        )}
+        {node.kind === 'endpoint' && (isUnplaced(node) || node.behind_nat?.manual) && (
+          <ConnectedThrough key={node.node_id} node={node} nodes={graph?.nodes || []} />
+        )}
         <EuiSpacer size="s" />
         <EuiTabs size="s" display="condensed">
           {(Object.keys(DRAWER_TABS) as DrawerTab[]).map((id) => (
@@ -252,7 +272,7 @@ export function DeviceDetail({
             <>
               {portsFirst && ports}
               <Section title="Device info">
-                <EuiDescriptionList type="column" compressed className="vmFields" listItems={fields(overviewRows(node, livenessRow))} />
+                <EuiDescriptionList type="column" compressed className="vmFields" listItems={fields(overviewRows(node, nameOf, livenessRow))} />
                 <EuiSpacer size="s" />
                 <EuiFlexGroup gutterSize="s" wrap responsive={false} data-test-subj="vmQuickCounts">
                   {([

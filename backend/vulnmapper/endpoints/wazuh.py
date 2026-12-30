@@ -164,7 +164,7 @@ class WazuhSource:
         unavailable: list = []
 
         nodes: list[dict] = []
-        agents = self._agents("id,name,ip,os.name,os.version,os.platform,status")
+        agents = self._agents("id,name,ip,registerIP,os.name,os.version,os.platform,status")
         # three or four requests per agent: fetched a few agents at a time, in order
         with ThreadPoolExecutor(max_workers=INVENTORY_WORKERS) as pool:
             inventories = list(pool.map(
