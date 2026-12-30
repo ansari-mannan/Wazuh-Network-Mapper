@@ -1,7 +1,7 @@
 import { GraphResponse } from '../../../common';
 import labGraph from '../../../test/fixtures/lab.graph.json';
 import { CORE_BOX, layoutGraph, Rect } from './layout';
-import { Crowded, crowdedSwitches, Placed, placedLinks, treeBase, UNPLACED_BOX, vlanBase, vlanBoxes } from './placement';
+import { Crowded, crowdedSwitches, Placed, placedLinks, treeBase, UNPLACED_LABEL, vlanBase, vlanBoxes } from './placement';
 
 jest.mock('./elk', () => jest.requireActual('./elk.mock'));
 // eslint-disable-next-line @typescript-eslint/no-var-requires
@@ -12,7 +12,7 @@ const host = (id: string, extra: Record<string, unknown> = {}): any => ({ node_i
 const device = (id: string, extra: Record<string, unknown> = {}): any => ({ node_id: id, kind: 'device', role: 'l2-switch', ip: null, ...extra });
 const link = (source: string, target: string, extra: Record<string, unknown> = {}): any => ({ source, target, type: 'endpoint_link', ...extra });
 const none = new Set<string>();
-// every host taken as placed: the unplaced ones are in a box, tested below
+// every host taken as placed: the unplaced ones are tested below
 const lab = { ...labGraph, nodes: labGraph.nodes.map((n) => ({ ...n, placement: undefined })) } as unknown as GraphResponse;
 
 const nodes = [
@@ -91,21 +91,37 @@ describe('hosts with no place, and hosts behind NAT', () => {
   } as GraphResponse;
   const offline = new Set(['off']);
 
-  it.each(['tree', 'vlan'])('%s: one labelled box holds them all, with no link', async (mode) => {
+  const lone = graph.nodes.filter((n) => ['x', 'y', 'off'].includes(n.node_id));
+
+  it.each(['tree', 'vlan'])('%s: drawn only when asked for, in a row under the rest, with no link', async (mode) => {
     const base = mode === 'tree' ? treeBase(graph, offline, new Map()) : await vlanBase(graph, new Map());
-    const placed = base.place(none, offline);
-    const box = placed.find((p) => p.id === UNPLACED_BOX)!;
-    expect(box.title).toBe('Not placed on the map');
-    const within = placed.filter((p) => p.parent === UNPLACED_BOX);
-    expect(within.map((p) => p.id)).toEqual(['x', 'y', 'off']);
-    for (const p of within) expect(inside(p, box)).toBe(true);
-    expect(overlaps(placed.filter((p) => p.parent !== UNPLACED_BOX))).toEqual([]);
+    const without = base.place(none, offline);
+    const isLost = (p: Placed) => ['x', 'y', 'off', UNPLACED_LABEL].includes(p.id);
+    expect(without.some(isLost)).toBe(false);
+    for (const p of without) expect((p.hosts || []).some((h) => ['x', 'y', 'off'].includes(h.node_id))).toBe(false);
+
+    const placed = base.place(none, offline, lone);
+    expect(placed.filter((p) => !isLost(p))).toEqual(without); // nothing else moves
+    const [label, ...row] = placed.filter(isLost);
+    expect([label.type, label.title]).toEqual(['label', 'Not placed']);
+    expect(row.map((p) => p.id)).toEqual(['x', 'y', 'off']);
+    expect(new Set(row.map((p) => p.y)).size).toBe(1);
+    expect(label.y).toBeGreaterThan(Math.max(...without.map((p) => p.y + p.height)));
+    expect(label.y + label.height).toBeLessThan(row[0].y);
+    expect(overlaps(placed)).toEqual([]);
     // not even the dashed guess for x, in the switch's /24
     expect(placedLinks(graph, placed, base.inferred).some((l) => ['x', 'y', 'off'].includes(l.source) || ['x', 'y', 'off'].includes(l.target))).toBe(false);
   });
 
-  it('there is no box without them', () => {
-    expect(treeBase(lab, none, new Map()).place(none, none).some((p) => p.type === 'box')).toBe(false);
+  it('one host takes one node of room, and many wrap clear of the offline columns', () => {
+    const one = treeBase(graph, none, new Map()).place(none, none, lone.slice(0, 1));
+    const [label, only] = one.slice(-2);
+    expect([only.x, only.y - label.y - label.height]).toEqual([label.x, 12]);
+    const many = Array.from({ length: 40 }, (_, i) => host(`m${i}`, lost));
+    const gone = [...Array(12)].map((_, i) => host(`g${i}`));
+    const g = { ...graph, nodes: [...graph.nodes, ...many, ...gone] } as GraphResponse;
+    const away = new Set(gone.map((h) => h.node_id));
+    expect(overlaps(treeBase(g, away, new Map()).place(none, away, many))).toEqual([]);
   });
 
   it('a node with a host behind it is never folded into a bubble', () => {

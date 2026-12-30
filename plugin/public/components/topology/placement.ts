@@ -4,10 +4,11 @@
 // only moves things aside (place), so it never runs the engine again.
 import { GraphEdge, GraphNode, GraphResponse } from '../../../common';
 import { vlanOf } from '../../lib/mapFilters';
+import { isUnplaced } from '../../lib/placement';
 import { TIERS } from '../../lib/riskRule';
 import { isWireless } from '../../lib/wireless';
 import {
-  BOX_PAD, confirmedLinks, CORE_BOX, inferLinks, isUnplaced, LayoutEdge, layoutGraph, layoutVlan, NODE_H, NODE_W, Rect, subnet24,
+  BOX_PAD, confirmedLinks, CORE_BOX, inferLinks, LayoutEdge, layoutGraph, layoutVlan, NODE_H, NODE_W, Rect, subnet24,
 } from './layout';
 
 export type MapMode = 'tree' | 'vlan';
@@ -39,14 +40,13 @@ export function breakdown(hosts: GraphNode[], offline: Set<string>): string {
   return [...tiers, [off, 'offline'] as const].filter(([n]) => n > 0).map(([n, what]) => `${n} ${what}`).join(', ');
 }
 
-export const UNPLACED_BOX = 'box:unplaced';
-const UNPLACED_TITLE = 'Not placed on the map';
+export const UNPLACED_LABEL = 'label:unplaced';
 
 export type VlanBox = { id: string; title: string; hosts: GraphNode[] };
 
 export type Placed = Rect & {
   id: string;
-  type: 'device' | 'bubble' | 'box';
+  type: 'device' | 'bubble' | 'box' | 'label';
   /** the box it sits in (VLAN view) */
   parent?: string;
   /** the graph node of a 'device' */
@@ -58,7 +58,10 @@ export type Placed = Rect & {
   title?: string;
 };
 
-export type BaseLayout = { inferred: LayoutEdge[]; place: (expanded: Set<string>, offline: Set<string>) => Placed[] };
+/** `unplaced`: the hosts to draw in the "Not placed" row, if any. */
+type Place = (expanded: Set<string>, offline: Set<string>, unplaced?: GraphNode[]) => Placed[];
+
+export type BaseLayout = { inferred: LayoutEdge[]; place: Place };
 
 const mostCommon = (values: string[]): string | null => {
   const count = new Map<string, number>();
@@ -68,8 +71,8 @@ const mostCommon = (values: string[]): string | null => {
 
 /**
  * One box per VLAN; a host without one goes to its SSID's box (Wi-Fi) or its
- * /24's, and with neither to "Unknown VLAN". VLANs first, by number; the hosts
- * the scan could not place last, in a box of their own.
+ * /24's, and with neither to "Unknown VLAN". VLANs first, by number.
+ * The hosts the scan could not place are in none (unplacedRow).
  */
 export function vlanBoxes(nodes: GraphNode[]): VlanBox[] {
   const boxes = new Map<string, VlanBox & { order: number }>();
@@ -78,11 +81,7 @@ export function vlanBoxes(nodes: GraphNode[]): VlanBox[] {
     boxes.get(id)!.hosts.push(host);
   };
   for (const n of nodes) {
-    if (n.kind !== 'endpoint') continue;
-    if (isUnplaced(n)) {
-      add(4, UNPLACED_BOX, UNPLACED_TITLE, n);
-      continue;
-    }
+    if (n.kind !== 'endpoint' || isUnplaced(n)) continue;
     const vlan = vlanOf(n);
     const subnet = subnet24(n.ip);
     if (vlan !== null) add(0, `box:vlan:${vlan}`, `VLAN ${vlan}`, n);
@@ -131,15 +130,32 @@ const offlineLast = (hosts: GraphNode[], offline: Set<string>) => [
 ];
 
 const OFFLINE_ROWS = 10;
+const LABEL_H = 24;
+const ROW_MIN = 4;
+
+/**
+ * The hosts with no place, in a row under what is `above`, with a small label.
+ * It wraps at the map's width, or, where nothing stands beside it, at
+ * ROW_MIN hosts when the map is narrower.
+ */
+function unplacedRow(hosts: GraphNode[], above: Rect[], offline: Set<string>, beside: boolean): Placed[] {
+  if (!hosts.length) return [];
+  const x = above.length ? Math.min(...above.map((p) => p.x)) : 0;
+  const right = Math.max(x, ...above.map((p) => p.x + p.width));
+  const top = above.length ? Math.max(...above.map((p) => p.y + p.height)) + CELL.dy - NODE_H : 0;
+  const cols = Math.max(beside ? 1 : ROW_MIN, Math.floor((right - x + CELL.dx - NODE_W) / CELL.dx));
+  return [
+    { x, y: top, width: NODE_W, height: LABEL_H, id: UNPLACED_LABEL, type: 'label', title: 'Not placed' },
+    ...offlineLast(hosts, offline).map((n, i) => deviceAt(n, cellAt(i, cols, x, top + LABEL_H + 12))),
+  ];
+}
 
 /**
  * The tree, laid out without the offline hosts (they stand in columns to its
- * right) and with each crowded switch's hosts as one node. The hosts the scan
- * could not place are in a box under it all.
+ * right) and with each crowded switch's hosts as one node.
  */
 export function treeBase(graph: GraphResponse, offline: Set<string>, crowded: Crowded): BaseLayout {
   const folded = new Set([...crowded.values()].flat().map((h) => h.node_id));
-  const unplaced = graph.nodes.filter(isUnplaced);
   const kept = graph.nodes.filter((n) => !folded.has(n.node_id) && !offline.has(n.node_id) && !isUnplaced(n));
   const bubbles = [...crowded].map(([switchId]) => ({ id: bubbleId(switchId), switchId }));
   const laid = layoutGraph({
@@ -148,7 +164,7 @@ export function treeBase(graph: GraphResponse, offline: Set<string>, crowded: Cr
   });
   const at = new Map(laid.nodes.map((n) => [n.id, n.position]));
 
-  const place = (expanded: Set<string>, offlineNow: Set<string>): Placed[] => {
+  const place: Place = (expanded, offlineNow, unplaced = []) => {
     const open = bubbles.filter((b) => expanded.has(b.switchId)).map((b) => {
       const hosts = offlineLast(crowded.get(b.switchId)!, offlineNow);
       const cols = Math.max(4, Math.ceil(Math.sqrt(hosts.length)));
@@ -171,27 +187,17 @@ export function treeBase(graph: GraphResponse, offline: Set<string>, crowded: Cr
     }
     const right = Math.max(0, ...out.map((p) => p.x + p.width)) + 2 * CELL.dx - NODE_W;
     const top = Math.min(...out.map((p) => p.y), Infinity);
-    graph.nodes
-      .filter((n) => offline.has(n.node_id) && !folded.has(n.node_id) && !isUnplaced(n))
-      .forEach((n, i) =>
-        out.push(deviceAt(n, {
-          x: right + Math.floor(i / OFFLINE_ROWS) * CELL.dx,
-          y: (Number.isFinite(top) ? top : 0) + (i % OFFLINE_ROWS) * CELL.dy,
-          width: NODE_W,
-          height: NODE_H,
-        }))
-      );
-    if (unplaced.length) {
-      const cols = Math.max(2, Math.min(6, Math.ceil(Math.sqrt(unplaced.length * 1.3))));
-      const x = Math.min(0, ...out.map((p) => p.x));
-      const y = Math.max(0, ...out.map((p) => p.y + p.height)) + CELL.dy;
-      const height = BOX_PAD.top + gridHeight(rowsOf(unplaced.length, cols)) + BOX_PAD.bottom;
-      out.push({ x, y, width: gridWidth(cols) + 2 * BOX_PAD.side, height, id: UNPLACED_BOX, type: 'box', title: UNPLACED_TITLE, hosts: unplaced });
-      offlineLast(unplaced, offlineNow).forEach((n, i) =>
-        out.push(deviceAt(n, cellAt(i, cols, x + BOX_PAD.side, y + BOX_PAD.top), UNPLACED_BOX))
-      );
-    }
-    return out;
+    const gone = graph.nodes.filter((n) => offline.has(n.node_id) && !folded.has(n.node_id) && !isUnplaced(n));
+    const row = unplacedRow(unplaced, out, offlineNow, gone.length > 0);
+    gone.forEach((n, i) =>
+      out.push(deviceAt(n, {
+        x: right + Math.floor(i / OFFLINE_ROWS) * CELL.dx,
+        y: (Number.isFinite(top) ? top : 0) + (i % OFFLINE_ROWS) * CELL.dy,
+        width: NODE_W,
+        height: NODE_H,
+      }))
+    );
+    return [...out, ...row];
   };
   return { inferred: laid.edges.filter((e) => e.inferred), place };
 }
@@ -235,7 +241,7 @@ export async function vlanBase(graph: GraphResponse, crowded: Crowded): Promise<
     }))
   );
 
-  const place = (expanded: Set<string>, offline: Set<string>): Placed[] => {
+  const place: Place = (expanded, offline, unplaced = []) => {
     const now = boxes.map((b) => {
       const items = itemsOf(b, expanded, offline);
       const rect = at.get(b.id)!;
@@ -257,7 +263,7 @@ export async function vlanBase(graph: GraphResponse, crowded: Crowded): Promise<
         else out.push({ ...cell, id: bubbleId(item.bubble, b.id), type: 'bubble', parent: b.id, switchId: item.bubble, hosts: item.hosts });
       });
     }
-    return out;
+    return [...out, ...unplacedRow(unplaced, out.filter((p) => p.type === 'box'), offline, false)];
   };
   return { inferred: inferLinks(graph), place };
 }

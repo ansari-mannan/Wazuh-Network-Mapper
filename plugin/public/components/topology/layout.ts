@@ -2,6 +2,7 @@
 // for the VLAN view a band of devices above the VLAN boxes, from ELK.
 import * as dagre from "@dagrejs/dagre";
 import { GraphNode, GraphEdge, GraphResponse } from "../../../common";
+import { isUnplaced } from "../../lib/placement";
 import { elkLayout, ElkNode } from "./elk";
 
 // React Flow does NOT auto-layout — it renders whatever x/y you hand it. So we
@@ -185,9 +186,6 @@ function rankNodes(nodes: GraphNode[], rawEdges: GraphEdge[]): Ranking {
 export function mapRoot(graph: Pick<GraphResponse, "nodes" | "edges">): string | null {
   return pickRoot(graph.nodes, buildAdjacency(graph.nodes, graph.edges));
 }
-
-/** A host the scan could not place: it goes in a box of its own, with no link. */
-export const isUnplaced = (n: GraphNode): boolean => n.kind === "endpoint" && n.placement === "unplaced";
 
 /** Links drawn dashed as "inferred": an unlinked host under the device of its /24. */
 export function inferLinks(graph: Pick<GraphResponse, "nodes" | "edges">): LayoutEdge[] {

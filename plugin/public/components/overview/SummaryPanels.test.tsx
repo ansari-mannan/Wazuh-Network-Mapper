@@ -29,7 +29,7 @@ beforeAll(() => {
   });
 });
 
-const ALL = 'status=up,offline,discovered';
+const ALL = 'status=up,offline,discovered&placement=unplaced';
 it.each([
   [/^\d+ P1 assets/, `/topology?${ALL}&tier=p1`],
   [/^\d+ assets with no CVE data/, `/topology?${ALL}&tier=unassessed`],
@@ -60,7 +60,7 @@ it('a count of none is no link', () => {
 });
 
 it('the P0 link shows exactly the P0 nodes, faded devices linking them', () => {
-  const search = '?status=up,offline,discovered&tier=p0';
+  const search = '?status=up,offline,discovered&placement=unplaced&tier=p0';
   const up = uplinks(graph, mapRoot(graph), [...graph.edges, ...inferLinks(graph)]);
   const shown = shownNodes(graph, readFilters(search, groups), null, up, new Set(), new Set());
   const names = (why: string) => graph.nodes.filter((n) => shown.get(n.node_id) === why).map((n) => n.hostname || n.ip);

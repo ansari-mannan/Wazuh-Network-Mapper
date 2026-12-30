@@ -29,7 +29,7 @@ import { deviceHintText, manufacturerText, nameSourceText, unmanagedText } from 
 import { NODE_LEVEL_META, nodeLevel } from '../../lib/risk';
 import { findingsBadge } from '../../lib/findingsBadge';
 import { tierReason } from '../../lib/ovssText';
-import { unplacedText } from '../../lib/placement';
+import { isUnplaced, unplacedText } from '../../lib/placement';
 import { roleLabel } from '../../lib/roleLabel';
 import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
 import { ConfigChecks } from './ConfigChecks';
@@ -39,7 +39,6 @@ import { OvssLine, TierTip } from '../layout/TierReason';
 import { isOffline } from './nodeStyle';
 import { ConnectedThrough } from './ConnectedThrough';
 import { CriticalityControl } from './CriticalityControl';
-import { isUnplaced } from './layout';
 import { RouteEntry } from './highlight';
 
 type Rows = Array<[string, ReactNode]>;

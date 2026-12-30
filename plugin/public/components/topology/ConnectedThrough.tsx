@@ -5,8 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { EuiButtonEmpty, EuiCallOut, EuiComboBox, EuiComboBoxOptionOption, EuiFlexGroup, EuiFlexItem, EuiSpacer, EuiText } from '@elastic/eui';
 import { EndpointNode, GraphNode, PlacementsFile } from '../../../common';
 import { useServices } from '../../lib/services';
-import { choiceText } from '../../lib/placement';
-import { isUnplaced } from './layout';
+import { choiceText, isUnplaced } from '../../lib/placement';
 
 const URL = '/api/vulnmapper/placements';
 

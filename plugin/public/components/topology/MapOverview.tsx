@@ -5,7 +5,7 @@ import React, { MutableRefObject, useEffect, useRef } from 'react';
 import { MiniMap, Node, ReactFlowInstance } from 'react-flow-renderer';
 import { themeVars } from '../../lib/theme';
 
-const dot = (n: Node) => (n.type === 'box' ? themeVars.euiColorLightestShade : n.data?.colour?.color || themeVars.euiColorMediumShade);
+const dot = (n: Node) => (n.type === 'box' || n.type === 'label' ? themeVars.euiColorLightestShade : n.data?.colour?.color || themeVars.euiColorMediumShade);
 
 export function MapOverview({ map }: { map: MutableRefObject<ReactFlowInstance | null> }) {
   const wrap = useRef<HTMLDivElement>(null);

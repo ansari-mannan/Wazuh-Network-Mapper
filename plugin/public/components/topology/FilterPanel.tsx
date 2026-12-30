@@ -61,7 +61,7 @@ export function FilterPanel({ groups, filters, counts, onChange, over, onClose, 
                       `${o.label}: ${o.note}`
                     ) : (
                       <>
-                        {o.label} <span className="vmFilterPanel__count">{countText(o.count, counts[g.id][o.value] || 0)}</span>
+                        {o.label} <span className="vmFilterPanel__count">{g.id === 'placement' ? `(${counts.placement[o.value] || 0})` : countText(o.count, counts[g.id][o.value] || 0)}</span>
                       </>
                     )
                   }

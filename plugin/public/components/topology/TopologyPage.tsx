@@ -22,7 +22,7 @@ import { useServices } from '../../lib/services';
 import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
 import { plural } from '../../lib/deviceCveText';
 import { DrawerTab, drawerTabOf } from '../../lib/drawer';
-import { DEFAULT_STATUS, filterGroups, MapFilters, readFilters, shownCounts, shownNodes, uplinks, writeFilters } from '../../lib/mapFilters';
+import { DEFAULT_STATUS, filterGroups, hiddenUnplaced, MapFilters, readFilters, shownCounts, shownNodes, uplinks, writeFilters } from '../../lib/mapFilters';
 import { ROUTE_DASH, TopologyView, TopologyViewHandle } from './TopologyView';
 import { RouteEntry } from './highlight';
 import { graphColors } from '../../lib/theme';
@@ -82,7 +82,7 @@ const ROUTE_PARAMS = ['highlight', 'pass', 'route', 'entry', 'entryVlan', 'ports
 
 // Whether the toolbar has room for the "Showing" line on its one line, measured
 // after every render and when the toolbar's width changes (window, side menu).
-const SHOWING_WIDTH = 240;
+const SHOWING_WIDTH = 330;
 const TOOLBAR_GAP = 8;
 
 function useToolbarRoom() {
@@ -171,6 +171,7 @@ export function TopologyPage() {
     [graph, filters, liveness, up, onRoute, revealed]
   );
   const counts = useMemo(() => graph && shownCounts(graph, filters, liveness), [graph, filters, liveness]);
+  const notPlaced = useMemo(() => (graph ? hiddenUnplaced(graph, filters, liveness, shown) : 0), [graph, filters, liveness, shown]);
   const hosts = graph?.nodes.filter((n) => n.kind === 'endpoint') || [];
   // left there by the filters: not one that only links others, or a route keeps
   const onMap = (n: GraphNode) => ['match', 'faded'].includes(shown.get(n.node_id) || '');
@@ -178,7 +179,7 @@ export function TopologyPage() {
   const showing = graph && !cleared && (
     <EuiText size="s" color="subdued" className="vmShowing" data-test-subj="vmCounts">
       <p title={summary(graph)}>
-        Showing {hosts.filter(onMap).length} of {plural(hosts.length, 'host')} and {plural(devicesShown, 'device')}
+        Showing {hosts.filter(onMap).length} of {plural(hosts.length, 'host')} and {plural(devicesShown, 'device')}{notPlaced > 0 && `, ${notPlaced} not placed`}
       </p>
     </EuiText>
   );
@@ -198,7 +199,7 @@ export function TopologyPage() {
   const [opened, setOpened] = useState<Map<string, boolean>>(() => new Map());
   useEffect(() => setOpened((now) => new Map([...now].filter(([, open]) => open))), [location.search]);
   const expanded = useMemo(() => {
-    const { status, ...others } = filters;
+    const { status, placement, ...others } = filters;
     const choosing = Object.keys(others).length > 0 || Boolean(status && !DEFAULT_STATUS.every((s) => status.includes(s)));
     const asked = (h: GraphNode) => onRoute.has(h.node_id) || (choosing && shown.get(h.node_id) === 'match');
     return new Set([...crowded].filter(([sw, hosts]) => opened.get(sw) ?? hosts.some(asked)).map(([sw]) => sw));

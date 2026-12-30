@@ -24,16 +24,17 @@ import { LayoutEdge, NODE_H, NODE_W } from './layout';
 import { BaseLayout, breakdown, Crowded, MapMode, placedLinks, treeBase, vlanBase } from './placement';
 import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
 import { Shown } from '../../lib/mapFilters';
+import { isUnplaced } from '../../lib/placement';
 import { recallPositions, rememberPositions } from '../../lib/mapStorage';
 import { highlightClass, RouteEntry, routeArrows, routeMarks } from './highlight';
-import { BoxNode, BubbleNode, CustomNode, TopologyFlowNode } from './CustomNode';
+import { BoxNode, BubbleNode, CustomNode, LabelNode, TopologyFlowNode } from './CustomNode';
 import { pointOnLink, portLabels, PortLabels } from './edgeLabels';
 import { graphColors, themeVars } from '../../lib/theme';
 import { isWireless, wirelessText } from '../../lib/wireless';
 import { useHoverTip } from '../layout/HoverTip';
 import { entryPortsText } from '../../lib/attackPaths';
 
-const nodeTypes = { device: CustomNode, box: BoxNode, bubble: BubbleNode };
+const nodeTypes = { device: CustomNode, box: BoxNode, bubble: BubbleNode, label: LabelNode };
 
 const FOCUS_ZOOM = 1.1;
 const PULSE_MS = 2400;
@@ -330,7 +331,12 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
     const walk = useMemo(() => (routeKey ? routeKey.split(',') : []), [routeKey]);
     const marks = useMemo(() => (walk.length ? routeMarks(walk) : null), [walk]);
     const { base, error } = useBaseLayout(graph, mode, offline, crowded);
-    const placed = useMemo(() => base?.place(expanded, offline) ?? [], [base, expanded, offline]);
+    // the unplaced hosts to draw, as a key: a liveness poll must not place it all again
+    const unplacedKey = graph.nodes.filter((n) => isUnplaced(n) && (!shown || shown.has(n.node_id))).map((n) => n.node_id).join('\n');
+    const placed = useMemo(() => {
+      const ids = new Set(unplacedKey.split('\n'));
+      return base?.place(expanded, offline, graph.nodes.filter((n) => ids.has(n.node_id))) ?? [];
+    }, [base, expanded, offline, graph, unplacedKey]);
     const { layoutNodes, laidEdges, edges } = useMemo(() => {
       // placement.ts says where everything stands and which links there are
       // (incl. dashed "inferred" ones). We only translate its output into React
@@ -346,6 +352,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
           position: { x: p.x - (box?.x ?? 0), y: p.y - (box?.y ?? 0) },
           ...(box ? { parentNode: box.id } : {}),
           ...(p.type === 'box' ? { style: { width: p.width, height: p.height }, selectable: false } : {}),
+          ...(p.type === 'label' ? { selectable: false, draggable: false } : {}),
           data: p.node ?? p,
         } as TopologyFlowNode;
       });
@@ -437,7 +444,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
           return { x: box.x + n.position.x, y: box.y + n.position.y };
         };
         return {
-          nodes: placed.filter((p) => p.type !== 'box' && looks.has(p.id)).map((p) => ({
+          nodes: placed.filter((p) => p.type !== 'box' && p.type !== 'label' && looks.has(p.id)).map((p) => ({
             ...(p.node ?? {
               node_id: p.id,
               kind: 'bubble' as const,
@@ -512,16 +519,16 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
     const toggleHosts = useRef(onToggleHosts);
     toggleHosts.current = onToggleHosts;
 
-    // Offline hosts stand past the tree's right edge: once a filter lets them in
-    // or out, fit the map again (after React Flow has measured the new nodes).
-    const offlineShown = [...offline].some((id) => !shown || shown.has(id));
-    const hadOffline = useRef(offlineShown);
+    // Offline hosts stand past the tree's right edge, unplaced ones under it:
+    // once a filter lets either in or out, fit the map again (after React Flow has measured the new nodes).
+    const extras = `${[...offline].some((id) => !shown || shown.has(id))},${unplacedKey !== ''}`;
+    const hadExtras = useRef(extras);
     useEffect(() => {
-      if (hadOffline.current === offlineShown || (focus ?? null) !== focused.current) return;
-      hadOffline.current = offlineShown;
+      if (hadExtras.current === extras || (focus ?? null) !== focused.current) return;
+      hadExtras.current = extras;
       const timer = window.setTimeout(() => instance.current?.fitView({ duration: 300 }), 100);
       return () => window.clearTimeout(timer);
-    }, [offlineShown, focus]);
+    }, [extras, focus]);
 
     // How each node left on the map looks. Spotlight one route (highlight.ts):
     // its nodes ringed and numbered in travel order, every node off it faded.
@@ -563,6 +570,7 @@ export const TopologyView = forwardRef<TopologyViewHandle, TopologyViewProps>(
         count(p.parent, 1);
       }
       for (const p of placed) {
+        if (p.type === 'label') out.set(p.id, { className: '', data: p as any });
         if (p.type === 'box' && inBox.has(p.id)) out.set(p.id, { className: '', data: { ...p, showing: inBox.get(p.id) } as any });
       }
       return out;

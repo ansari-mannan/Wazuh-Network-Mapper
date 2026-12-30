@@ -471,35 +471,92 @@ describe('crowded switches', () => {
 });
 
 describe('NAT and hosts with no place', () => {
-  it('draws the NAT link labelled, the host tagged, and the unplaced in a box a filter can empty', async () => {
+  const withLost = () => {
     const g = graph();
     g.nodes.push(
       host('laptop', { ip: '192.168.10.10', agent_id: '6', status: 'active', behind_nat: { node_id: 'phone', outside_ip: '172.20.80.1', manual: true } }),
-      host('lost', { ip: '192.168.9.9', agent_id: '7', status: 'disconnected', placement: 'unplaced', placement_reason: 'outside' })
+      host('lost', { hostname: 'Laptop-1', ip: '192.168.9.9', agent_id: '7', status: 'active', os: { family: 'windows' }, placement: 'unplaced', placement_reason: 'outside' }),
+      host('gone', { ip: '192.168.9.8', agent_id: '8', status: 'disconnected', os: { family: 'linux' }, placement: 'unplaced', placement_reason: 'outside' })
     );
     g.edges.push(link('laptop', 'phone', { type: 'nat', manual: true }));
-    mockData.graph.graph = g;
+    return g;
+  };
+  beforeEach(() => { mockData.graph.graph = withLost(); });
+  const count = () => q('vmFilter-placement')!.textContent;
+  const label = () => node('label:unplaced');
+
+  it('draws the NAT link labelled and the host tagged', async () => {
     await open();
     const nat = mockFlow.edges.find((e: any) => [e.source, e.target].includes('laptop'));
     expect(nat.label).toBe('NAT');
     expect(nat.style.strokeDasharray).toBeTruthy();
-    // the only host in the box is offline, so by default there is no empty box
-    expect(node('lost')).toBeUndefined();
-    expect(node('box:unplaced')).toBeUndefined();
-    click(document.querySelector('[aria-label="Remove filter: Status: Up, Discovered"]'));
-    expect(node('lost').parentNode).toBe('box:unplaced');
-    expect(node('box:unplaced').data.title).toBe('Not placed on the map');
-
     const { ReactFlowProvider } = jest.requireActual('react-flow-renderer');
     const Device = mockFlow.nodeTypes.device;
     const at = document.createElement('div');
-    const drawn = (id: string) => {
-      act(() => { ReactDOM.render(<ReactFlowProvider><Device data={node(id).data} /></ReactFlowProvider>, at); });
-      return at.textContent;
-    };
-    expect(drawn('laptop')).toContain('Behind NAT');
-    expect(drawn('lost')).not.toContain('Behind NAT');
+    act(() => { ReactDOM.render(<ReactFlowProvider><Device data={node('laptop').data} /></ReactFlowProvider>, at); });
+    expect(at.textContent).toContain('Behind NAT');
     ReactDOM.unmountComponentAtNode(at);
+  });
+
+  it.each(['tree', 'vlan'])('%s: unplaced hosts are off by default but counted; the filter draws them in a labelled row', async (view) => {
+    window.localStorage.setItem('vulnmapper.map.vlanView', String(view === 'vlan'));
+    await open();
+    expect([node('lost'), label()]).toEqual([undefined, undefined]);
+    expect((document.getElementById('vmFilter-placement-unplaced') as HTMLInputElement).checked).toBe(false);
+    expect(count()).toBe('PlacementNot placed (1)'); // the other one is offline
+    expect(q('vmCounts')!.textContent).toBe('Showing 3 of 6 hosts and 3 devices, 1 not placed');
+    const others = ids();
+
+    check('vmFilter-placement-unplaced');
+    await flush();
+    expect(history.location.search).toBe('?placement=unplaced');
+    expect(q('vmFilterChips')!.textContent).toContain('Placement: Not placed');
+    expect(ids()).toEqual([...others, 'lost'].sort());
+    expect(node('lost').parentNode).toBeUndefined();
+    expect([label().data.title, label().draggable]).toEqual(['Not placed', false]);
+    expect(q('vmCounts')!.textContent).toBe('Showing 4 of 6 hosts and 3 devices');
+
+    click(document.querySelector('[aria-label="Remove filter: Placement: Not placed"]'));
+    expect(ids()).toEqual(others);
+    expect(label()).toBeUndefined();
+  });
+
+  it('is read from the URL, and its count and the note follow the other filters', async () => {
+    await open('/topology?placement=unplaced&status=up,offline,discovered');
+    expect(ids()).toEqual(expect.arrayContaining(['lost', 'gone']));
+    expect(count()).toContain('(2)');
+    check('vmFilter-os-linux');
+    expect(ids()).toContain('gone');
+    expect(ids()).not.toContain('lost');
+    expect(count()).toContain('(1)');
+    check('vmFilter-placement-unplaced');
+    expect(q('vmCounts')!.textContent).toMatch(/, 1 not placed$/);
+    check('vmFilter-os-linux');
+    check('vmFilter-os-macos');
+    expect(label()).toBeUndefined();
+    expect(q('vmCounts')!.textContent).not.toContain('not placed');
+  });
+
+  it('search finds a hidden one, draws it and opens its drawer', async () => {
+    await open();
+    const box = document.querySelector('[aria-label="Search the map"]') as HTMLInputElement;
+    act(() => Simulate.change(box, { target: { value: 'laptop-1' } } as any));
+    act(() => Simulate.keyDown(box, { key: 'Enter' }));
+    expect(q('vmDrawer')!.textContent).toBe('lost');
+    expect(ids()).toContain('lost');
+    expect(q('vmCounts')!.textContent).not.toContain('not placed');
+    expect(history.location.search).toBe('');
+  });
+
+  it('asking for them opens no crowded switch', async () => {
+    const g = withLost();
+    for (let i = 0; i < 14; i++) {
+      g.nodes.push(host(`h${i}`));
+      g.edges.push(link(`h${i}`, 'acc'));
+    }
+    mockData.graph.graph = g;
+    await open('/topology?placement=unplaced');
+    expect(mockFlow.nodes.some((n: any) => n.type === 'bubble')).toBe(true);
   });
 });
 
@@ -583,6 +640,21 @@ describe('export', () => {
     const { x, y } = node('pc2').position;
     expect(doc.nodes.find((n: any) => n.node_id === 'pc2').position).toEqual({ x: box.x + x, y: box.y + y });
     expect(doc.nodes.some((n: any) => n.node_id.startsWith('box:'))).toBe(false);
+  });
+
+  it('JSON has an unplaced host only when it is drawn, and never the label', async () => {
+    const g = graph();
+    g.nodes.push(host('lost', { placement: 'unplaced' }));
+    mockData.graph.graph = g;
+    await open();
+    expect(JSON.stringify(await runJson())).not.toContain('lost');
+    unmount();
+    await open('/topology?placement=unplaced');
+    const doc = await runJson();
+    expect(doc.nodes.map((n: any) => n.node_id)).toContain('lost');
+    expect(doc.nodes.some((n: any) => n.node_id.startsWith('label:'))).toBe(false);
+    expect(doc.filters.placement).toEqual(['unplaced']);
+    expect(q('vmMapFooter')!.textContent).toContain('Placement: Not placed'); // the images' caption
   });
 
   it('JSON lists a bubble with only its visible hosts', async () => {

@@ -9,9 +9,12 @@ const REASONS: Record<string, string> = {
   not_in_switch_tables: 'No switch or access point lists this host in its tables.',
 };
 
+/** A host the scan could not place: it has no link, and is drawn only on request. */
+export const isUnplaced = (n: GraphNode): boolean => n.kind === 'endpoint' && n.placement === 'unplaced';
+
 /** Why a host has no place on the map; empty when it has one. */
 export function unplacedText(node: GraphNode): string {
-  if (node.kind !== 'endpoint' || node.placement !== 'unplaced') return '';
+  if (node.kind !== 'endpoint' || !isUnplaced(node)) return '';
   const reason = REASONS[node.placement_reason || ''] || 'The scan found no place for this host.';
   return node.placement_reason === 'outside' && PRIVATE.test(node.ip || '')
     ? `${reason} It may be behind NAT. Use Connected through to place it.`

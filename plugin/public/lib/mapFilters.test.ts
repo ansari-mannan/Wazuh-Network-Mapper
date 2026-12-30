@@ -158,6 +158,6 @@ describe('filters in the URL', () => {
   });
 
   it('links to the map with offline hosts included', () => {
-    expect(mapUrl({ tier: ['p0'] })).toBe('/topology?status=up,offline,discovered&tier=p0');
+    expect(mapUrl({ tier: ['p0'] })).toBe('/topology?status=up,offline,discovered&placement=unplaced&tier=p0');
   });
 });

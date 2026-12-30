@@ -152,6 +152,9 @@ export function BubbleNode({ data }: NodeProps<BubbleData>) {
   );
 }
 
+/** The small heading of the "Not placed" row. */
+export const LabelNode = ({ data }: NodeProps<Placed>) => <div className="mapLabel">{data.title}</div>;
+
 /** A box of the VLAN view: its title and how many hosts it holds; moving it moves them. */
 export function BoxNode({ id, data }: NodeProps<Placed & { showing: number }>) {
   return (

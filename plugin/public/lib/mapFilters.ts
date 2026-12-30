@@ -3,12 +3,14 @@
 // change what is shown. No theme imports: unit tested.
 import { GraphNode, GraphResponse, LivenessResponse } from '../../common';
 import { isOfflineHost } from '../components/topology/inactive';
+import { isUnplaced } from './placement';
 import { wifiSkipped } from './graphWarnings';
 import { isWireless } from './wireless';
 
-export type FilterId = 'vlan' | 'device' | 'conn' | 'role' | 'os' | 'status' | 'tier' | 'agent' | 'state' | 'finding';
+export type FilterId = 'vlan' | 'device' | 'conn' | 'role' | 'os' | 'status' | 'placement' | 'tier' | 'agent' | 'state' | 'finding';
 /** The chosen values per filter; a filter left out shows everything, except
- *  Status, whose default leaves offline hosts out (every status: no filter). */
+ *  Status, whose default leaves offline hosts out (every status: no filter), and
+ *  Placement, which adds the hosts with no place on the map instead of choosing. */
 export type MapFilters = Partial<Record<FilterId, string[]>>;
 
 export interface FilterOption {
@@ -27,6 +29,7 @@ export interface FilterGroup {
 }
 
 const VLAN_NONE = 'none';
+const UNPLACED = 'unplaced';
 /** What Status shows until the user changes it: offline hosts stay off the map. */
 export const DEFAULT_STATUS = ['up', 'discovered'];
 export const ANY_STATUS = ['up', 'offline', 'discovered'];
@@ -62,7 +65,7 @@ export const endpointState = (n: GraphNode): string => (n.stale ? 'stale' : (n.s
 const FINDINGS = ['high', 'medium', 'low', 'advisory'] as const;
 
 // Filters about hosts: the network devices stay whatever they say.
-const HOST_ONLY = new Set<FilterId>(['vlan', 'conn', 'os', 'status', 'agent', 'state']);
+const HOST_ONLY = new Set<FilterId>(['vlan', 'conn', 'os', 'status', 'placement', 'agent', 'state']);
 
 const VALUES: Record<FilterId, (n: GraphNode, c: Context) => string[]> = {
   vlan: (n) => [String(vlanOf(n) ?? VLAN_NONE)],
@@ -72,6 +75,7 @@ const VALUES: Record<FilterId, (n: GraphNode, c: Context) => string[]> = {
   // a host running a network vendor's system (an nmap guess) is an "Other" host
   os: (n) => [n.os?.family === 'network' ? 'other' : n.os?.family || 'unknown'],
   status: (n, c) => [statusOf(n, c.liveness)],
+  placement: (n) => (isUnplaced(n) ? [UNPLACED] : []),
   tier: (n) => (n.node_tier ? [n.node_tier.toLowerCase()] : n.ovss_status === 'Unassessed' ? ['unassessed'] : []),
   agent: (n) => [n.kind === 'endpoint' && n.agent_id ? 'managed' : 'unmanaged'],
   state: (n) => [endpointState(n)],
@@ -97,6 +101,7 @@ const GROUPS: Array<Fixed & { id: FilterId; label?: (value: string) => string }>
   },
   { id: 'os', title: 'OS family', labels: { windows: 'Windows', linux: 'Linux', macos: 'macOS', other: 'Other', unknown: 'Unknown' } },
   { id: 'status', title: 'Status', labels: { up: 'Up', offline: 'Offline', discovered: 'Discovered' } },
+  { id: 'placement', title: 'Placement', labels: { [UNPLACED]: 'Not placed' } },
   { id: 'tier', title: 'Risk tier', labels: { p0: 'P0', p1: 'P1', p2: 'P2', p3: 'P3', unassessed: 'No CVE data' }, onlyWhenSet: true },
   { id: 'agent', title: 'Wazuh agent', labels: { managed: 'Managed', unmanaged: 'Unmanaged' }, onlyWhenSet: true },
   { id: 'state', title: 'Endpoint status', labels: {}, label: (v) => v.replace(/_/g, ' '), onlyWhenSet: true },
@@ -174,9 +179,9 @@ export function writeFilters(search: string, filters: MapFilters): string {
   return text && `?${text}`;
 }
 
-/** The map, showing the nodes the filters choose, offline hosts included. */
+/** The map, showing the nodes the filters choose, offline and unplaced hosts included. */
 export function mapUrl(filters: MapFilters): string {
-  return `/topology${writeFilters('', { ...filters, status: filters.status ?? ANY_STATUS })}`;
+  return `/topology${writeFilters('', { ...filters, status: filters.status ?? ANY_STATUS, placement: [UNPLACED] })}`;
 }
 
 /** Every node's next node on its way to the rest of the network (none for a root). */
@@ -221,7 +226,11 @@ function passes(n: GraphNode, filters: MapFilters, c: Context, except?: FilterId
     const onlyHosts = chosen('role')?.every((role) => role === 'host');
     return (onlyHosts || has('role')) && has('tier') && has('finding');
   }
-  return (chosen('status') || except === 'status' || !isOfflineHost(n, c.liveness)) && GROUPS.every((g) => has(g.id));
+  return (
+    (chosen('status') || except === 'status' || !isOfflineHost(n, c.liveness)) &&
+    (chosen('placement') || except === 'placement' || !isUnplaced(n)) &&
+    GROUPS.every((g) => g.id === 'placement' || has(g.id))
+  );
 }
 
 /** Per filter and value, how many of its nodes the other filters leave on the map. */
@@ -238,6 +247,17 @@ export function shownCounts(
       if (passes(n, filters, context, id)) for (const v of valuesOf(id, n, context)) out[id][v] = (out[id][v] || 0) + 1;
   }
   return out;
+}
+
+/** How many hosts are off the map only because Placement leaves them out. */
+export function hiddenUnplaced(
+  graph: GraphResponse,
+  filters: MapFilters,
+  liveness: LivenessResponse | null | undefined,
+  shown: Map<string, Shown>
+): number {
+  const context = { liveness, wireless: wirelessHosts(graph) };
+  return graph.nodes.filter((n) => isUnplaced(n) && !shown.has(n.node_id) && passes(n, filters, context, 'placement')).length;
 }
 
 /** Why a node is on the map: the filters leave it there; it is a device off
