@@ -21,6 +21,7 @@ import { GraphNode, NodeLiveness } from '../../../common';
 import { useGraph } from '../../lib/graph';
 import { useLiveness } from '../../lib/liveness';
 import { clientCountText, wifiClientText } from '../../lib/wifiText';
+import { discoveryText } from '../../lib/discoveryText';
 import { DRAWER_TABS, DrawerTab } from '../../lib/drawer';
 import { vlanOf } from '../../lib/mapFilters';
 import { hasDeviceFindings, plural, unscoredReason } from '../../lib/deviceCveText';
@@ -33,7 +34,7 @@ import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
 import { ConfigChecks } from './ConfigChecks';
 import { DevicePorts, TopologyPorts, fields, LivenessValue, OpenPorts, RiskSummary, Section, Vulnerabilities } from './DetailSections';
 import { iconForRole } from './icons';
-import { TierReasonLine, TierTip } from '../layout/TierReason';
+import { TierTip } from '../layout/TierReason';
 import { isOffline } from './nodeStyle';
 import { ProtectControl } from './ProtectControl';
 import { RouteEntry } from './highlight';
@@ -51,9 +52,12 @@ function overviewRows(node: GraphNode, liveness: Rows): Rows {
     ['MAC', node.mac],
     ['Vendor', node.vendor],
     ['Model', node.model],
-    ['OS', [node.os?.name, node.os?.version].filter(Boolean).join(' ')],
-    ...((node.kind === 'endpoint' ? [['VLAN', vlan]] : []) as Rows),
-    ['Tier', node.node_tier],
+    ...((node.kind === 'device'
+      ? [['Firmware', node.firmware || 'Unknown']]
+      : [
+          ['OS', [node.os?.name, node.os?.version].filter(Boolean).join(' ')],
+          ['VLAN', vlan],
+        ]) as Rows),
   ];
 }
 
@@ -168,7 +172,7 @@ export function DeviceDetail({
               <h2 id="vmDetailTitle">{node.hostname || node.ip || node.node_id}</h2>
             </EuiTitle>
             <EuiText size="xs" color="subdued">
-              {node.role ? roleLabel(node.role, node.kind) : node.kind}, {node.discovery_method}{' '}
+              {[node.role ? roleLabel(node.role, node.kind) : node.kind, discoveryText(node.discovery_method)].filter(Boolean).join(', ')}{' '}
               {offline && <EuiBadge color="hollow">offline</EuiBadge>}
               {node.stale && <EuiBadge color="hollow">stale</EuiBadge>}
               {node.unmanaged && (
@@ -180,20 +184,33 @@ export function DeviceDetail({
           </EuiFlexItem>
         </EuiFlexGroup>
         <EuiSpacer size="s" />
-        <TierTip why={why}>
-          <EuiBadge
-            color={node.node_tier ? NODE_LEVEL_META[node.node_tier].color : 'hollow'}
-            data-test-subj="vmDetailRisk"
-          >
-            {ovssLine(node)}
-          </EuiBadge>
-        </TierTip>
-        {lookup && lookup.stale && (
-          <EuiBadge color="warning" data-test-subj="vmCveStale">
-            stale
-          </EuiBadge>
+        <EuiFlexGroup alignItems="center" justifyContent="spaceBetween" gutterSize="s" responsive={false}>
+          <EuiFlexItem grow={false}>
+            <div>
+              <TierTip why={why}>
+                <EuiBadge
+                  color={node.node_tier ? NODE_LEVEL_META[node.node_tier].color : 'hollow'}
+                  data-test-subj="vmDetailRisk"
+                >
+                  {ovssLine(node)}
+                </EuiBadge>
+              </TierTip>
+              {lookup && lookup.stale && (
+                <EuiBadge color="warning" data-test-subj="vmCveStale">
+                  stale
+                </EuiBadge>
+              )}
+            </div>
+          </EuiFlexItem>
+          <EuiFlexItem grow={false}>
+            <ProtectControl nodeId={node.node_id} />
+          </EuiFlexItem>
+        </EuiFlexGroup>
+        {why && (
+          <EuiText size="xs" color="subdued" data-test-subj="vmTierReason">
+            <p>Driven by {why.driver}</p>
+          </EuiText>
         )}
-        <TierReasonLine why={why} />
         {reason && (
           <EuiText size="xs" color="subdued" data-test-subj="vmUnscoredReason">
             <p>{reason}</p>
@@ -224,13 +241,6 @@ export function DeviceDetail({
         <div role="tabpanel" id="vmDrawerPanel" aria-labelledby={`vmDrawerTab-${tab}`}>
           {tab === 'overview' && (
             <>
-              {/* a device's front panel comes first, straight under the header */}
-              {node.kind === 'device' && (
-                <>
-                  <DevicePorts node={node} edges={graph?.edges} route={route} entry={entry} onSelectNode={onSelect} />
-                  <EuiSpacer size="m" />
-                </>
-              )}
               <Section title="At a glance">
                 <EuiDescriptionList type="column" compressed className="vmFields" listItems={fields(overviewRows(node, livenessRow))} />
                 <EuiSpacer size="s" />
@@ -249,8 +259,12 @@ export function DeviceDetail({
                   )}
                 </EuiFlexGroup>
               </Section>
-              <EuiSpacer size="m" />
-              <ProtectControl nodeId={node.node_id} />
+              {node.kind === 'device' && (
+                <>
+                  <EuiSpacer size="m" />
+                  <DevicePorts node={node} edges={graph?.edges} route={route} entry={entry} onSelectNode={onSelect} />
+                </>
+              )}
             </>
           )}
           {tab === 'vulnerabilities' && (

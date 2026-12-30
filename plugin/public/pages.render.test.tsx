@@ -109,11 +109,11 @@ describe('page rendering on the golden lab outputs', () => {
         load(graph);
         const tab = (id: DrawerTab) => html(<DeviceDetail node={node} onClose={() => {}} tab={id} onTab={() => {}} />);
         const headings = (out: string) => Array.from(out.matchAll(/euiFlyoutBody|<h3[^>]*>([^<]*)<\/h3>/g), (m) => m[1]).filter(Boolean);
-        // a device's front panel is the first section of its drawer
-        expect(headings(tab('overview'))[0]).toBe(node.kind === 'device' ? 'Ports' : 'At a glance');
+        // At a glance comes first, then a device's front panel
+        expect(headings(tab('overview')).slice(0, 2)).toEqual(node.kind === 'device' ? ['At a glance', 'Ports'] : ['At a glance']);
         const out = (Object.keys(DRAWER_TABS) as DrawerTab[]).map(tab).join('\n');
         // every section the drawer had before the tabs is still under one of them
-        const had = ['Protect this asset', 'Identity'];
+        const had = ['Identity'];
         if (node.cve_summary || node.ovss_status) had.push('Risk');
         if (node.kind === 'device') had.push('Ports', 'Configuration checks', 'Ports');
         else had.push('Vulnerabilities');
@@ -708,14 +708,14 @@ describe('attack paths: spare-port starts', () => {
     expect(firstStep()).toBe(`Plug into a spare port in VLAN 20 on L3-SwitchPorts: ${l3Ports.join(', ')}`);
   });
 
-  it('the switch drawer opens on its front panel with the entry ports ringed', () => {
+  it('the switch drawer shows its front panel with the entry ports ringed', () => {
     const l3 = labGraph.nodes.find((n: any) => n.node_id === L3) as any;
     const entry = { switch: L3, vlan: 20, ports: ['Fa1/0/2', 'Fa1/0/3'] };
     act(() => {
       ReactDOM.render(<DeviceDetail node={l3} onClose={() => {}} route={[L3]} entry={entry} tab="overview" onTab={() => {}} />, root);
     });
     const flyout = document.querySelector('[data-test-subj="vmDetailFlyout"]')!;
-    expect(flyout.querySelector('h3')!.textContent).toBe('Ports');
+    expect(Array.from(flyout.querySelectorAll('h3')).map((h) => h.textContent)).toContain('Ports');
     const ringed = Array.from(flyout.querySelectorAll('.vmFpRoute')).map((r) => r.parentElement!.getAttribute('data-port'));
     expect(ringed).toEqual(['FastEthernet1/0/2', 'FastEthernet1/0/3']);
   });

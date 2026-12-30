@@ -149,12 +149,13 @@ report: it only changes what the map shows.
 ## The device drawer
 
 A click on a node opens its drawer. The header names the device, its tier and
-why; the rest is in four tabs, and the open one stays from one device to the
+why ("Driven by CVE-…"), how it was found, and has the **Protect** button: it shows
+the level once one is set, and its menu changes or unmarks it. The rest is in four tabs, and the open one stays from one device to the
 next:
 
-- **Overview**: a device's front panel, then status, role, addresses, vendor,
-  model, OS, VLAN and tier, how many CVEs, configuration findings and open ports
-  there are (each a link to its tab), and "Protect this asset".
+- **Overview**: status, role, addresses, vendor and model, a network device's
+  firmware or a host's OS and VLAN, how many CVEs, configuration findings and open
+  ports there are (each a link to its tab), then a device's front panel.
 - **Vulnerabilities**: the risk figures and the CVE list.
 - **Configuration**: a network device's configuration checks.
 - **Details**: every other fact: the full identity, a host's open ports, and
@@ -165,7 +166,8 @@ next:
 
 ## Attack paths
 
-Mark the assets to protect at the top of the page or in a device's drawer. The
+Mark the assets to protect at the top of the page or with Protect in a device's
+drawer. The
 routes to them are grouped by what the attacker starts from: "From infected
 PCs" (hosts with a Wazuh agent, assumed taken over), "From unmanaged hosts" and
 "From spare switch ports". A group without routes is not shown; the collapsed ones

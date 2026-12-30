@@ -18,7 +18,8 @@ export function ovssLine(node: Pick<GraphNode, 'risk_score' | 'node_tier' | 'ovs
 const TIER_CUTS: Array<[Tier, number]> = [['P0', 6.75], ['P1', 4.5], ['P2', 2.5]];
 
 type ScoredFinding = OvssFinding & { cve: string };
-export type TierReason = { line: string; rule: string };
+/** line: the whole reason; driver: the CVE that set the tier; rule: the tier's cut. */
+export type TierReason = { line: string; driver: string; rule: string };
 
 /** Which tier rule set a finding's tier, in plain words (the tier badge's tooltip). */
 export function tierRule(f: ScoredFinding): string {
@@ -49,7 +50,7 @@ export function tierReason(tier: Tier | null | undefined, findings: ScoredFindin
     setter === top
       ? `${tier}, ${num(top.score as number)}, driven by ${setter.cve}${kev}`
       : `Highest score ${num(top.score as number)} (${top.cve}); tier ${tier} from ${setter.cve}${kev}`;
-  return { line, rule: tierRule(setter) };
+  return { line, driver: `${setter.cve}${kev}`, rule: tierRule(setter) };
 }
 
 /** "EPSS 27.1%". */
