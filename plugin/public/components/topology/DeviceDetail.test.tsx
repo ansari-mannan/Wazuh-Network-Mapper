@@ -17,7 +17,7 @@ const mockGet = jest.fn();
 const mockServices = { http: { post: mockPost, get: mockGet } };
 jest.mock('../../lib/services', () => ({ useServices: () => mockServices }));
 jest.mock('../../lib/graph', () => ({ useGraph: () => ({ graph: { nodes: mockData.nodes || [], edges: [], metadata: {} }, reload: mockReload }) }));
-jest.mock('../../lib/liveness', () => ({ useLiveness: () => ({ liveness: null }) }));
+jest.mock('../../lib/liveness', () => ({ useLiveness: () => ({ liveness: mockData.liveness || null }) }));
 jest.mock('../../lib/vulnerabilities', () => ({ useVulnerabilities: () => ({ reload: mockReload }) }));
 jest.mock('../../lib/attackPathsData', () => ({ useAttackPaths: () => ({ doc: { targets: mockData.targets }, reload: mockReload }) }));
 
@@ -60,6 +60,7 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockPost.mockResolvedValue({});
   mockData.targets = [];
+  mockData.liveness = null;
   document.body.appendChild(root);
 });
 afterEach(() => {
@@ -229,9 +230,11 @@ describe('a device NVD does not list', () => {
 describe('the rest of the header', () => {
   it('says in words how the node was found, or nothing', () => {
     show(device);
-    expect(header().textContent).toContain('Layer 3 switch, Found by SNMP and LLDP');
+    expect(header().textContent).toContain('Layer 3 switch, found by SNMP and LLDP');
+    show(host);
+    expect(header().textContent).toContain('Host, found by Wazuh');
     show({ ...device, discovery_method: 'new_code' });
-    expect(header().textContent).not.toMatch(/new_code|Found/);
+    expect(header().textContent).not.toMatch(/new_code|found/i);
   });
 
   it('names what drives the tier, without the tier and score again', () => {
@@ -258,6 +261,34 @@ describe('the Overview tab', () => {
     expect(headings()).toEqual(['Device info', 'Ports']);
     show(host);
     expect(headings()).toEqual(['Device info']);
+  });
+
+  it.each(['overview', 'details'] as DrawerTab[])("a Wazuh host's vendor is its network card's, never its OS, and it has no model: %s", (tab) => {
+    const agent = { ...host, mac: 'e4:a7:a0:25:ce:ad', vendor: 'windows', model: 'Microsoft Windows 11 Pro' };
+    show({ ...agent, mac_type: 'global', mac_vendor: 'Intel Corporate' }, tab);
+    expect(value('Vendor')).toBe('Intel Corporate');
+    expect(rows()).not.toContain('Model');
+    for (const mac_vendor of [null, undefined]) {
+      show({ ...agent, mac_vendor }, tab);
+      expect(value('Vendor')).toBe('Unknown');
+    }
+    expect(document.querySelector('.euiFlyoutBody')!.textContent).not.toMatch(/\bwindows\b/);
+  });
+
+  it('a device keeps its vendor and model, a host without an agent its model', () => {
+    show(device);
+    expect([value('Vendor'), value('Model')]).toEqual([device.vendor, device.model]);
+    show({ ...host, agent_id: null, vendor: 'HP', model: 'LaserJet', mac_vendor: 'Hewlett Packard' });
+    expect([value('Vendor'), value('Model')]).toEqual(['Hewlett Packard', 'LaserJet']);
+  });
+
+  it.each(['overview', 'details'] as DrawerTab[])('one Status row, with the liveness when it is on: %s', (tab) => {
+    show(host, tab);
+    expect(value('Status')).toBe('active');
+    mockData.liveness = { enabled: true, nodes: { 'endpoint:1': { state: 'inactive', method: 'icmp', last_seen: null } } };
+    show(host, tab);
+    expect(rows().filter((r) => r === 'Status' || r === 'Liveness')).toEqual(['Status']);
+    expect(value('Status')).toBe('Inactivelast seen never, via ping');
   });
 
   it('a host keeps its OS', () => {

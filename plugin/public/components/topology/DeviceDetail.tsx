@@ -51,17 +51,30 @@ function natRow(node: GraphNode, nameOf: (id: string) => string): Rows {
   return [['Behind NAT', `Through ${nameOf(nat.node_id)}${nat.outside_ip ? `, seen as ${nat.outside_ip}` : ''}${nat.manual ? ' (set by hand)' : ''}`]];
 }
 
+/** A host's vendor is its network card's, from the MAC: an agent's own vendor and
+ *  model fields hold its OS (backend endpoints/inventory.py), as the OS row does. */
+function makeRows(node: GraphNode): Rows {
+  if (node.kind === 'device') return [['Vendor', node.vendor], ['Model', node.model]];
+  const vendor: Rows = [['Vendor', node.mac_vendor || 'Unknown']];
+  return node.agent_id ? vendor : [...vendor, ['Model', node.model]];
+}
+
+/** "Layer 3 switch, found by SNMP and LLDP": what it is and how it was found. */
+function subtitle(node: GraphNode): string {
+  const role = node.role ? roleLabel(node.role, node.kind) : node.kind;
+  const found = discoveryText(node.discovery_method);
+  return `${role.charAt(0).toUpperCase()}${role.slice(1)}${found ? `, ${found.charAt(0).toLowerCase()}${found.slice(1)}` : ''}`;
+}
+
 /** The rows of the Overview tab: what one asks first. */
-function overviewRows(node: GraphNode, nameOf: (id: string) => string, liveness: Rows): Rows {
+function overviewRows(node: GraphNode, nameOf: (id: string) => string, status: ReactNode): Rows {
   const vlan = vlanOf(node);
   return [
-    ['Status', node.status],
-    ...liveness,
+    ['Status', status],
     ['Role', node.role && roleLabel(node.role, node.kind)],
     ['IP', node.ip],
     ['MAC', node.mac],
-    ['Vendor', node.vendor],
-    ['Model', node.model],
+    ...makeRows(node),
     ...((node.kind === 'device'
       ? [['Firmware', node.firmware || 'Unknown']]
       : [
@@ -73,7 +86,7 @@ function overviewRows(node: GraphNode, nameOf: (id: string) => string, liveness:
 }
 
 // The identity rows, in display order; host-only and Wi-Fi rows only where they apply.
-function identityRows(node: GraphNode, nameOf: (id: string) => string, liveness: Rows): Rows {
+function identityRows(node: GraphNode, nameOf: (id: string) => string, status: ReactNode): Rows {
   const hostRows: Rows = [];
   if (node.kind === 'endpoint') {
     if (node.mac_type) hostRows.push(['Manufacturer', manufacturerText(node)]);
@@ -95,16 +108,14 @@ function identityRows(node: GraphNode, nameOf: (id: string) => string, liveness:
     ['IP', node.ip],
     ['MAC', node.mac],
     ...hostRows,
-    ['Vendor', node.vendor],
-    ['Model', node.model],
+    ...makeRows(node),
     ['Firmware', node.firmware],
     ...(lookup && lookup.product ? ([['Software', lookup.product]] as Rows) : []),
     ['Serial', node.serial],
     ['Role', node.role && roleLabel(node.role, node.kind)],
     ['Discovery method', node.discovery_method],
-    ['Status', node.status],
+    ['Status', status],
     ...wifiRows,
-    ...liveness,
   ];
 }
 
@@ -169,7 +180,8 @@ export function DeviceDetail({
       {portsFirst && <EuiSpacer size="m" />}
     </>
   );
-  const livenessRow: Rows = livenessOn ? [['Liveness', <LivenessValue value={nodeLiveness} />]] : [];
+  // what the scan recorded, only when nothing checks it since
+  const status = livenessOn ? <LivenessValue value={nodeLiveness} /> : node.status;
 
   return (
     <EuiFlyout
@@ -193,7 +205,7 @@ export function DeviceDetail({
               <h2 id="vmDetailTitle">{node.hostname || node.ip || node.node_id}</h2>
             </EuiTitle>
             <EuiText size="xs" color="subdued">
-              {[node.role ? roleLabel(node.role, node.kind) : node.kind, discoveryText(node.discovery_method)].filter(Boolean).join(', ')}{' '}
+              {subtitle(node)}{' '}
               {offline && <EuiBadge color="hollow">offline</EuiBadge>}
               {node.stale && <EuiBadge color="hollow">stale</EuiBadge>}
               {node.unmanaged && (
@@ -272,7 +284,7 @@ export function DeviceDetail({
             <>
               {portsFirst && ports}
               <Section title="Device info">
-                <EuiDescriptionList type="column" compressed className="vmFields" listItems={fields(overviewRows(node, nameOf, livenessRow))} />
+                <EuiDescriptionList type="column" compressed className="vmFields" listItems={fields(overviewRows(node, nameOf, status))} />
                 <EuiSpacer size="s" />
                 <EuiFlexGroup gutterSize="s" wrap responsive={false} data-test-subj="vmQuickCounts">
                   {([
@@ -324,7 +336,7 @@ export function DeviceDetail({
                   type="column"
                   compressed
                   className="vmFields"
-                  listItems={fields(identityRows(node, nameOf, livenessRow))}
+                  listItems={fields(identityRows(node, nameOf, status))}
                 />
               </Section>
               {node.kind === 'endpoint' && node.open_ports && (

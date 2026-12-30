@@ -35,7 +35,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:1
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L2-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, Found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -1744,8 +1744,6 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:1
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">online</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -1833,7 +1831,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:1
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L2-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, Found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -2145,7 +2143,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:1
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L2-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, Found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -2328,7 +2326,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:1
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L2-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, Found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -2425,8 +2423,6 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:1
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">snmp_lldp</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">online</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -2512,7 +2508,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:2
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L3-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -3591,8 +3587,6 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:2
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">online</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -3680,7 +3674,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:2
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L3-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -4234,7 +4228,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:2
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L3-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -4412,7 +4406,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:2
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L3-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -4504,8 +4498,6 @@ exports[`page rendering on the golden lab outputs device detail: lab device:00:2
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">snmp_lldp</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">online</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -4591,7 +4583,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:5c:8
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">CYFOR-HP-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -4663,8 +4655,6 @@ exports[`page rendering on the golden lab outputs device detail: lab device:5c:8
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">online</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -4768,7 +4758,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:5c:8
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">CYFOR-HP-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -4946,7 +4936,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:5c:8
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">CYFOR-HP-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -5117,7 +5107,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:5c:8
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">CYFOR-HP-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -5209,8 +5199,6 @@ exports[`page rendering on the golden lab outputs device detail: lab device:5c:8
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">snmp_lldp</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">online</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -5294,7 +5282,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:54:7
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">CYFOR-AP1</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Access point, Found by SNMP and CDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Access point, found by SNMP and CDP </div>
 </div>
 </div>
 </div>
@@ -5598,8 +5586,6 @@ exports[`page rendering on the golden lab outputs device detail: lab device:54:7
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">online</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -5685,7 +5671,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:54:7
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">CYFOR-AP1</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Access point, Found by SNMP and CDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Access point, found by SNMP and CDP </div>
 </div>
 </div>
 </div>
@@ -5914,7 +5900,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:54:7
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">CYFOR-AP1</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Access point, Found by SNMP and CDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Access point, found by SNMP and CDP </div>
 </div>
 </div>
 </div>
@@ -6081,7 +6067,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:54:7
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">CYFOR-AP1</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Access point, Found by SNMP and CDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Access point, found by SNMP and CDP </div>
 </div>
 </div>
 </div>
@@ -6168,10 +6154,6 @@ exports[`page rendering on the golden lab outputs device detail: lab device:54:7
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">snmp_cdp</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">online</dd>
-<dt class=\\"euiDescriptionList__title\\">Wi-Fi clients</dt>
-<dd class=\\"euiDescriptionList__description\\">2 clients</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -6192,6 +6174,8 @@ exports[`page rendering on the golden lab outputs device detail: lab device:54:7
 </div>
 </span>
 </dd>
+<dt class=\\"euiDescriptionList__title\\">Wi-Fi clients</dt>
+<dd class=\\"euiDescriptionList__description\\">2 clients</dd>
 </dl>
 </div>
 <div class=\\"euiSpacer euiSpacer--m\\">
@@ -6259,7 +6243,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:90:6
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.100.1</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Router / firewall, Found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Router / firewall, found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -6336,8 +6320,6 @@ exports[`page rendering on the golden lab outputs device detail: lab device:90:6
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">unreachable</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -6440,7 +6422,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:90:6
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.100.1</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Router / firewall, Found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Router / firewall, found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -6625,7 +6607,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:90:6
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.100.1</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Router / firewall, Found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Router / firewall, found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -6751,7 +6733,7 @@ exports[`page rendering on the golden lab outputs device detail: lab device:90:6
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.100.1</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Router / firewall, Found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Router / firewall, found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -6846,8 +6828,6 @@ exports[`page rendering on the golden lab outputs device detail: lab device:90:6
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">snmp_lldp</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">unreachable</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -6929,7 +6909,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:00
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">wazuh-server</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh </div>
 </div>
 </div>
 </div>
@@ -7037,8 +7017,6 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:00
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">active</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -7066,9 +7044,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:00
 <dt class=\\"euiDescriptionList__title\\">MAC</dt>
 <dd class=\\"euiDescriptionList__description\\">d4:be:d9:00:00:02</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">ubuntu</dd>
-<dt class=\\"euiDescriptionList__title\\">Model</dt>
-<dd class=\\"euiDescriptionList__description\\">Ubuntu</dd>
+<dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">OS</dt>
 <dd class=\\"euiDescriptionList__description\\">Ubuntu 22.04.4 LTS</dd>
 <dt class=\\"euiDescriptionList__title\\">VLAN</dt>
@@ -7121,7 +7097,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:00
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">wazuh-server</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh </div>
 </div>
 </div>
 </div>
@@ -7470,7 +7446,7 @@ Not a real advisory.</p>
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">wazuh-server</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh </div>
 </div>
 </div>
 </div>
@@ -7612,7 +7588,7 @@ Not a real advisory.</p>
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">wazuh-server</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh </div>
 </div>
 </div>
 </div>
@@ -7728,9 +7704,7 @@ Not a real advisory.</p>
 <dt class=\\"euiDescriptionList__title\\">Manufacturer</dt>
 <dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">ubuntu</dd>
-<dt class=\\"euiDescriptionList__title\\">Model</dt>
-<dd class=\\"euiDescriptionList__description\\">Ubuntu</dd>
+<dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Firmware</dt>
 <dd class=\\"euiDescriptionList__description\\">22.04.4 LTS</dd>
 <dt class=\\"euiDescriptionList__title\\">Serial</dt>
@@ -7740,8 +7714,6 @@ Not a real advisory.</p>
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">wazuh</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">active</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -7806,7 +7778,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">web-01</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh </div>
 </div>
 </div>
 </div>
@@ -7914,8 +7886,6 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">active</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -7943,9 +7913,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <dt class=\\"euiDescriptionList__title\\">MAC</dt>
 <dd class=\\"euiDescriptionList__description\\">d4:be:d9:00:00:11</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">ubuntu</dd>
-<dt class=\\"euiDescriptionList__title\\">Model</dt>
-<dd class=\\"euiDescriptionList__description\\">Ubuntu</dd>
+<dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">OS</dt>
 <dd class=\\"euiDescriptionList__description\\">Ubuntu 22.04</dd>
 <dt class=\\"euiDescriptionList__title\\">VLAN</dt>
@@ -7998,7 +7966,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">web-01</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh </div>
 </div>
 </div>
 </div>
@@ -8675,7 +8643,7 @@ Not a real advisory.</p>
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">web-01</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh </div>
 </div>
 </div>
 </div>
@@ -8817,7 +8785,7 @@ Not a real advisory.</p>
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">web-01</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh </div>
 </div>
 </div>
 </div>
@@ -8933,9 +8901,7 @@ Not a real advisory.</p>
 <dt class=\\"euiDescriptionList__title\\">Manufacturer</dt>
 <dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">ubuntu</dd>
-<dt class=\\"euiDescriptionList__title\\">Model</dt>
-<dd class=\\"euiDescriptionList__description\\">Ubuntu</dd>
+<dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Firmware</dt>
 <dd class=\\"euiDescriptionList__description\\">22.04</dd>
 <dt class=\\"euiDescriptionList__title\\">Serial</dt>
@@ -8945,8 +8911,6 @@ Not a real advisory.</p>
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">wazuh</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">active</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -9011,7 +8975,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">db-01</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -9124,8 +9088,6 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">active</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -9153,9 +9115,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <dt class=\\"euiDescriptionList__title\\">MAC</dt>
 <dd class=\\"euiDescriptionList__description\\">d4:be:d9:00:00:12</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">ubuntu</dd>
-<dt class=\\"euiDescriptionList__title\\">Model</dt>
-<dd class=\\"euiDescriptionList__description\\">Ubuntu</dd>
+<dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">OS</dt>
 <dd class=\\"euiDescriptionList__description\\">Ubuntu 22.04</dd>
 <dt class=\\"euiDescriptionList__title\\">VLAN</dt>
@@ -9208,7 +9168,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">db-01</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -9636,7 +9596,7 @@ Not a real advisory.</p>
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">db-01</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -9783,7 +9743,7 @@ Not a real advisory.</p>
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">db-01</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -9904,9 +9864,7 @@ Not a real advisory.</p>
 <dt class=\\"euiDescriptionList__title\\">Manufacturer</dt>
 <dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">ubuntu</dd>
-<dt class=\\"euiDescriptionList__title\\">Model</dt>
-<dd class=\\"euiDescriptionList__description\\">Ubuntu</dd>
+<dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Firmware</dt>
 <dd class=\\"euiDescriptionList__description\\">22.04</dd>
 <dt class=\\"euiDescriptionList__title\\">Serial</dt>
@@ -9916,8 +9874,6 @@ Not a real advisory.</p>
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">wazuh</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">active</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -9982,7 +9938,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">kiosk-01</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -10090,8 +10046,6 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">active</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -10119,9 +10073,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <dt class=\\"euiDescriptionList__title\\">MAC</dt>
 <dd class=\\"euiDescriptionList__description\\">d4:be:d9:00:00:13</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">windows</dd>
-<dt class=\\"euiDescriptionList__title\\">Model</dt>
-<dd class=\\"euiDescriptionList__description\\">Windows 11</dd>
+<dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">OS</dt>
 <dd class=\\"euiDescriptionList__description\\">Windows 11 10.0.22631</dd>
 <dt class=\\"euiDescriptionList__title\\">VLAN</dt>
@@ -10174,7 +10126,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">kiosk-01</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -10435,7 +10387,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">kiosk-01</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -10577,7 +10529,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">kiosk-01</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -10693,9 +10645,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <dt class=\\"euiDescriptionList__title\\">Manufacturer</dt>
 <dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">windows</dd>
-<dt class=\\"euiDescriptionList__title\\">Model</dt>
-<dd class=\\"euiDescriptionList__description\\">Windows 11</dd>
+<dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Firmware</dt>
 <dd class=\\"euiDescriptionList__description\\">10.0.22631</dd>
 <dt class=\\"euiDescriptionList__title\\">Serial</dt>
@@ -10705,8 +10655,6 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">wazuh</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">active</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -10771,7 +10719,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">laptop-07</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh </div>
 </div>
 </div>
 </div>
@@ -10874,8 +10822,6 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">active</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -10903,9 +10849,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <dt class=\\"euiDescriptionList__title\\">MAC</dt>
 <dd class=\\"euiDescriptionList__description\\">d4:be:d9:00:00:14</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">windows</dd>
-<dt class=\\"euiDescriptionList__title\\">Model</dt>
-<dd class=\\"euiDescriptionList__description\\">Windows 10</dd>
+<dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">OS</dt>
 <dd class=\\"euiDescriptionList__description\\">Windows 10 10.0.19045</dd>
 <dt class=\\"euiDescriptionList__title\\">VLAN</dt>
@@ -10958,7 +10902,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">laptop-07</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh </div>
 </div>
 </div>
 </div>
@@ -11175,7 +11119,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">laptop-07</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh </div>
 </div>
 </div>
 </div>
@@ -11312,7 +11256,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">laptop-07</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found by Wazuh </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found by Wazuh </div>
 </div>
 </div>
 </div>
@@ -11423,9 +11367,7 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <dt class=\\"euiDescriptionList__title\\">Manufacturer</dt>
 <dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">windows</dd>
-<dt class=\\"euiDescriptionList__title\\">Model</dt>
-<dd class=\\"euiDescriptionList__description\\">Windows 10</dd>
+<dd class=\\"euiDescriptionList__description\\">Dell Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Firmware</dt>
 <dd class=\\"euiDescriptionList__description\\">10.0.19045</dd>
 <dt class=\\"euiDescriptionList__title\\">Serial</dt>
@@ -11435,8 +11377,6 @@ exports[`page rendering on the golden lab outputs device detail: lab endpoint:10
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">wazuh</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">active</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -11501,7 +11441,7 @@ exports[`page rendering on the golden lab outputs device detail: lab host:7a:bd:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.80.1</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -11578,8 +11518,6 @@ exports[`page rendering on the golden lab outputs device detail: lab host:7a:bd:
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">discovered</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -11607,7 +11545,7 @@ exports[`page rendering on the golden lab outputs device detail: lab host:7a:bd:
 <dt class=\\"euiDescriptionList__title\\">MAC</dt>
 <dd class=\\"euiDescriptionList__description\\">7a:bd:06:18:06:2c</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">—</dd>
+<dd class=\\"euiDescriptionList__description\\">Unknown</dd>
 <dt class=\\"euiDescriptionList__title\\">Model</dt>
 <dd class=\\"euiDescriptionList__description\\">—</dd>
 <dt class=\\"euiDescriptionList__title\\">OS</dt>
@@ -11662,7 +11600,7 @@ exports[`page rendering on the golden lab outputs device detail: lab host:7a:bd:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.80.1</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -11853,7 +11791,7 @@ exports[`page rendering on the golden lab outputs device detail: lab host:7a:bd:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.80.1</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -11964,7 +11902,7 @@ exports[`page rendering on the golden lab outputs device detail: lab host:7a:bd:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.80.1</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -12049,7 +11987,7 @@ exports[`page rendering on the golden lab outputs device detail: lab host:7a:bd:
 <dt class=\\"euiDescriptionList__title\\">Manufacturer</dt>
 <dd class=\\"euiDescriptionList__description\\">Randomised or virtual address (names no manufacturer)</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">—</dd>
+<dd class=\\"euiDescriptionList__description\\">Unknown</dd>
 <dt class=\\"euiDescriptionList__title\\">Model</dt>
 <dd class=\\"euiDescriptionList__description\\">—</dd>
 <dt class=\\"euiDescriptionList__title\\">Firmware</dt>
@@ -12061,10 +11999,6 @@ exports[`page rendering on the golden lab outputs device detail: lab host:7a:bd:
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">snmp_wifi</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">discovered</dd>
-<dt class=\\"euiDescriptionList__title\\">Wi-Fi</dt>
-<dd class=\\"euiDescriptionList__description\\">BIG-CYFOR on CYFOR-AP1 (Dot11Radio0)</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -12085,6 +12019,8 @@ exports[`page rendering on the golden lab outputs device detail: lab host:7a:bd:
 </div>
 </span>
 </dd>
+<dt class=\\"euiDescriptionList__title\\">Wi-Fi</dt>
+<dd class=\\"euiDescriptionList__description\\">BIG-CYFOR on CYFOR-AP1 (Dot11Radio0)</dd>
 </dl>
 </div>
 </div>
@@ -12129,7 +12065,7 @@ exports[`page rendering on the golden lab outputs device detail: lab host:e4:a7:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.80.3</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -12206,8 +12142,6 @@ exports[`page rendering on the golden lab outputs device detail: lab host:e4:a7:
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">discovered</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -12235,7 +12169,7 @@ exports[`page rendering on the golden lab outputs device detail: lab host:e4:a7:
 <dt class=\\"euiDescriptionList__title\\">MAC</dt>
 <dd class=\\"euiDescriptionList__description\\">e4:a7:a0:25:ce:ac</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">—</dd>
+<dd class=\\"euiDescriptionList__description\\">Intel Corporate</dd>
 <dt class=\\"euiDescriptionList__title\\">Model</dt>
 <dd class=\\"euiDescriptionList__description\\">—</dd>
 <dt class=\\"euiDescriptionList__title\\">OS</dt>
@@ -12290,7 +12224,7 @@ exports[`page rendering on the golden lab outputs device detail: lab host:e4:a7:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.80.3</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -12481,7 +12415,7 @@ exports[`page rendering on the golden lab outputs device detail: lab host:e4:a7:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.80.3</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -12592,7 +12526,7 @@ exports[`page rendering on the golden lab outputs device detail: lab host:e4:a7:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.80.3</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found on an access point <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -12677,7 +12611,7 @@ exports[`page rendering on the golden lab outputs device detail: lab host:e4:a7:
 <dt class=\\"euiDescriptionList__title\\">Manufacturer</dt>
 <dd class=\\"euiDescriptionList__description\\">Intel Corporate</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">—</dd>
+<dd class=\\"euiDescriptionList__description\\">Intel Corporate</dd>
 <dt class=\\"euiDescriptionList__title\\">Model</dt>
 <dd class=\\"euiDescriptionList__description\\">—</dd>
 <dt class=\\"euiDescriptionList__title\\">Firmware</dt>
@@ -12689,10 +12623,6 @@ exports[`page rendering on the golden lab outputs device detail: lab host:e4:a7:
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">snmp_wifi</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">discovered</dd>
-<dt class=\\"euiDescriptionList__title\\">Wi-Fi</dt>
-<dd class=\\"euiDescriptionList__description\\">BIG-CYFOR-5G on CYFOR-AP1 (Dot11Radio1)</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -12713,6 +12643,8 @@ exports[`page rendering on the golden lab outputs device detail: lab host:e4:a7:
 </div>
 </span>
 </dd>
+<dt class=\\"euiDescriptionList__title\\">Wi-Fi</dt>
+<dd class=\\"euiDescriptionList__description\\">BIG-CYFOR-5G on CYFOR-AP1 (Dot11Radio1)</dd>
 </dl>
 </div>
 </div>
@@ -12761,7 +12693,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">core</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -12833,8 +12765,6 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">online</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
 <div class=\\"euiFlexGroup euiFlexGroup--gutterExtraSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
@@ -12931,7 +12861,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">core</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -13109,7 +13039,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">core</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -13241,7 +13171,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">core</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -13331,8 +13261,6 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">snmp_lldp</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">online</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
 <div class=\\"euiFlexGroup euiFlexGroup--gutterExtraSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
@@ -13411,7 +13339,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L2-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, Found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -15125,8 +15053,6 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">online</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -15214,7 +15140,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L2-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, Found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -15531,7 +15457,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L2-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, Found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -15720,7 +15646,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L2-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, Found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 2 switch, found by SNMP and LLDP <span class=\\"euiBadge euiBadge--hollow euiBadge--iconLeft\\" title=\\"offline\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">offline</span>
 </span>
@@ -15824,8 +15750,6 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">snmp_lldp</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">online</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -15911,7 +15835,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.10.254</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -15983,8 +15907,6 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">unreachable</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -16085,7 +16007,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.10.254</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -16263,7 +16185,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.10.254</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -16382,7 +16304,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">172.20.10.254</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, Found by SNMP and LLDP </div>
+<div class=\\"euiTextColor euiTextColor--subdued\\">Layer 3 switch, found by SNMP and LLDP </div>
 </div>
 </div>
 </div>
@@ -16472,8 +16394,6 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged devic
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">snmp_lldp</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">unreachable</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <span data-test-subj=\\"vmLiveness\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
@@ -16555,7 +16475,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">10.0.0.60</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -16632,8 +16552,6 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">discovered</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
 <div class=\\"euiFlexGroup euiFlexGroup--gutterExtraSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
@@ -16654,7 +16572,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <dt class=\\"euiDescriptionList__title\\">MAC</dt>
 <dd class=\\"euiDescriptionList__description\\">00:50:56:bb:00:01</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">—</dd>
+<dd class=\\"euiDescriptionList__description\\">VMware, Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Model</dt>
 <dd class=\\"euiDescriptionList__description\\">—</dd>
 <dt class=\\"euiDescriptionList__title\\">OS</dt>
@@ -16712,7 +16630,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">10.0.0.60</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -16903,7 +16821,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">10.0.0.60</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -17014,7 +16932,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">10.0.0.60</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -17099,7 +17017,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <dt class=\\"euiDescriptionList__title\\">Manufacturer</dt>
 <dd class=\\"euiDescriptionList__description\\">VMware, Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">—</dd>
+<dd class=\\"euiDescriptionList__description\\">VMware, Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Model</dt>
 <dd class=\\"euiDescriptionList__description\\">—</dd>
 <dt class=\\"euiDescriptionList__title\\">Firmware</dt>
@@ -17111,8 +17029,6 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">snmp_fdb</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">discovered</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
 <div class=\\"euiFlexGroup euiFlexGroup--gutterExtraSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
@@ -17197,7 +17113,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L2-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -17279,8 +17195,6 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 </div>
 <dl class=\\"euiDescriptionList euiDescriptionList--column euiDescriptionList--compressed vmFields\\">
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">discovered</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
 <div class=\\"euiFlexGroup euiFlexGroup--gutterExtraSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">
@@ -17301,7 +17215,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <dt class=\\"euiDescriptionList__title\\">MAC</dt>
 <dd class=\\"euiDescriptionList__description\\">00:50:56:bb:00:02</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">Cisco</dd>
+<dd class=\\"euiDescriptionList__description\\">VMware, Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Model</dt>
 <dd class=\\"euiDescriptionList__description\\">C2960</dd>
 <dt class=\\"euiDescriptionList__title\\">OS</dt>
@@ -17359,7 +17273,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L2-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -17672,7 +17586,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L2-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -17788,7 +17702,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <div class=\\"euiFlexItem\\">
 <h2 id=\\"X\\" class=\\"euiTitle euiTitle--small\\">L2-Switch</h2>
 <div class=\\"euiText euiText--extraSmall\\">
-<div class=\\"euiTextColor euiTextColor--subdued\\">host, Found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
+<div class=\\"euiTextColor euiTextColor--subdued\\">Host, found in switch tables <span class=\\"euiBadge euiBadge--iconLeft\\" style=\\"background-color: rgb(241, 216, 111); color: rgb(0, 0, 0);\\" data-test-subj=\\"vmUnmanaged\\" title=\\"Unmanaged\\">
 <span class=\\"euiBadge__content\\">
 <span class=\\"euiBadge__text\\">Unmanaged</span>
 </span>
@@ -17882,7 +17796,7 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <dt class=\\"euiDescriptionList__title\\">SNMP reports</dt>
 <dd class=\\"euiDescriptionList__description\\">Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 12.2(58)SE2, RELEASE SOFTWARE (fc1) Technical Support: http://www.cisco.com/techsupport Copyright (c) 1986-2011 by Cisco Systems, Inc. Compiled Thu 21-Jul-11 02:13 by prod_rel_team</dd>
 <dt class=\\"euiDescriptionList__title\\">Vendor</dt>
-<dd class=\\"euiDescriptionList__description\\">Cisco</dd>
+<dd class=\\"euiDescriptionList__description\\">VMware, Inc.</dd>
 <dt class=\\"euiDescriptionList__title\\">Model</dt>
 <dd class=\\"euiDescriptionList__description\\">C2960</dd>
 <dt class=\\"euiDescriptionList__title\\">Firmware</dt>
@@ -17896,8 +17810,6 @@ exports[`page rendering on the golden lab outputs device detail: unmanaged host:
 <dt class=\\"euiDescriptionList__title\\">Discovery method</dt>
 <dd class=\\"euiDescriptionList__description\\">snmp_fdb</dd>
 <dt class=\\"euiDescriptionList__title\\">Status</dt>
-<dd class=\\"euiDescriptionList__description\\">discovered</dd>
-<dt class=\\"euiDescriptionList__title\\">Liveness</dt>
 <dd class=\\"euiDescriptionList__description\\">
 <div class=\\"euiHealth euiHealth--textSizeS\\">
 <div class=\\"euiFlexGroup euiFlexGroup--gutterExtraSmall euiFlexGroup--alignItemsCenter euiFlexGroup--directionRow\\">

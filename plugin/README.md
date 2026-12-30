@@ -161,7 +161,8 @@ behind (a NAT firewall, say), or Clear. It is saved in `placements.json` at once
 draws it; if the node is gone by then the drawer says so. The rest is in four tabs, and the open one stays from one device to the
 next:
 
-- **Overview**: a device's front panel (Ports), then Device info: status, role, addresses, vendor and model, a network device's
+- **Overview**: a device's front panel (Ports), then Device info: status (with liveness on: the state and when it was last seen), role, addresses,
+  vendor (a host's from its MAC) and model (not for a Wazuh host), a network device's
   firmware or a host's OS and VLAN, how many CVEs, configuration findings and open
   ports there are (each a link to its tab).
 - **Vulnerabilities**: the risk figures and the CVE list.
