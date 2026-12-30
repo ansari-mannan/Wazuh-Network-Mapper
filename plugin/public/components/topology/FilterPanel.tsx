@@ -98,7 +98,11 @@ export function activeFilters({ groups, filters }: Pick<FilterProps, 'groups' | 
 }
 
 /** The chips, after `children` (the "Showing" line, when the toolbar has no room for it). */
-export function FilterChips({ groups, filters, onChange, children }: FilterProps & { children?: ReactNode }) {
+export function FilterChips({ groups, filters, onChange, cleared, children }: FilterProps & {
+  /** the filters after Clear all */
+  cleared: MapFilters;
+  children?: ReactNode;
+}) {
   const active = activeFilters({ groups, filters });
   if (!active.length && !children) return null;
   return (
@@ -119,7 +123,7 @@ export function FilterChips({ groups, filters, onChange, children }: FilterProps
       ))}
       {active.length > 0 && (
         <EuiFlexItem grow={false}>
-          <EuiButtonEmpty size="xs" onClick={() => onChange({ status: ANY_STATUS })} data-test-subj="vmClearFilters">
+          <EuiButtonEmpty size="xs" onClick={() => onChange(cleared)} data-test-subj="vmClearFilters">
             Clear all
           </EuiButtonEmpty>
         </EuiFlexItem>

@@ -134,7 +134,8 @@ report: it only changes what the map shows.
 - **Behind NAT**: a host behind another node's address hangs off that node by a
   dashed "NAT" link and has a "Behind NAT" tag. Hosts the scan could not place
   are left out, and the "Showing" line counts them ("1 not placed"). The Placement
-  filter's "Not placed" draws them in a row under the map; their drawer says why.
+  filter's "Not placed" draws them in a row under the map; their drawer says why. When nothing could be
+  placed (no network device answered), it starts ticked and a note says so.
 - **Search** ("/"): name, IP, MAC in any notation, or node id. It also finds
   hosts a filter or a bubble hides, and brings the chosen one back until the
   filters change.

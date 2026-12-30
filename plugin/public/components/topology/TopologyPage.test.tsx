@@ -548,6 +548,50 @@ describe('NAT and hosts with no place', () => {
     expect(history.location.search).toBe('');
   });
 
+  describe('when no node is placed at all', () => {
+    const lost = (id: string, extra = {}) => host(id, { placement: 'unplaced', placement_reason: 'not_in_switch_tables', ...extra });
+    beforeEach(() => {
+      mockData.graph.graph = graph({ nodes: [lost('a'), lost('b'), lost('off', { agent_id: '9', status: 'disconnected' })], edges: [] });
+    });
+    const ticked = () => (document.getElementById('vmFilter-placement-unplaced') as HTMLInputElement).checked;
+
+    it.each(['tree', 'vlan'])('%s: shows them in the row, with a callout that says why', async (view) => {
+      window.localStorage.setItem('vulnmapper.map.vlanView', String(view === 'vlan'));
+      await open();
+      expect(q('vmNothingPlaced')!.textContent).toBe(
+        "No network devices answered SNMP, so hosts can't be placed. Check the SNMP community and the starting point on Scan settings."
+      );
+      expect(ids()).toEqual(['a', 'b']); // Status still leaves the offline one out
+      expect(label().data.title).toBe('Not placed');
+      expect(ticked()).toBe(true);
+      expect(history.location.search).toBe('');
+    });
+
+    it('the option still hides and shows them, and Clear all does not empty the map', async () => {
+      await open();
+      check('vmFilter-placement-unplaced');
+      expect(history.location.search).toBe('?placement=none');
+      expect([ids(), ticked()]).toEqual([[], false]);
+      expect(q('vmCounts')!.textContent).toMatch(/, 2 not placed$/);
+      check('vmFilter-placement-unplaced');
+      expect(history.location.search).toBe('?placement=unplaced');
+      expect(ids()).toEqual(['a', 'b']);
+      click(q('vmClearFilters'));
+      expect(ids()).toEqual(['a', 'b', 'off']);
+    });
+
+    it('one placed node, or an empty graph, is the usual default', async () => {
+      const g = graph({ nodes: [device('sw'), lost('a')], edges: [] });
+      for (const nodes of [g.nodes, []]) {
+        mockData.graph.graph = { ...g, nodes };
+        await open();
+        expect(q('vmNothingPlaced')).toBeNull();
+        expect(ticked()).toBe(false);
+        unmount();
+      }
+    });
+  });
+
   it('asking for them opens no crowded switch', async () => {
     const g = withLost();
     for (let i = 0; i < 14; i++) {

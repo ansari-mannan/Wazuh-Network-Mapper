@@ -29,7 +29,7 @@ export interface FilterGroup {
 }
 
 const VLAN_NONE = 'none';
-const UNPLACED = 'unplaced';
+export const UNPLACED = 'unplaced';
 /** What Status shows until the user changes it: offline hosts stay off the map. */
 export const DEFAULT_STATUS = ['up', 'discovered'];
 export const ANY_STATUS = ['up', 'offline', 'discovered'];

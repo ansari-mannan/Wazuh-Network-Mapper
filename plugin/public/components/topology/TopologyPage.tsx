@@ -22,7 +22,8 @@ import { useServices } from '../../lib/services';
 import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
 import { plural } from '../../lib/deviceCveText';
 import { DrawerTab, drawerTabOf } from '../../lib/drawer';
-import { DEFAULT_STATUS, filterGroups, hiddenUnplaced, MapFilters, readFilters, shownCounts, shownNodes, uplinks, writeFilters } from '../../lib/mapFilters';
+import { ANY_STATUS, DEFAULT_STATUS, filterGroups, hiddenUnplaced, MapFilters, readFilters, shownCounts, shownNodes, UNPLACED, uplinks, writeFilters } from '../../lib/mapFilters';
+import { isUnplaced } from '../../lib/placement';
 import { ROUTE_DASH, TopologyView, TopologyViewHandle } from './TopologyView';
 import { RouteEntry } from './highlight';
 import { graphColors } from '../../lib/theme';
@@ -153,10 +154,16 @@ export function TopologyPage() {
   const offlineIds = useMemo(() => new Set(offlineKey ? offlineKey.split('\n') : []), [offlineKey]);
 
   const groups = useMemo(() => (graph ? filterGroups(graph, liveness) : []), [graph, liveness]);
-  const filters = useMemo(() => readFilters(location.search, groups), [location.search, groups]);
+  // With nothing placed the map would start empty, so Placement starts ticked;
+  // unticking it is then what the URL records (placement=none).
+  const nothingPlaced = Boolean(graph?.nodes.length && graph.nodes.every(isUnplaced));
+  const filters = useMemo<MapFilters>(() => {
+    const read = readFilters(location.search, groups);
+    return nothingPlaced && !new URLSearchParams(location.search).has('placement') ? { ...read, placement: [UNPLACED] } : read;
+  }, [location.search, groups, nothingPlaced]);
   const setFilters = (next: MapFilters) => {
     setRevealed(new Set());
-    history.replace(`/topology${writeFilters(location.search, next)}`);
+    history.replace(`/topology${writeFilters(location.search, nothingPlaced && !next.placement ? { ...next, placement: ['none'] } : next)}`);
   };
   const up = useMemo(
     () => (graph ? uplinks(graph, mapRoot(graph), [...graph.edges, ...inferLinks(graph)]) : new Map<string, string>()),
@@ -396,7 +403,12 @@ export function TopologyPage() {
       </EuiFlexGroup>
       </div>
       <div style={{ height: 8 }} />
-      <FilterChips groups={groups} filters={filters} onChange={setFilters}>
+      <FilterChips
+        groups={groups}
+        filters={filters}
+        onChange={setFilters}
+        cleared={{ status: ANY_STATUS, ...(nothingPlaced ? { placement: [UNPLACED] } : {}) }}
+      >
         {!room && showing}
       </FilterChips>
       {routeKey && (
@@ -408,6 +420,17 @@ export function TopologyPage() {
               </svg>
               Attack route. Numbered ring = on this route; arrows show the direction of travel; risk colour is unchanged.</p>
           </EuiText>
+          <div style={{ height: 8 }} />
+        </>
+      )}
+      {nothingPlaced && (
+        <>
+          <EuiCallOut
+            size="s"
+            iconType="iInCircle"
+            title="No network devices answered SNMP, so hosts can't be placed. Check the SNMP community and the starting point on Scan settings."
+            data-test-subj="vmNothingPlaced"
+          />
           <div style={{ height: 8 }} />
         </>
       )}
