@@ -22,7 +22,7 @@ CRED = [Credential(version="v2c", index=1, community="x")]
 
 
 def reason(doc):
-    return [(w["type"], w["reason"]) for w in doc.get("warnings") or []]
+    return [(w["type"], w["reason"]) for w in doc.get("warnings") or [] if w["type"] == "crawl_empty"]
 
 
 class TestCrawlDocument(unittest.TestCase):
@@ -77,6 +77,13 @@ class TestPipelineCarriesIt(unittest.TestCase):
                                      "snmp": {"entered": ["device:a"], "server": ["device:b"]}})
         self.assertEqual(metadata["snmp"], {"entered": ["device:a"], "server": ["device:b"]})
         self.assertIn(fallback, metadata["warnings"])
+
+    def test_seeds_reach_the_graph(self):
+        seeds = [{"ip": "192.0.2.1", "answered": False}, {"ip": "192.0.2.2", "answered": True}]
+        silent = {"type": "seed_no_answer", "ip": "192.0.2.1"}
+        metadata = self.run_network({"nodes": [], "edges": [], "warnings": [silent], "seeds": seeds})
+        self.assertEqual(metadata["seeds"], seeds)
+        self.assertIn(silent, metadata["warnings"])
 
     def test_every_poll_in_the_note_with_its_fallback(self):
         polls = {f"sw{i}": float(i) for i in range(1, 8)}

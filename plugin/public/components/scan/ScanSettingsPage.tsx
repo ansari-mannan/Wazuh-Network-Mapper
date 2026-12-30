@@ -83,7 +83,7 @@ const REPLACE: OptionText = {
   detail: 'When on, a scan that reaches no network device still replaces the map, which then shows hosts only.',
 };
 
-/** Where the crawl starts, in one line: the gateway, or the addresses in vulnmapper.seeds. */
+/** Where the crawl starts, in one line: the addresses in vulnmapper.seeds, or the gateways that answered the last scan. */
 export function startLine(seeds: string[]): string {
   const last = seeds[seeds.length - 1];
   const named = seeds.length > 1 ? `${seeds.slice(0, -1).join(', ')} and ${last}` : last;
@@ -145,7 +145,8 @@ export function ScanSettingsPage() {
   // nmap every host again rather than reusing what it found in the last 24 h
   const [freshServiceScan, setFreshServiceScan] = useState(false);
   const [skipWifiClients, setSkipWifiClients] = useState(false);
-  const seeds = scan?.seeds ?? [];
+  const answered = (graph?.metadata?.seeds ?? []).filter((s) => s.answered).map((s) => s.ip);
+  const seeds = scan?.seeds?.length ? scan.seeds : answered;
 
   const run = () => {
     if (busy) return;

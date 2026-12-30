@@ -47,7 +47,8 @@ All Python paths are under `backend/vulnmapper/`, plugin paths under `plugin/`.
    device (wrong community, no route, no usable gateway) marks the graph with a
    `crawl_empty` warning, and the server then keeps the current map if it has
    devices, unless the scan form's "Replace map if no device answers" is on. The crawl starts from `vulnmapper.seeds` when set, else
-   from the dashboard server's own default gateway. A scan still running after
+   from each of the dashboard server's own gateways that answers SNMP (a silent
+   one is noted, not drawn). A scan still running after
    `vulnmapper.scanTimeoutSeconds` (default 30 minutes) is killed and fails.
 7. On success the server also archives the three files in the scan history
    (below). A failed scan is not archived.

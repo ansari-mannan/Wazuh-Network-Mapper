@@ -3,7 +3,7 @@
 import React from 'react';
 import { EuiCallOut, EuiFlexGroup, EuiFlexItem, EuiLoadingSpinner } from '@elastic/eui';
 import { ScanState } from '../../../common';
-import { graphWarnings, WIFI_SKIPPED, wifiSkipped } from '../../lib/graphWarnings';
+import { graphWarnings, silentSeeds, WIFI_SKIPPED, wifiSkipped } from '../../lib/graphWarnings';
 
 export const formatTime = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString() : '—';
@@ -24,8 +24,9 @@ export function ScanStatus({ scan, hasGraph }: { scan: ScanState | null; hasGrap
   }
   if (scan.finishedAt) {
     const warnings = graphWarnings(scan.warnings, scan.snmp);
+    const silent = silentSeeds(scan.warnings);
     // nothing to add to the bar's "Last scan completed"
-    if (!warnings.length && !wifiSkipped(scan.warnings) && !scan.refining) return null;
+    if (!warnings.length && !silent.length && !wifiSkipped(scan.warnings) && !scan.refining) return null;
     return (
       <EuiCallOut
         color={warnings.length ? 'warning' : 'success'}
@@ -44,6 +45,9 @@ export function ScanStatus({ scan, hasGraph }: { scan: ScanState | null; hasGrap
           {scan.message} Finished {formatTime(scan.finishedAt)}.
         </p>
         {wifiSkipped(scan.warnings) && <p data-test-subj="vmWifiSkipped">{WIFI_SKIPPED}.</p>}
+        {silent.map((text) => (
+          <p key={text} data-test-subj="vmSilentSeed">{text}</p>
+        ))}
         {scan.refining && (
           <EuiFlexGroup gutterSize="s" alignItems="center" responsive={false} data-test-subj="vmScanRefining">
             <EuiFlexItem grow={false}>

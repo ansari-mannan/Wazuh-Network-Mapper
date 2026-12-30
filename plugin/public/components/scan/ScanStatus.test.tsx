@@ -74,6 +74,13 @@ it('says a failed scan kept the previous graph only when there is one', () => {
   expect(text(false)).not.toContain('previous graph');
 });
 
+it('notes a gateway that did not answer without calling it a warning', () => {
+  const box = render(done({ warnings: [{ type: 'seed_no_answer', ip: '10.222.119.45' }] }));
+  expect(box.title).toBe('Last scan completed');
+  expect(box.className).toContain('euiCallOut--success');
+  expect(box.text).toContain("10.222.119.45 didn't answer SNMP and was skipped. If it isn't part of your network, ignore this.");
+});
+
 it('notes skipped Wi-Fi clients without calling it a warning', () => {
   const box = render(done({ warnings: [{ type: 'wifi_skipped', access_points: ['AP1'] }] }));
   expect(box.title).toBe('Last scan completed');

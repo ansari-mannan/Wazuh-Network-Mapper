@@ -90,7 +90,8 @@ class TestCrawl(unittest.TestCase):
                 mock.patch.object(crawl, "SnmpClient", lambda *a, **k: FakeSnmpClient({})), \
                 self.assertLogs(level="ERROR"):
             doc = asyncio.run(crawl.run(Config(credentials=credentials(self.TYPED_ENV), seeds=[])))
-        self.assertEqual(doc["warnings"], [{"type": "crawl_empty", "reason": "no device answered"}])
+        self.assertEqual(doc["warnings"], [{"type": "crawl_empty", "reason": "no device answered"},
+                                           {"type": "seed_no_answer", "ip": "192.0.2.1"}])
 
 
 if __name__ == "__main__":

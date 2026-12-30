@@ -351,6 +351,8 @@ export type Metadata = {
   // a live crawl: the device node ids that answered the community typed in the
   // scan form, and those that answered the server's SNMP settings (labels only)
   snmp?: { entered: string[]; server: string[] };
+  // a live crawl with vulnmapper.seeds empty: the gateways it tried to start from
+  seeds?: Array<{ ip: string; answered: boolean }>;
   // the device-CVE stage, when it ran; api_key says only whether a key was used
   device_cves?: { api_key?: boolean; [key: string]: unknown };
   counts?: {
@@ -406,7 +408,7 @@ export type ScanState = {
   defaults?: ActiveChecks;
   // While running: the stage the scanner last announced, e.g. "Looking up device CVEs in NVD".
   stage?: string | null;
-  // vulnmapper.seeds: where the network crawl starts (empty: the server's default gateway).
+  // vulnmapper.seeds: where the network crawl starts (empty: the server's gateways that answer SNMP).
   seeds?: string[];
   // After a completed scan: whether its NVD lookups used an API key (null: no
   // device-CVE stage). Only the scanner's boolean; the key itself is never read.

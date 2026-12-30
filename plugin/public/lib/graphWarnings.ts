@@ -80,6 +80,13 @@ export function wifiSkipped(warnings: GraphWarning[] | undefined): boolean {
   return (warnings || []).some((w) => w.type === 'wifi_skipped');
 }
 
+/** The gateways the crawl tried to start from that did not answer (seed_no_answer): notes, not warnings. */
+export function silentSeeds(warnings: GraphWarning[] | undefined): string[] {
+  return (warnings || [])
+    .filter((w) => w.type === 'seed_no_answer')
+    .map((w) => `${w.ip} didn't answer SNMP and was skipped. If it isn't part of your network, ignore this.`);
+}
+
 export const CONNECTION_UNVERIFIED =
   'The Wazuh certificates were not checked. Set WAZUH_CA_BUNDLE and INDEXER_CA_BUNDLE to check them.';
 

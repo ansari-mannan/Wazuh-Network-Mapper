@@ -146,7 +146,7 @@ settings that can be added there:
 
 | Setting | Default | Use |
 | --- | --- | --- |
-| `seeds` | none | IP addresses the crawl starts from |
+| `seeds` | none | IP addresses the crawl starts from; with none, the server's gateways that answer SNMP |
 | `deviceCves` | true | look up device CVEs in NVD |
 | `checkDefaultCommunities`, `checkManagementPorts`, `probeUnmanagedSnmp`, `nmapUnmanaged` | false | starting position of the active-check switches on Scan settings |
 | `scanTimeoutSeconds` | 1800 | stop a scan after this long |

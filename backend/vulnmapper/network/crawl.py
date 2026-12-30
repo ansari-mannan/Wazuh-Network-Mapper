@@ -552,6 +552,18 @@ def _snmp_sources(sources: dict, devices: list, credentials: list) -> dict:
     return out
 
 
+async def _answering(client: SnmpClient, ips: list[str]) -> list[dict]:
+    """``{ip, answered}`` for each candidate seed, all asked at once. The client
+    remembers the credential, so the crawl does not ask again."""
+    creds = await asyncio.gather(*(client.resolve_credential(ip) for ip in ips),
+                                 return_exceptions=True)
+    for ip, cred in zip(ips, creds):
+        if isinstance(cred, Exception):
+            log.warning("seed %s could not be asked: %s", ip, cred)
+    return [{"ip": ip, "answered": cred is not None and not isinstance(cred, BaseException)}
+            for ip, cred in zip(ips, creds)]
+
+
 async def run(cfg: Config) -> dict:
     """Run the crawl ``cfg`` describes and return its document."""
     if not cfg.credentials:
@@ -585,7 +597,10 @@ async def run(cfg: Config) -> dict:
         port_connect=tcp_connect if cfg.check_management_ports else None,
         skip_wifi_clients=cfg.skip_wifi_clients,
     )
-    await crawler.seed(seeds)
+    # Seeds taken from the routing table are guesses (a phone hotspot's gateway,
+    # say): one that does not answer is reported, not drawn as a device.
+    asked = None if any(cfg.seeds) else await _answering(client, seeds)
+    await crawler.seed(seeds if asked is None else [s["ip"] for s in asked if s["answered"]])
     devices, links = await crawler.run()
     document = build_document(devices, links, pollable_only=cfg.pollable_only)
     document["poll_seconds"] = crawler.poll_seconds
@@ -593,7 +608,11 @@ async def run(cfg: Config) -> dict:
     document.update(_snmp_sources(crawler.snmp_sources, devices, cfg.credentials))
     if not any(d.pollable for d in devices):
         _log_runner.error("no device answered SNMP from seeds %s", ", ".join(seeds))
-        return _empty("no device answered", document)
+        document = _empty("no device answered", document)
+    if asked is not None:
+        document["seeds"] = asked
+        document.setdefault("warnings", []).extend(
+            {"type": "seed_no_answer", "ip": s["ip"]} for s in asked if not s["answered"])
     return document
 
 

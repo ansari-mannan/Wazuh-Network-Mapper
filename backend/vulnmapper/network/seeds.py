@@ -1,5 +1,5 @@
-"""Where a crawl starts: the operator's ``--seed`` addresses, then this host's
-default gateways, then its own LLDP neighbours (when lldpd runs here).
+"""Where a crawl starts: the operator's ``--seed`` addresses, this host's
+gateways and its own LLDP neighbours (when lldpd runs here).
 """
 
 from __future__ import annotations
@@ -10,6 +10,7 @@ import platform
 import re
 import shutil
 import subprocess
+from typing import Callable
 
 log = logging.getLogger("discovery.seed")
 
@@ -43,61 +44,83 @@ def _is_routable_gateway(ip: str) -> bool:
     return not (addr.is_unspecified or addr.is_loopback or addr.is_multicast)
 
 
-def _windows_gateways() -> list[str]:
-    """Default gateways from Get-NetRoute, each with its adapter's description
-    so virtual adapters can be dropped; ``route print`` (unfiltered) only when
-    PowerShell is missing."""
+# How each tool writes the default route's destination.
+_DEFAULT = {"default", "0.0.0.0", "0.0.0.0/0", "0.0.0.0/0.0.0.0"}
+_PRIVATE = [ipaddress.ip_network(n) for n in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16")]
+
+
+def _is_private(dest: str) -> bool:
+    """Whether a route's destination is in a private range; BSD's netstat drops
+    trailing zero octets ("172.20/16")."""
+    octets = dest.split("/")[0].split(".")
+    try:
+        addr = ipaddress.ip_address(".".join(octets + ["0"] * (4 - len(octets))))
+    except ValueError:
+        return False
+    return any(addr in net for net in _PRIVATE)
+
+
+def _windows_routes() -> list[tuple[str, str]]:
+    """``(destination, gateway)`` from Get-NetRoute by metric, each with its
+    adapter's description so virtual adapters can be dropped; ``route print``
+    (unfiltered) only when PowerShell is missing."""
     ps_cmd = (
-        "Get-NetRoute -DestinationPrefix '0.0.0.0/0' -ErrorAction SilentlyContinue | "
+        "Get-NetRoute -AddressFamily IPv4 -ErrorAction SilentlyContinue | "
+        "Where-Object { $_.NextHop -ne '0.0.0.0' } | "
         "Sort-Object RouteMetric | ForEach-Object { "
         "$a = Get-NetAdapter -InterfaceIndex $_.ifIndex -ErrorAction SilentlyContinue; "
-        "Write-Output ($_.NextHop + '|' + $a.InterfaceDescription) }"
+        "Write-Output ($_.DestinationPrefix + '|' + $_.NextHop + '|' + $a.InterfaceDescription) }"
     )
     out = _run(["powershell", "-NoProfile", "-NonInteractive", "-Command", ps_cmd])
 
-    gateways: list[str] = []
+    routes: list[tuple[str, str]] = []
     if out.strip():
         for line in out.splitlines():
-            gw, _, desc = (part.strip() for part in line.partition("|"))
-            if not _is_routable_gateway(gw):
-                continue
+            dest, _, rest = line.partition("|")
+            gw, _, desc = (part.strip() for part in rest.partition("|"))
             if desc and _VIRTUAL_ADAPTER.search(desc):
                 log.info("skipping virtual-adapter gateway %s (%s)", gw, desc)
                 continue
-            gateways.append(gw)
-        return gateways
+            routes.append((dest.strip(), gw))
+        return routes
 
-    # `route print -4`: a default route is "0.0.0.0 0.0.0.0 <gateway> ..."
+    # `route print -4`: "<destination> <mask> <gateway> <interface> <metric>"
     for line in _run(["route", "print", "-4"]).splitlines():
         cols = line.split()
-        if len(cols) >= 3 and cols[0] == "0.0.0.0" and cols[1] == "0.0.0.0" \
-                and _is_routable_gateway(cols[2]):
-            gateways.append(cols[2])
-    return gateways
+        if len(cols) >= 3:
+            routes.append((f"{cols[0]}/{cols[1]}", cols[2]))
+    return routes
 
 
-def _unix_gateways() -> list[str]:
-    """Linux ``ip route show default``, else the macOS/BSD ``netstat -rn`` line."""
-    gateways = []
-    for line in _run(["ip", "-4", "route", "show", "default"]).splitlines():
-        if "via" in line:          # "default via 192.168.1.1 dev eth0"
-            match = _IPV4.search(line.split("via", 1)[1])
-            if match and _is_routable_gateway(match.group(1)):
-                gateways.append(match.group(1))
-    if gateways:
-        return gateways
-    for line in _run(["netstat", "-rn"]).splitlines():
-        cols = line.split()
-        if cols and cols[0] in ("default", "0.0.0.0") and len(cols) >= 2:
-            match = _IPV4.search(cols[1])
-            if match and _is_routable_gateway(match.group(1)):
-                gateways.append(match.group(1))
-    return gateways
+def _unix_routes() -> list[tuple[str, str]]:
+    """``(destination, gateway)`` by metric from Linux ``ip route show``, else
+    in table order from the macOS/BSD ``netstat -rn``."""
+    routes = []
+    dest, metric = "", 0
+    for line in _run(["ip", "-4", "route", "show"]).splitlines():
+        words = line.split()
+        if not words:
+            continue
+        if words[0] != "nexthop":  # a multipath route's gateways follow on lines of their own
+            dest = words[0]
+            found = re.search(r"\bmetric (\d+)", line)
+            metric = int(found.group(1)) if found else 0
+        if "via" in words[:-1]:    # "default via 192.168.1.1 dev eth0 metric 100"
+            routes.append((metric, dest, words[words.index("via") + 1]))
+    if routes:
+        return [(dest, gw) for _, dest, gw in sorted(routes, key=lambda r: r[0])]
+    lines = (line.split() for line in _run(["netstat", "-rn"]).splitlines())
+    return [(cols[0], cols[1]) for cols in lines if len(cols) >= 2]
+
+
+def _gateways(wanted: Callable[[str], bool]) -> list[str]:
+    """The gateways of the routes whose destination is ``wanted``, each once."""
+    routes = _windows_routes() if platform.system() == "Windows" else _unix_routes()
+    return list(dict.fromkeys(gw for dest, gw in routes if wanted(dest) and _is_routable_gateway(gw)))
 
 
 def default_gateways() -> list[str]:
-    gateways = _windows_gateways() if platform.system() == "Windows" else _unix_gateways()
-    result = list(dict.fromkeys(gateways))
+    result = _gateways(_DEFAULT.__contains__)
     if result:
         log.info("default gateway seed(s): %s", ", ".join(result))
     else:
@@ -130,6 +153,9 @@ def local_lldp_neighbors() -> list[str]:
 
 
 def discover_seeds(explicit: list[str] | None = None) -> list[str]:
+    """The operator's seeds, the default gateways and the LLDP neighbours; with
+    no operator's seed, the gateways of routes to private ranges too."""
     seeds = [ip for ip in explicit or [] if ip]
-    seeds += default_gateways() + local_lldp_neighbors()
+    private = [] if seeds else _gateways(_is_private)
+    seeds += default_gateways() + private + local_lldp_neighbors()
     return list(dict.fromkeys(seeds))

@@ -166,6 +166,19 @@ describe('tabs', () => {
     for (const line of help) expect(line).not.toMatch(/[;:()–—]| - /);
   });
 
+  it('"Starts at" lists the gateways that answered, unless vulnmapper.seeds is set', () => {
+    const before = mockGraph;
+    mockGraph = { ...before, metadata: { ...before.metadata, seeds: [{ ip: '10.222.119.45', answered: false }, { ip: '172.20.40.254', answered: true }] } };
+    render();
+    expect(q('vmSeeds').textContent).toBe('Starts at 172.20.40.254 and follows the cables from there.');
+    mockScan = { ...mockScan, seeds: ['172.20.99.1'] };
+    render();
+    expect(q('vmSeeds').textContent).toBe('Starts at 172.20.99.1 and follows the cables from there.');
+    mockScan = { status: 'idle', defaults: {} };
+    mockGraph = before;
+    render();
+  });
+
   it('Reset scan data is closed at the bottom until opened, and still asks for RESET', () => {
     const section = q('vmResetSection');
     expect(section.parentElement!.lastElementChild).toBe(section);
