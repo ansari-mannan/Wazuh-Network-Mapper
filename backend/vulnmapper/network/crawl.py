@@ -597,10 +597,12 @@ async def run(cfg: Config) -> dict:
         port_connect=tcp_connect if cfg.check_management_ports else None,
         skip_wifi_clients=cfg.skip_wifi_clients,
     )
-    # Seeds taken from the routing table are guesses (a phone hotspot's gateway,
-    # say): one that does not answer is reported, not drawn as a device.
-    asked = None if any(cfg.seeds) else await _answering(client, seeds)
-    await crawler.seed(seeds if asked is None else [s["ip"] for s in asked if s["answered"]])
+    # Gateways and LLDP neighbours are guesses (a phone hotspot's gateway, say):
+    # one that does not answer is reported, not drawn as a device. The
+    # operator's own seeds are always crawled.
+    asked = await _answering(client, [ip for ip in seeds if ip not in cfg.seeds])
+    silent = [s["ip"] for s in asked if not s["answered"]]
+    await crawler.seed([ip for ip in seeds if ip not in silent])
     devices, links = await crawler.run()
     document = build_document(devices, links, pollable_only=cfg.pollable_only)
     document["poll_seconds"] = crawler.poll_seconds
@@ -609,10 +611,10 @@ async def run(cfg: Config) -> dict:
     if not any(d.pollable for d in devices):
         _log_runner.error("no device answered SNMP from seeds %s", ", ".join(seeds))
         document = _empty("no device answered", document)
-    if asked is not None:
+    if asked:
         document["seeds"] = asked
         document.setdefault("warnings", []).extend(
-            {"type": "seed_no_answer", "ip": s["ip"]} for s in asked if not s["answered"])
+            {"type": "seed_no_answer", "ip": ip} for ip in silent)
     return document
 
 

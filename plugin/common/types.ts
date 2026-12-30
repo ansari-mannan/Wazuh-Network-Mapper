@@ -351,7 +351,7 @@ export type Metadata = {
   // a live crawl: the device node ids that answered the community typed in the
   // scan form, and those that answered the server's SNMP settings (labels only)
   snmp?: { entered: string[]; server: string[] };
-  // a live crawl with vulnmapper.seeds empty: the gateways it tried to start from
+  // a live crawl: the gateways and LLDP neighbours it tried to start from, besides vulnmapper.seeds
   seeds?: Array<{ ip: string; answered: boolean }>;
   // the device-CVE stage, when it ran; api_key says only whether a key was used
   device_cves?: { api_key?: boolean; [key: string]: unknown };

@@ -1,5 +1,5 @@
-"""Where the crawl starts when no seed is set: every gateway in the routing
-table is asked, and only those that answer are crawled."""
+"""Where the crawl starts: the operator's seeds, and of the gateways in the
+routing table only those that answer."""
 
 import offline  # noqa: F401  (no test reaches the internet)
 import asyncio
@@ -123,6 +123,24 @@ class TestCrawl(Routes):
         self.assertNotIn("seed_no_answer", [w["type"] for w in doc.get("warnings") or []])
         silent = next(n for n in doc["nodes"] if n["ip"] == HOTSPOT)
         self.assertFalse(silent["pollable"])
+
+    def test_a_silent_gateway_beside_explicit_seeds_is_noted_not_drawn(self):
+        self.table(f"default via {HOTSPOT} dev wlp1s0 metric 100\n")
+        doc = self.crawl(lab(), [CORE])
+        self.assertEqual(doc["seeds"], [{"ip": HOTSPOT, "answered": False}])
+        self.assertIn({"type": "seed_no_answer", "ip": HOTSPOT}, doc["warnings"])
+        self.assertNotIn(HOTSPOT, [n["ip"] for n in doc["nodes"]])
+        self.assertTrue(any(n["pollable"] for n in doc["nodes"]))
+
+    def test_a_gateway_that_answers_is_crawled_beside_a_silent_explicit_seed(self):
+        self.table(LAB)
+        doc = self.crawl(lab(), ["192.0.2.9"])
+        self.assertEqual(doc["seeds"], [{"ip": HOTSPOT, "answered": False},
+                                        {"ip": CORE, "answered": True}])
+        ips = [n["ip"] for n in doc["nodes"]]
+        self.assertIn("192.0.2.9", ips)     # the operator named it: drawn, as before
+        self.assertNotIn(HOTSPOT, ips)
+        self.assertTrue(any(n["pollable"] for n in doc["nodes"]))
 
 
 if __name__ == "__main__":
