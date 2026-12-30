@@ -32,7 +32,7 @@ beforeAll(() => {
 const ALL = 'status=up,offline,discovered';
 it.each([
   [/^\d+ P1 assets/, `/topology?${ALL}&tier=p1`],
-  [/^\d+ Unassessed assets/, `/topology?${ALL}&tier=unassessed`],
+  [/^\d+ assets with no CVE data/, `/topology?${ALL}&tier=unassessed`],
   [/^\d+ Layer 3 switch/, `/topology?role=l3-switch&${ALL}`],
   [/^\d+ Access point/, `/topology?role=access-point&${ALL}`],
   [/^\d+ active/, `/topology?${ALL}&state=active`],
@@ -72,5 +72,5 @@ it('the P0 link shows exactly the P0 nodes, faded devices linking them', () => {
 it('the panel counts each tier as the tiles do', () => {
   const { levels, unassessed } = riskStats(graph);
   const tiers = groups.find((g) => g.id === 'tier')!.options;
-  expect(tiers.map((o) => [o.label, o.count])).toEqual([...levels.map((l) => [l.label, l.value]), ['Unassessed', unassessed]]);
+  expect(tiers.map((o) => [o.label, o.count])).toEqual([...levels.map((l) => [l.label, l.value]), ['No CVE data', unassessed]]);
 });

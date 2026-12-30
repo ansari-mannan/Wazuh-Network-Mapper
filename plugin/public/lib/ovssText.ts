@@ -4,14 +4,23 @@ import { GraphNode, OvssFinding, ThreatFeeds, Tier } from '../../common';
 
 const num = (n: number) => String(Math.round(n * 1000) / 1000);
 
-/** "P1, OVSS 6.125", "Unrated: …", "Unassessed: …", or a graph from before OVSS. */
+/** "P1, OVSS 6.125", "Unrated: …", "No CVE data", or a graph from before OVSS. */
 export function ovssLine(node: Pick<GraphNode, 'risk_score' | 'node_tier' | 'ovss_status' | 'ovss_reason'>): string {
   if (node.ovss_status === 'assessed' && node.node_tier && typeof node.risk_score === 'number') {
     return `${node.node_tier}, OVSS ${num(node.risk_score)}`;
   }
   if (node.ovss_status === 'Unrated') return 'Unrated: none of its CVEs has a CVSS score';
-  if (node.ovss_status === 'Unassessed') return `Unassessed: ${node.ovss_reason || 'no findings returned'}`;
+  if (node.ovss_status === 'Unassessed') return 'No CVE data';
   return 'Not scored: this graph was written before OVSS';
+}
+
+/** Why a node has "No CVE data", in the scanner's terms; empty for any other node. */
+export function unassessedReason(node: Pick<GraphNode, 'ovss_status' | 'ovss_reason' | 'cve_lookup'>): string {
+  if (node.ovss_status !== 'Unassessed') return '';
+  const reason = (node.ovss_reason || 'no findings returned').replace(/^cpe/, 'CPE');
+  const l = node.cve_lookup;
+  const noCpe = l && (l.status === 'unverified' || (l.status === 'ok' && l.match === 'keyword'));
+  return `${reason[0].toUpperCase()}${reason.slice(1)}${noCpe ? '; NVD has no CPE for this version' : ''}.`;
 }
 
 // The score cuts in backend/vulnmapper/scoring/ovss.py (TIER_CUTS); below the last: P3.

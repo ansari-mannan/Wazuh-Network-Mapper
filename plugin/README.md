@@ -20,7 +20,7 @@ as **Network Topology Mapper** and has:
   configuration findings per asset (see below).
 - **Recommendations**: a network-wide, prioritised and trackable action plan
   (see below).
-- **Attack paths**: the likely routes to the assets you protect (see below).
+- **Attack paths**: the likely routes to your critical assets (see below).
 
 The server side reads the graph file and runs the scanner; the scanner itself
 is unchanged.
@@ -149,13 +149,14 @@ report: it only changes what the map shows.
 ## The device drawer
 
 A click on a node opens its drawer. The header names the device, its tier and
-why ("Driven by CVE-…"), how it was found, and has the **Protect** button: it shows
-the level once one is set, and its menu changes or unmarks it. The rest is in four tabs, and the open one stays from one device to the
+why ("Driven by CVE-…"), how it was found, and has the **Criticality** menu: High, Moderate or
+Low, which raises the asset's OVSS and makes it a target on Attack paths. The button
+shows the level once one is set, and the menu then also has Unmark. The rest is in four tabs, and the open one stays from one device to the
 next:
 
-- **Overview**: status, role, addresses, vendor and model, a network device's
+- **Overview**: a device's front panel (Ports), then Device info: status, role, addresses, vendor and model, a network device's
   firmware or a host's OS and VLAN, how many CVEs, configuration findings and open
-  ports there are (each a link to its tab), then a device's front panel.
+  ports there are (each a link to its tab).
 - **Vulnerabilities**: the risk figures and the CVE list.
 - **Configuration**: a network device's configuration checks.
 - **Details**: every other fact: the full identity, a host's open ports, and
@@ -166,13 +167,13 @@ next:
 
 ## Attack paths
 
-Mark the assets to protect at the top of the page or with Protect in a device's
+Set the critical assets at the top of the page, or with Criticality in a device's
 drawer. The
 routes to them are grouped by what the attacker starts from: "From infected
 PCs" (hosts with a Wazuh agent, assumed taken over), "From unmanaged hosts" and
 "From spare switch ports". A group without routes is not shown; the collapsed ones
 are kept in the URL (`?closed=managed_host`). In a group the routes to the most
-important asset come first, then the most likely.
+critical asset come first, then the most likely.
 
 A card shows its route as a chain, for example "Spare port Gi1/0/12 on HP-Switch
 → L3-Switch → db-01", with every switch and router the traffic crosses. A hop
@@ -190,9 +191,9 @@ configuration finding when that is more severe (a high finding in the P1
 colour, medium in P2's), so a calm tier never hides a high finding. A node
 with no tier but with configuration findings takes the colour of its worst
 finding, so it never falls back to grey; anything else is grey. The flyout's Risk
-panel, on the Vulnerabilities tab, shows the OVSS line ("P1, OVSS 6.125", or "Unassessed: cpe match
-returned 0 CVEs" — Unassessed is not clean), the tier histogram, exposure,
-dependency, importance and KEV count. Each CVE keeps its CVSS severity and
+panel, on the Vulnerabilities tab, shows the OVSS line ("P1, OVSS 6.125", or "No CVE data", with
+the reason in its tooltip — which is not clean), the tier histogram, exposure,
+dependency, criticality and KEV count. Each CVE keeps its CVSS severity and
 adds its tier and score, a KEV badge, EPSS, where its CVSS score came from
 (CNA, ADP or the scanner, with the version) and a ≠ mark when the CNA/ADP
 and scanner scores disagree. The overview's risk panel counts assets by
@@ -300,7 +301,7 @@ what stays, and works once RESET is typed.
 
 | Deleted | Kept |
 |---|---|
-| `graph.json`, `vulnerabilities.json`, `attack_paths.json`, `liveness.json`, `recommendations.json` | `targets.json` (protected assets), `schedule.json`, `nvd-key` |
+| `graph.json`, `vulnerabilities.json`, `attack_paths.json`, `liveness.json`, `recommendations.json` | `targets.json` (critical assets), `schedule.json`, `nvd-key` |
 | `history/`, only with "Also delete scan history" | `history/` otherwise; every cache; the server's settings and credentials |
 
 "Keep a backup copy" (on by default) moves the files to
@@ -438,7 +439,7 @@ pass only on Linux or macOS, where the dashboard server runs.
 | `GET /api/vulnmapper/files` | `{ graph, vulnerabilities, attackPaths }`: each file's modified time (null if absent). The browser polls it every 15 s while the tab is visible and re-reads whatever changed, so a scheduled or automatic scan, another analyst's rescore and a liveness recompute reach an open page; it also polls the scan status every 15 s while idle (1.5 s while a scan runs) |
 | `GET /api/vulnmapper/attack-paths` | the computed `attack_paths.json` read from beside the graph; a missing file is returned as `{ metadata: { state: "absent" }, ... }` rather than an error |
 | `GET /api/vulnmapper/vulnerabilities` | the full per-asset CVE list (`vulnerabilities.json`) read from beside the graph, plus `org` (from `vulnmapper.reportOrg`); a missing file is returned as `{ metadata: { state: "absent" }, cves: {}, hosts: {}, org }` rather than an error |
-| `POST /api/vulnmapper/targets` | mark, re-rate or unmark one protected asset; body `{ "id": string, "importance": "high" \| "moderate" \| "low" \| null }` (null unmarks); updates `targets.json` beside the graph and runs `<pythonBin> -m vulnmapper.scoring.rescore --graph <graphPath>`, which rescores `graph.json` and `vulnerabilities.json` (importance is an OVSS input) from the cached threat data, never downloading, and recomputes `attack_paths.json` (with `--liveness <liveness.json>` when liveness is on); 409 while a scan or another update runs, with nothing saved |
+| `POST /api/vulnmapper/targets` | mark, re-rate or unmark one critical asset; body `{ "id": string, "importance": "high" \| "moderate" \| "low" \| null }` (null unmarks); updates `targets.json` beside the graph and runs `<pythonBin> -m vulnmapper.scoring.rescore --graph <graphPath>`, which rescores `graph.json` and `vulnerabilities.json` (importance is an OVSS input) from the cached threat data, never downloading, and recomputes `attack_paths.json` (with `--liveness <liveness.json>` when liveness is on); 409 while a scan or another update runs, with nothing saved |
 | `GET /api/vulnmapper/schedule` | the scan schedule: `{ frequency, dailyHour, skipWifiClients, lastRun, nextRun, timeZone }` (`frequency` is `off`, `15m`, `30m`, `1h`, `3h`, `6h`, `12h` or `daily`; times are ISO, shown in the server's `timeZone`) |
 | `POST /api/vulnmapper/reset` | reset the scan data (see "Reset scan data"); body `{ "confirm": "RESET", "history"?: boolean (false), "backup"?: boolean (true) }`; returns `{ removed: [names], backup: folder or null }`. 400 without RESET, 409 with the reason while something writes the files; if a file cannot be moved, those already moved are put back (500) |
 | `POST /api/vulnmapper/schedule` | set the schedule; body `{ "frequency": ..., "dailyHour": 0-23, "skipWifiClients"?: boolean }` (left out: unchanged); saved atomically to `schedule.json` beside the graph and the timer re-armed. Scheduled scans run with every active check off and the SNMP credential from the server environment |

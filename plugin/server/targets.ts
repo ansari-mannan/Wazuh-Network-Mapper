@@ -1,4 +1,4 @@
-// The owner's protected assets (targets.json) and the computed routes
+// The owner's critical assets (targets.json) and the computed routes
 // (attack_paths.json) both live beside the graph, as the Python engine expects.
 import { spawn } from 'child_process';
 import { promises as fs } from 'fs';

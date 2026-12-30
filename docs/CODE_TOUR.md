@@ -16,7 +16,7 @@ All Python paths are under `backend/vulnmapper/`, plugin paths under `plugin/`.
 | Checklist | Checks each switch's configuration against DISA STIG / SRG rules | `checklist/collect.py`, `checklist/tables.py` (read during the crawl), `checklist/catalogue.py`, `checklist/evaluate.py`, `checklist/stage.py` |
 | Service scan | Optional: nmap service detection on hosts without an agent, then the same NVD lookup | `servicescan/nmap.py`, `servicescan/stage.py` |
 | OVSS | Scores every finding and node: CVSS (CNA, then ADP, then the scanner's) weighted by exposure, dependency and threat (CISA KEV, FIRST EPSS), and a P0-P3 tier | `scoring/ovss.py` (formula, tiers, records; every constant in one block), `scoring/cvss_select.py` (CVE records from cve.org, cached), `scoring/feeds.py` (KEV and EPSS, daily), `scoring/stage.py` |
-| Attack paths | The most likely routes to each asset the owner marked important (NIST IR 7788). With `--liveness`, hosts a liveness pass made for this graph marks inactive are not used as starts | `attackpaths.py` |
+| Attack paths | The most likely routes to each critical asset (NIST IR 7788). With `--liveness`, hosts a liveness pass made for this graph marks inactive are not used as starts | `attackpaths.py` |
 | Liveness | Between scans, re-checks whether the nodes on the map still answer | `liveness/monitor.py`, `liveness/records.py`, `liveness/prober.py`, `liveness/cli.py` |
 | Pipeline | Runs a scan: the inputs, assembly, then each stage in turn | `pipeline.py`, `common.py`, `__main__.py` |
 | Plugin server | The dashboard's HTTP API; starts scans, the timed liveness check and attack-path recomputes as Python processes | `server/routes/index.ts`, `server/scan.ts`, `server/liveness.ts`, `server/autoRescan.ts`, `server/livenessRecompute.ts`, `server/targets.ts`, `server/recommendations.ts`, `server/config.ts` |
@@ -42,7 +42,7 @@ All Python paths are under `backend/vulnmapper/`, plugin paths under `plugin/`.
    asset's dependants), scores every finding and node with it, and the attack
    path stage reuses that engine, ranking equally likely routes by node OVSS.
 6. The scanner writes `graph.json`, `vulnerabilities.json` (every CVE
-   finding) and `attack_paths.json` (routes to the protected assets). The
+   finding) and `attack_paths.json` (routes to the critical assets). The
    server swaps them in only if the scan succeeded. A crawl that polled no
    device (wrong community, no route, no usable gateway) marks the graph with a
    `crawl_empty` warning, and the server then keeps the current map if it has
@@ -54,8 +54,8 @@ All Python paths are under `backend/vulnmapper/`, plugin paths under `plugin/`.
 8. The pages read those files through the server's API. While liveness is
    on, the server re-checks the nodes on a timer and writes `liveness.json`;
    the map greys out what has gone, and a change can trigger a new scan.
-   When a protected asset is marked the server rescores the scan
-   (`python -m vulnmapper.scoring.rescore`: the asset's importance is an OVSS
+   When an asset's criticality is set the server rescores the scan
+   (`python -m vulnmapper.scoring.rescore`: the criticality is an OVSS
    input, so `graph.json`, `vulnerabilities.json` and `attack_paths.json` are
    rewritten from the cached threat data, with no download and the same
    `scan_time`). After a liveness pass whose inactive
@@ -77,8 +77,8 @@ credential from the server environment only.
 
 | File | Written by | Holds |
 |---|---|---|
-| `graph.json`, `vulnerabilities.json`, `attack_paths.json` | a scan; all three by a rescore after a protected asset changes; attack paths also by a liveness recompute | the scan's output |
-| `targets.json` | the protected-asset control | the owner's important assets (also OVSS's importance) |
+| `graph.json`, `vulnerabilities.json`, `attack_paths.json` | a scan; all three by a rescore after a critical asset changes; attack paths also by a liveness recompute | the scan's output |
+| `targets.json` | the Criticality control | the owner's critical assets (also an OVSS input) |
 | `nvd-cache.json`, `cve-records.json`, `kev.json`, `epss_scores-current.csv.gz` | a scan | NVD answers, CVE records (30 days; 1 day for not found), and the KEV and EPSS feeds (refreshed at most daily); all optional caches |
 | `recommendations.json` | the Recommendations page | each action's status |
 | `liveness.json` | the liveness check | each node's last liveness state, and the graph's `scan_time` it was made for |

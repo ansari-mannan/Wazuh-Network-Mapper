@@ -117,7 +117,7 @@ graph; otherwise every phone would look new and start a rescan.
 ## D12. Reset scan data moves the files, and keeps what the owner set up
 
 Starting over meant deleting files by hand on the server, knowing which. The
-reset takes only what scans and the pages about them produced. Protected
+reset takes only what scans and the pages about them produced. Critical
 assets, the schedule and the NVD key are the owner's work, and the caches only
 make the next scan faster, so they stay. The scan history is asked about, off
 by default.

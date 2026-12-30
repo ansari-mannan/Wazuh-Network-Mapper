@@ -34,7 +34,7 @@ export function forgetScan(): void {
 }
 
 // A file-only task that must not overlap a scan or another such task: the
-// liveness pass's attack-path recompute and a protected-asset rescore, which
+// liveness pass's attack-path recompute and a critical-asset rescore, which
 // write the same files. It holds the same lock: no scan starts while it runs.
 let exclusiveTask = false;
 
@@ -365,7 +365,7 @@ export function startScan({
   });
 
   // A hung scan (a stuck SNMP or TLS call) would otherwise hold the lock, and
-  // refuse every later scan and protected-asset change, until a restart.
+  // refuse every later scan and critical-asset change, until a restart.
   let timedOut = false;
   let hardKill: NodeJS.Timeout | undefined;
   const terminate = () => {

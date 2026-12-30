@@ -48,9 +48,9 @@
   min-width: 0;
 }
 
-/* Protected assets: one target per row; the name truncates so the importance
+/* Critical assets: one target per row; the name truncates so the criticality
  * buttons and Remove stay on the row in a narrow panel. */
-.vmProtectedRow {
+.vmCriticalRow {
   padding: $euiSizeXS 0;
   border-bottom: 1px solid $euiBorderColor;
 }

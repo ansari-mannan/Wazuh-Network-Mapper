@@ -36,6 +36,7 @@ jest.mock('./lib/liveness', () => {
 });
 
 import { VulnerabilityReportPage } from './components/vulnreport/VulnerabilityReportPage';
+import { hasPorts } from './components/topology/DetailSections';
 import { DeviceDetail } from './components/topology/DeviceDetail';
 import { ScanSettingsPage } from './components/scan/ScanSettingsPage';
 import { RecommendationsPage } from './components/recommendations/RecommendationsPage';
@@ -109,8 +110,8 @@ describe('page rendering on the golden lab outputs', () => {
         load(graph);
         const tab = (id: DrawerTab) => html(<DeviceDetail node={node} onClose={() => {}} tab={id} onTab={() => {}} />);
         const headings = (out: string) => Array.from(out.matchAll(/euiFlyoutBody|<h3[^>]*>([^<]*)<\/h3>/g), (m) => m[1]).filter(Boolean);
-        // At a glance comes first, then a device's front panel
-        expect(headings(tab('overview')).slice(0, 2)).toEqual(node.kind === 'device' ? ['At a glance', 'Ports'] : ['At a glance']);
+        // a device's front panel comes first, then its facts
+        expect(headings(tab('overview')).slice(0, 2)).toEqual(node.kind !== 'device' ? ['Device info'] : hasPorts(node) ? ['Ports', 'Device info'] : ['Device info', 'Ports']);
         const out = (Object.keys(DRAWER_TABS) as DrawerTab[]).map(tab).join('\n');
         // every section the drawer had before the tabs is still under one of them
         const had = ['Identity'];
@@ -314,7 +315,7 @@ describe('vulnerability report: staged filters', () => {
     expect(result()).toMatch(/^Showing \d+ assets?, \d+ findings?$/);
   });
 
-  it('explains the attack path switch, and disables it with no protected asset', () => {
+  it('explains the attack path switch, and disables it with no critical asset', () => {
     click(q('vmMoreFilters')!);
     expect(document.body.textContent).toContain(ON_PATH_HELP);
     const enabled = q('vmOnPathSwitch') as HTMLButtonElement;
@@ -610,6 +611,8 @@ describe('attack paths: groups', () => {
     expect(q('vmRouteGroup-unmanaged_host').querySelector('h3')!.textContent).toBe('From unmanaged hosts (1)');
     expect(q('vmRouteGroup-spare_ports')).toBeNull();
     expect(ranks('vmRouteGroup-managed_host')).toEqual(['2', '3']);
+    expect(q('vmCriticalAssets').querySelector('h3')!.textContent).toBe('Critical assets');
+    expect(root.textContent).not.toMatch(/protect/i);
     // a target nothing reaches is still named
     expect(q('vmNoRoutes').textContent).toContain('no route found');
   });
@@ -638,7 +641,7 @@ describe('attack paths: groups', () => {
 });
 
 describe('attack paths: spare-port starts', () => {
-  // the lab's L3-Switch protected, reached from its own spare ports (one hop)
+  // the lab's L3-Switch marked critical, reached from its own spare ports (one hop)
   // and from spare ports on L2-Switch (two hops)
   const L3 = 'device:00:23:ac:e5:74:00';
   const L2 = 'device:00:17:95:be:b2:00';

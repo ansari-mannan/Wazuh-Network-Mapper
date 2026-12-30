@@ -1421,7 +1421,7 @@
         "name": "Attack paths",
         "status": "ran",
         "seconds": "FROZEN",
-        "note": "0 routes to 1 protected asset"
+        "note": "0 routes to 1 critical asset"
       }
     ]
   }

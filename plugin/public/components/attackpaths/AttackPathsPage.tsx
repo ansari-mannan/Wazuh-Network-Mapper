@@ -1,4 +1,4 @@
-// The attack paths page: the most likely routes to the protected assets from
+// The attack paths page: the most likely routes to the critical assets from
 // attack_paths.json, grouped by what the attacker starts from and ranked, with
 // the detail of the one selected.
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -44,7 +44,7 @@ import {
 } from '../../lib/attackPaths';
 import { RouteDetail } from './RouteDetail';
 import { tierReason } from '../../lib/ovssText';
-import { ProtectedAssets } from './ProtectedAssets';
+import { CriticalAssets } from './CriticalAssets';
 import { DeviceDetail } from '../topology/DeviceDetail';
 import { graphColors } from '../../lib/theme';
 
@@ -264,7 +264,7 @@ export function AttackPathsPage() {
   const notice =
     state === 'absent' ? (
       <EuiCallOut iconType="branch" title="No attack paths yet" data-test-subj="vmNotComputed">
-        <p>Run a scan to compute attack paths for the assets you have marked to protect.</p>
+        <p>Run a scan to compute attack paths to your critical assets.</p>
       </EuiCallOut>
     ) : isStale(doc, graph?.metadata.scan_time) ? (
       <EuiCallOut color="warning" iconType="clock" title="These attack paths are out of date" data-test-subj="vmStale">
@@ -290,7 +290,7 @@ export function AttackPathsPage() {
           <EuiSpacer size="m" />
         </>
       )}
-      <ProtectedAssets />
+      <CriticalAssets />
     </>
   );
   if (state !== 'ok' || !doc) return header;

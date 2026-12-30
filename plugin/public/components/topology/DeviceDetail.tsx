@@ -28,15 +28,15 @@ import { hasDeviceFindings, plural, unscoredReason } from '../../lib/deviceCveTe
 import { deviceHintText, manufacturerText, nameSourceText, unmanagedText } from '../../lib/hostText';
 import { NODE_LEVEL_META, nodeLevel } from '../../lib/risk';
 import { findingsBadge } from '../../lib/findingsBadge';
-import { ovssLine, tierReason } from '../../lib/ovssText';
+import { tierReason } from '../../lib/ovssText';
 import { roleLabel } from '../../lib/roleLabel';
 import { DRAWER_WIDTH, drawerWidth } from '../../lib/faceplate';
 import { ConfigChecks } from './ConfigChecks';
-import { DevicePorts, TopologyPorts, fields, LivenessValue, OpenPorts, RiskSummary, Section, Vulnerabilities } from './DetailSections';
+import { DevicePorts, hasPorts, TopologyPorts, fields, LivenessValue, OpenPorts, RiskSummary, Section, Vulnerabilities } from './DetailSections';
 import { iconForRole } from './icons';
-import { TierTip } from '../layout/TierReason';
+import { OvssLine, TierTip } from '../layout/TierReason';
 import { isOffline } from './nodeStyle';
-import { ProtectControl } from './ProtectControl';
+import { CriticalityControl } from './CriticalityControl';
 import { RouteEntry } from './highlight';
 
 type Rows = Array<[string, ReactNode]>;
@@ -148,6 +148,15 @@ export function DeviceDetail({
   const why = tierReason(node.node_tier, cves);
   const configFailed = node.kind === 'device' && node.config_findings ? node.config_findings.length : null;
   const openPorts = node.kind === 'endpoint' && node.open_ports ? node.open_ports.length : null;
+  // the front panel leads the Overview tab, unless it would be empty
+  const portsFirst = node.kind === 'device' && hasPorts(node);
+  const ports = node.kind === 'device' && (
+    <>
+      {!portsFirst && <EuiSpacer size="m" />}
+      <DevicePorts node={node} edges={graph?.edges} route={route} entry={entry} onSelectNode={onSelect} />
+      {portsFirst && <EuiSpacer size="m" />}
+    </>
+  );
   const livenessRow: Rows = livenessOn ? [['Liveness', <LivenessValue value={nodeLiveness} />]] : [];
 
   return (
@@ -192,7 +201,7 @@ export function DeviceDetail({
                   color={node.node_tier ? NODE_LEVEL_META[node.node_tier].color : 'hollow'}
                   data-test-subj="vmDetailRisk"
                 >
-                  {ovssLine(node)}
+                  <OvssLine node={node} />
                 </EuiBadge>
               </TierTip>
               {lookup && lookup.stale && (
@@ -203,7 +212,7 @@ export function DeviceDetail({
             </div>
           </EuiFlexItem>
           <EuiFlexItem grow={false}>
-            <ProtectControl nodeId={node.node_id} />
+            <CriticalityControl nodeId={node.node_id} />
           </EuiFlexItem>
         </EuiFlexGroup>
         {why && (
@@ -241,7 +250,8 @@ export function DeviceDetail({
         <div role="tabpanel" id="vmDrawerPanel" aria-labelledby={`vmDrawerTab-${tab}`}>
           {tab === 'overview' && (
             <>
-              <Section title="At a glance">
+              {portsFirst && ports}
+              <Section title="Device info">
                 <EuiDescriptionList type="column" compressed className="vmFields" listItems={fields(overviewRows(node, livenessRow))} />
                 <EuiSpacer size="s" />
                 <EuiFlexGroup gutterSize="s" wrap responsive={false} data-test-subj="vmQuickCounts">
@@ -259,12 +269,7 @@ export function DeviceDetail({
                   )}
                 </EuiFlexGroup>
               </Section>
-              {node.kind === 'device' && (
-                <>
-                  <EuiSpacer size="m" />
-                  <DevicePorts node={node} edges={graph?.edges} route={route} entry={entry} onSelectNode={onSelect} />
-                </>
-              )}
+              {!portsFirst && ports}
             </>
           )}
           {tab === 'vulnerabilities' && (

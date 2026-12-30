@@ -24,11 +24,11 @@ two into one graph, and the plugin draws it inside the Wazuh dashboard.
 - Endpoint CVEs from the Wazuh indexer. If Wazuh indexed nothing for the Wazuh server itself, its packages are matched with OSV.dev.
 - Device CVEs from NVD, looked up by vendor, software family and version (CPE first, then keyword).
 - Configuration checks on each device from SNMP data the crawl already reads, such as telnet or HTTP management, SNMP without authentication, default communities, spare ports in used VLANs, access ports in the default VLAN, BPDU guard and port security. Each check cites a DISA STIG or SRG rule (Cisco IOS Switch STIGs, Network Device Management and Layer 2 Switch SRGs), or NVD CVE-1999-0517 for default communities, and uses that source's severity. A check no source rates is shown as Advisory.
-- OVSS score for every finding and node. It uses the CVSS base score (from the CVE record's CNA, then an ADP, then the scanner), the asset's exposure (egress router, routed or isolated VLAN), its dependants and the importance the owner gave it, and threat data from CISA KEV and FIRST EPSS. Each finding gets a P0 to P3 tier.
+- OVSS score for every finding and node. It uses the CVSS base score (from the CVE record's CNA, then an ADP, then the scanner), the asset's exposure (egress router, routed or isolated VLAN), its dependants and the criticality the owner gave it, and threat data from CISA KEV and FIRST EPSS. Each finding gets a P0 to P3 tier.
 
 **Attack paths** (NIST IR 7788)
 - Starting points are managed hosts with at least one CVE, unmanaged hosts, and groups of spare switch ports in a VLAN in use.
-- Targets are the assets the owner marks as important (high, moderate or low, as in FIPS 199).
+- Targets are the critical assets: those the owner gave a criticality (high, moderate or low, as in FIPS 199).
 - Assets in one VLAN reach each other directly. Different VLANs connect only through a router or layer 3 switch with an up interface in both.
 - Each step has a value: 1 to cross a router, and 0.9, 0.6 or 0.2 for a CVE step (by attack complexity) or a misconfiguration step. A route's likelihood is the product of its steps. The best route per start and target is kept, with up to ten routes per target.
 - Firewall rules and attacks that need an account or a user action are not modelled.

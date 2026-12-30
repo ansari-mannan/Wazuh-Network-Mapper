@@ -1,5 +1,5 @@
-// A discoverable second entry to the same action as the Topology panel's "Protect
-// this asset": it lists the marked targets and lets the owner add, re-rank or
+// A discoverable second entry to the same action as the device drawer's
+// Criticality menu: it lists the marked targets and lets the owner add, re-rank or
 // remove one. Reuses POST /api/vulnmapper/targets and the attack-paths provider
 // (which reloads the computed routes after the server rescore), then re-reads the
 // rescored graph and findings; no new server logic.
@@ -49,7 +49,7 @@ function ImportanceButtons({
   );
 }
 
-export function ProtectedAssets() {
+export function CriticalAssets() {
   const { doc, reload } = useAttackPaths();
   const { graph, reload: reloadGraph } = useGraph();
   const { reload: reloadVulns } = useVulnerabilities();
@@ -79,7 +79,7 @@ export function ProtectedAssets() {
     }
   };
 
-  // Scanned assets (devices and hosts) not already protected, for the picker.
+  // Scanned assets (devices and hosts) not already marked, for the picker.
   const targeted = new Set(targets.map((t) => t.id));
   const options: Array<EuiComboBoxOptionOption<string>> = (graph?.nodes ?? [])
     .filter((n) => !targeted.has(n.node_id))
@@ -93,17 +93,17 @@ export function ProtectedAssets() {
   };
 
   return (
-    <EuiPanel paddingSize="m" hasBorder data-test-subj="vmProtectedAssets">
+    <EuiPanel paddingSize="m" hasBorder data-test-subj="vmCriticalAssets">
       <EuiTitle size="xs">
-        <h3>Protected assets</h3>
+        <h3>Critical assets</h3>
       </EuiTitle>
       <EuiSpacer size="s" />
 
       {targets.length === 0 ? (
         <EuiText size="s" color="subdued">
           <p>
-            No assets are marked to protect yet. Add one below, or on the Topology map select a node and
-            use <em>Protect</em> at the top of its panel, to see the routes that could reach it.
+            No critical assets yet. Add one below, or on the Topology map select a node and
+            set its <em>Criticality</em> at the top of its panel, to see the routes that could reach it.
           </p>
         </EuiText>
       ) : (
@@ -114,8 +114,8 @@ export function ProtectedAssets() {
             alignItems="center"
             responsive={false}
             wrap
-            className="vmProtectedRow"
-            data-test-subj="vmProtectedAsset"
+            className="vmCriticalRow"
+            data-test-subj="vmCriticalAsset"
           >
             <EuiFlexItem style={{ minWidth: 0 }}>
               <EuiText size="s" className="vmTruncate">
@@ -124,7 +124,7 @@ export function ProtectedAssets() {
             </EuiFlexItem>
             <EuiFlexItem grow={false}>
               <ImportanceButtons
-                legend={`Importance of ${t.label || nameOf(t.id)}`}
+                legend={`Criticality of ${t.label || nameOf(t.id)}`}
                 idSelected={t.importance}
                 disabled={busy}
                 onChange={(importance) => save(t.id, importance)}
@@ -136,7 +136,7 @@ export function ProtectedAssets() {
                 iconType="cross"
                 isDisabled={busy}
                 onClick={() => save(t.id, null)}
-                data-test-subj="vmProtectedRemove"
+                data-test-subj="vmCriticalRemove"
               >
                 Remove
               </EuiButtonEmpty>
@@ -149,26 +149,26 @@ export function ProtectedAssets() {
       <EuiFlexGroup gutterSize="s" alignItems="flexEnd" responsive={false} wrap>
         <EuiFlexItem style={{ minWidth: 180 }}>
           <EuiComboBox
-            placeholder="Add an asset to protect"
+            placeholder="Add a critical asset"
             singleSelection={{ asPlainText: true }}
             options={options}
             selectedOptions={pick}
             onChange={setPick}
             isDisabled={busy || !graph}
             isClearable
-            data-test-subj="vmProtectAddPick"
+            data-test-subj="vmCriticalAddPick"
           />
         </EuiFlexItem>
         <EuiFlexItem grow={false}>
           <ImportanceButtons
-            legend="Importance for the new asset"
+            legend="Criticality of the new asset"
             idSelected={addImportance}
             disabled={busy}
             onChange={setAddImportance}
           />
         </EuiFlexItem>
         <EuiFlexItem grow={false}>
-          <EuiButton size="s" onClick={add} isDisabled={busy || pick.length === 0} data-test-subj="vmProtectAdd">
+          <EuiButton size="s" onClick={add} isDisabled={busy || pick.length === 0} data-test-subj="vmCriticalAdd">
             Add
           </EuiButton>
         </EuiFlexItem>
@@ -176,7 +176,7 @@ export function ProtectedAssets() {
       {error && (
         <>
           <EuiSpacer size="s" />
-          <EuiCallOut color="danger" size="s" iconType="alert" title={error} data-test-subj="vmProtectError" />
+          <EuiCallOut color="danger" size="s" iconType="alert" title={error} data-test-subj="vmCriticalError" />
         </>
       )}
     </EuiPanel>

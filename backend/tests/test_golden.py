@@ -113,7 +113,7 @@ def _threat():
 
 def _lab(tmp):
     """The lab crawl (checklist and default-community probe on), the saved
-    Wazuh endpoints, every NVD stage and OVSS, with two protected assets."""
+    Wazuh endpoints, every NVD stage and OVSS, with two critical assets."""
     from test_cdp import L3_CID, lab
     from test_device_stage import lab_nvd
     from test_nvd import FakeClock

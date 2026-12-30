@@ -1,27 +1,35 @@
-// Mark this asset as one to protect: the drawer's header button, which shows the
-// level, and a popover to pick its FIPS 199 importance or unmark it. Saving rescores on the server, then re-reads the graph, findings and paths.
+// How critical this asset is: the drawer's header dropdown, which shows the
+// level, with a popover to set it (FIPS 199) or unmark it. Saving rescores on the
+// server, then re-reads the graph, findings and paths.
 import React, { useState } from 'react';
 import {
   EuiButton,
   EuiCallOut,
+  EuiHorizontalRule,
   EuiIconTip,
   EuiListGroup,
   EuiListGroupItem,
   EuiPopover,
+  EuiPopoverTitle,
   EuiText,
 } from '@elastic/eui';
-import { Shield } from 'lucide-react';
 import { Importance } from '../../../common';
 import { useAttackPaths } from '../../lib/attackPathsData';
 import { useGraph } from '../../lib/graph';
 import { useVulnerabilities } from '../../lib/vulnerabilities';
 import { useServices } from '../../lib/services';
-import { IMPORTANCE_LEVELS, IMPORTANCE_META, IMPORTANCE_SHORT } from '../../lib/attackPaths';
+import { IMPORTANCE_LEVELS, IMPORTANCE_SHORT } from '../../lib/attackPaths';
 
 // each level's colour (IMPORTANCE_META), as a button has it
 const BUTTON_COLOR = { high: 'danger', moderate: 'warning', low: 'text' } as const;
 
-export function ProtectControl({ nodeId }: { nodeId: string }) {
+const MEANING: Record<Importance, string> = {
+  high: 'Severe impact. Core network, database, domain controller.',
+  moderate: 'Serious impact. A department switch or file server.',
+  low: 'Small impact. A test PC or a printer.',
+};
+
+export function CriticalityControl({ nodeId }: { nodeId: string }) {
   const { doc, reload } = useAttackPaths();
   const { reload: reloadGraph } = useGraph();
   const { reload: reloadVulns } = useVulnerabilities();
@@ -59,54 +67,70 @@ export function ProtectControl({ nodeId }: { nodeId: string }) {
       button={
         <EuiButton
           size="s"
-          iconType={Shield}
+          iconType="arrowDown"
+          iconSide="right"
           color={current ? BUTTON_COLOR[current] : 'primary'}
           isLoading={busy}
           onClick={() => {
             setError(null);
             setOpen(!open);
           }}
-          aria-label={current ? `Protected, ${IMPORTANCE_META[current].label.toLowerCase()}. Change` : 'Protect this asset'}
-          data-test-subj="vmProtect"
+          data-test-subj="vmCriticality"
         >
-          {current ? IMPORTANCE_SHORT[current] : 'Protect'}
+          {current ? `Criticality: ${IMPORTANCE_SHORT[current]}` : 'Criticality'}
         </EuiButton>
       }
     >
-      <div className="vmProtect">
+      <div className="vmCriticality" data-test-subj="vmCriticalityMenu">
+        <EuiPopoverTitle>
+          Asset criticality{' '}
+          <EuiIconTip
+            type="iInCircle"
+            aria-label="More about the levels"
+            content="The levels are the FIPS 199 impact levels. Their OVSS weights, used in the Dependency factor: High 1.0, Moderate 0.5, Low 0.25."
+          />
+        </EuiPopoverTitle>
         <EuiText size="xs" color="subdued">
-          <p>
-            Shows the routes that could reach this asset.{' '}
-            <EuiIconTip
-              type="iInCircle"
-              aria-label="More about the levels"
-              content="The level is the impact of losing this asset (FIPS 199). It counts in the asset's score, and the Attack paths page lists the routes to it."
-            />
-          </p>
+          <p>Raises this device&apos;s OVSS score and makes it a target on Attack paths.</p>
         </EuiText>
         <EuiListGroup flush gutterSize="none">
-          {IMPORTANCE_LEVELS.map((level) => (
+          {IMPORTANCE_LEVELS.slice().reverse().map((level) => (
             <EuiListGroupItem
               key={level}
               size="s"
-              label={IMPORTANCE_SHORT[level]}
+              wrapText
+              label={
+                <>
+                  <strong>{IMPORTANCE_SHORT[level]}</strong>
+                  <EuiText size="xs" color="subdued">
+                    {MEANING[level]}
+                  </EuiText>
+                </>
+              }
               iconType={level === current ? 'check' : 'empty'}
               isActive={level === current}
               isDisabled={busy}
               onClick={() => pick(level)}
-              data-test-subj={`vmProtect-${level}`}
+              data-test-subj={`vmCriticality-${level}`}
             />
           ))}
-          <EuiListGroupItem
-            size="s"
-            label="Unmark"
-            iconType="cross"
-            isDisabled={busy || !current}
-            onClick={() => pick(null)}
-            data-test-subj="vmUnprotect"
-          />
         </EuiListGroup>
-        {error && <EuiCallOut color="danger" size="s" iconType="alert" title={error} data-test-subj="vmProtectError" />}
+        {current && (
+          <>
+            <EuiHorizontalRule margin="xs" />
+            <EuiListGroup flush gutterSize="none">
+              <EuiListGroupItem
+                size="s"
+                label="Unmark"
+                iconType="cross"
+                isDisabled={busy}
+                onClick={() => pick(null)}
+                data-test-subj="vmCriticalityUnmark"
+              />
+            </EuiListGroup>
+          </>
+        )}
+        {error && <EuiCallOut color="danger" size="s" iconType="alert" title={error} data-test-subj="vmCriticalityError" />}
       </div>
     </EuiPopover>
   );

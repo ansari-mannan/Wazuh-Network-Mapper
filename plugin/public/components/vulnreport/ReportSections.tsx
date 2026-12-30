@@ -116,15 +116,15 @@ export function Methodology({ attackPaths }: { attackPaths: AttackPathsDoc | nul
           The CVSS score is the CVE&apos;s CNA score, else an ADP&apos;s, else the scanner&apos;s (highest CVSS
           version within each); with none the finding is Unrated. Exposure is 1.0 for the egress router, 0.3 in a
           VLAN no router connects to another, 0.5 otherwise (and 0.5, flagged, when the asset&apos;s VLAN is
-          unknown). Dependency is the larger of the share of other assets that depend on it and its marked
-          importance (FIPS 199: high 1.0, moderate 0.5, low 0.25). An asset&apos;s OVSS is its highest
+          unknown). Dependency is the larger of the share of other assets that depend on it and the weight
+          of its criticality (FIPS 199: high 1.0, moderate 0.5, low 0.25). An asset&apos;s OVSS is its highest
           finding&apos;s; assets are ranked by it.
         </p>
         <p>
           Tiers: <strong>P0</strong> at 6.75 and above, <strong>P1</strong> at 4.5, <strong>P2</strong> at 2.5,
           else <strong>P3</strong>. Then, in order: a potential finding not in KEV is capped at P1; a KEV finding on
-          the egress router is P0; any KEV finding is at least P1. An asset with nothing found or looked up is
-          Unassessed, which is not the same as clean.
+          the egress router is P0; any KEV finding is at least P1. An asset with nothing found or looked up shows
+          &quot;No CVE data&quot;, which is not the same as clean.
         </p>
         <p><strong>OVSS sources</strong></p>
         <ul>

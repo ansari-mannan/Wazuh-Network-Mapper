@@ -1,5 +1,5 @@
 // The plugin's HTTP API: the graph and the other files beside it, starting a
-// scan, its status, schedule and history, liveness, protected assets and
+// scan, its status, schedule and history, liveness, critical assets and
 // recommendation statuses.
 import { promises as fs } from 'fs';
 import { schema } from '@osd/config-schema';
@@ -136,7 +136,7 @@ export function defineRoutes(
     }
   );
 
-  // Mark, re-rate or unmark one protected asset (targets.json beside the graph),
+  // Mark, re-rate or unmark one critical asset (targets.json beside the graph),
   // then rescore: importance is an OVSS input, so graph.json and
   // vulnerabilities.json are rescored and attack_paths.json recomputed, from
   // cached threat data only. importance null unmarks. Under the scan lock:

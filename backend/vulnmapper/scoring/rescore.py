@@ -1,5 +1,5 @@
 """``python -m vulnmapper.scoring.rescore --graph PATH``: score the saved scan
-again after the protected assets (targets.json) changed, without a rescan.
+again after the critical assets (targets.json) changed, without a rescan.
 
 An asset's importance is one of OVSS's inputs (its dependency), so marking an
 asset changes its findings' scores and tiers, its node's roll-up and the

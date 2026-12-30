@@ -5,7 +5,7 @@
 
 Runs the current pipeline on tests/fixtures/offline_scored.json and
 offline_network.json (a synthetic network: made-up addresses, MACs and CVE
-ids) with data/targets.sample.json as the protected assets, and writes
+ids) with data/targets.sample.json as the critical assets, and writes
 graph.json, vulnerabilities.json and attack_paths.json to data/. Never use lab
 captures here: they hold real MACs and serials.
 

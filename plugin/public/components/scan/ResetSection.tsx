@@ -32,7 +32,7 @@ const DELETED = [
 ];
 const HISTORY = 'The scan history (history/)';
 const KEPT = [
-  'Your protected assets (targets.json)',
+  'Your critical assets (targets.json)',
   'The scan schedule (schedule.json) and the saved NVD API key',
   'The caches (NVD, CVE records, KEV and EPSS, OSV, nmap), so the next scan is not slower',
   "The server's settings and credentials",

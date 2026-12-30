@@ -6,8 +6,8 @@ import { GraphNode } from '../../../common';
 import { AssetReport } from '../../lib/report';
 import { osvText } from '../../lib/deviceCveText';
 import { roleLabel } from '../../lib/roleLabel';
-import { exposureText, ovssLine, tierReason } from '../../lib/ovssText';
-import { TierReasonLine, TierTip } from '../layout/TierReason';
+import { exposureText, tierReason } from '../../lib/ovssText';
+import { OvssLine, TierReasonLine, TierTip } from '../layout/TierReason';
 import { TIERS } from '../../lib/risk';
 import { ConfigFindings, CountsSplit, CveTable, riskChip } from './parts';
 
@@ -40,22 +40,22 @@ function AssetHead({ report, title }: { report: AssetReport; title: React.ReactE
 
 // The asset's OVSS: score and tier (or why it has none), its tier histogram
 // and the inputs it was scored with.
-function OvssLine({ node, tiers }: { node: GraphNode; tiers: AssetReport['tiers'] }) {
-  const parts = [ovssLine(node)];
+function OvssParts({ node, tiers }: { node: GraphNode; tiers: AssetReport['tiers'] }) {
+  const parts: string[] = [];
   if (node.ovss_status === 'assessed') parts.push(TIERS.map((t) => `${t} ${tiers[t]}`).join(', '));
   if (node.ovss_status) {
     parts.push(`exposure ${exposureText(node.exposure, node.exposure_flag)}`);
     parts.push(`dependency ${node.dependency ?? 0}`);
-    parts.push(`importance ${node.importance || 'not marked'}`);
+    parts.push(`criticality ${node.importance || 'not marked'}`);
   }
-  return <EuiText size="xs" data-test-subj="vmAssetOvss"><p>{parts.join(', ')}</p></EuiText>;
+  return <EuiText size="xs" data-test-subj="vmAssetOvss"><p><OvssLine node={node} />{parts.map((p) => `, ${p}`)}</p></EuiText>;
 }
 
 // The counts, the CVE table and the configuration findings, shared by both views.
 function AssetFindings({ report, cap, expandAll }: AssetProps) {
   return (
     <>
-      <OvssLine node={report.node} tiers={report.tiers} />
+      <OvssParts node={report.node} tiers={report.tiers} />
       {report.node.kind === 'endpoint' && osvText(report.node) && (
         <EuiText size="xs" color="subdued" data-test-subj="vmAssetSource"><p>{osvText(report.node)}</p></EuiText>
       )}

@@ -62,6 +62,9 @@ export function unscoredReason(node: {
   if (node.kind !== 'device' && !node.cve_lookup) return '';
   const l = node.cve_lookup;
   if (!l) return 'This graph has no CVE lookup for devices; the next scan adds one.';
+  const notListed = `NVD doesn't list ${l.product || 'this version'}, so CVEs can't be checked for this ${
+    node.kind === 'device' ? 'firmware' : 'software'
+  }.`;
   switch (l.status) {
     case 'unidentified':
       return node.pollable === false
@@ -70,10 +73,10 @@ export function unscoredReason(node: {
     case 'unavailable':
       return 'NVD could not be reached and nothing was cached; it will be looked up again on the next scan.';
     case 'unverified':
-      return `NVD does not list ${l.product || 'this software version'}, so the lookup could not be confirmed.`;
+      return notListed;
     case 'ok':
       if (l.match === 'keyword' && !l.total) {
-        return `NVD has no exact identifier for ${l.product}, and no NVD entry names this product line and version.`;
+        return notListed;
       }
       return '';
     default:

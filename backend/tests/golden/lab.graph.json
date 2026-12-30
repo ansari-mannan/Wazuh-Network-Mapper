@@ -3179,7 +3179,7 @@
         "name": "Attack paths",
         "status": "ran",
         "seconds": "FROZEN",
-        "note": "2 routes to 2 protected assets"
+        "note": "2 routes to 2 critical assets"
       }
     ]
   }

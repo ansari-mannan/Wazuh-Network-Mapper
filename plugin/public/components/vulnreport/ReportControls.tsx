@@ -32,7 +32,7 @@ const FORMATS: Array<{ id: ReportFormat; label: string }> = [
 ];
 
 export const ON_PATH_HELP =
-  'Only assets on a route to a protected asset. Mark protected assets on the map or the Attack paths page.';
+  "Only assets on a route to a critical asset. Set an asset's criticality on the map or the Attack paths page.";
 
 interface Props {
   assetOptions: Array<{ label: string; value: string }>;
@@ -43,8 +43,8 @@ interface Props {
   dirty: boolean;
   onApply: () => void;
   onReset: () => void;
-  /** whether any asset is marked protected (else "On an attack path" means nothing) */
-  hasProtected: boolean;
+  /** whether any asset is marked critical (else "On an attack path" means nothing) */
+  hasCritical: boolean;
   pdfCap: number;
   onPdfCap: (n: number) => void;
   canExport: boolean;
@@ -54,13 +54,13 @@ interface Props {
 const atLeastOne = (text: string) => Math.max(1, Number(text) || 1);
 
 // What does not fit the one row: which assets and how many.
-function MoreFilters({ draft, onDraft, hasProtected, pdfCap, onPdfCap }: Props) {
+function MoreFilters({ draft, onDraft, hasCritical, pdfCap, onPdfCap }: Props) {
   const [open, setOpen] = useState(false);
   const onPathSwitch = (
     <EuiSwitch
       label="On an attack path"
       checked={draft.onPath}
-      disabled={!hasProtected}
+      disabled={!hasCritical}
       onChange={(e) => onDraft({ onPath: e.target.checked })}
       data-test-subj="vmOnPathSwitch"
     />
@@ -76,9 +76,9 @@ function MoreFilters({ draft, onDraft, hasProtected, pdfCap, onPdfCap }: Props) 
       }
     >
       <div className="vmMoreFilters">
-        {/* with nothing protected there are no routes to filter by */}
+        {/* with no critical asset there are no routes to filter by */}
         <EuiFormRow helpText={ON_PATH_HELP}>
-          {hasProtected ? onPathSwitch : <EuiToolTip content={ON_PATH_HELP}>{onPathSwitch}</EuiToolTip>}
+          {hasCritical ? onPathSwitch : <EuiToolTip content={ON_PATH_HELP}>{onPathSwitch}</EuiToolTip>}
         </EuiFormRow>
         <EuiFormRow label="Top N" helpText="How many assets the report lists.">
           <EuiFieldNumber value={draft.topN} min={1} onChange={(e) => onDraft({ topN: atLeastOne(e.target.value) })} data-test-subj="vmTopN" />

@@ -5,7 +5,7 @@ import { EuiButtonEmpty, EuiHorizontalRule, EuiLink, EuiText, EuiTitle } from '@
 import { GraphNode } from '../../../common';
 import { NODE_LEVEL_META, NodeLevel, TIER_META } from '../../lib/risk';
 import { unscoredReason } from '../../lib/deviceCveText';
-import { conflictText, cvssSourceText, epssText } from '../../lib/ovssText';
+import { conflictText, cvssSourceText, epssText, unassessedReason } from '../../lib/ovssText';
 import { AssetCve, capCves, RemediationAction, Severity, SEVERITIES, SplitCounts } from '../../lib/report';
 import { SEV_META } from './format';
 
@@ -42,8 +42,8 @@ export function CountRow({ label, counts }: { label: string; counts: Record<Seve
 export function CountsSplit({ counts, node }: { counts: SplitCounts; node: GraphNode }) {
   // An unscored or Unassessed asset with no CVEs is unknown, not clean: say why instead.
   const why =
-    (node.kind === 'endpoint' && node.cve_summary === null ? unscoredReason(node) : '') ||
-    (node.ovss_status === 'Unassessed' ? `Unassessed: ${node.ovss_reason || 'no findings returned'}.` : '');
+    (node.ovss_status === 'Unassessed' || (node.kind === 'endpoint' && node.cve_summary === null) ? unscoredReason(node) : '') ||
+    unassessedReason(node);
   if (counts.total === 0) return <EuiText size="xs" color="subdued"><p className="vmNoCves">{why || 'No CVEs match the current filters.'}</p></EuiText>;
   return (
     <>

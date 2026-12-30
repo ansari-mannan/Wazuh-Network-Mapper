@@ -1,11 +1,11 @@
 /**
  * @jest-environment jsdom
  */
-// The drawer's header (Protect, how it was found, what drives the tier) and its
+// The drawer's header (Criticality, how it was found, what drives the tier) and its
 // Overview tab.
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { act } from 'react-dom/test-utils';
+import { act, Simulate } from 'react-dom/test-utils';
 
 // a whole drawer per step: slow on a loaded machine
 jest.setTimeout(30000);
@@ -21,6 +21,7 @@ jest.mock('../../lib/attackPathsData', () => ({ useAttackPaths: () => ({ doc: { 
 
 import { DRAWER_TABS, DrawerTab } from '../../lib/drawer';
 import { switch24 } from '../../lib/faceplate.fixtures';
+import { AssetBlock } from '../vulnreport/AssetSections';
 import { DeviceDetail } from './DeviceDetail';
 
 const kev = { cve: 'CVE-2024-21762', score: 7.5, tier: 'P0', kev: true, severity: 'Critical', cvss: 9.8 };
@@ -38,7 +39,15 @@ const q = (subj: string) => document.querySelector(`[data-test-subj="${subj}"]`)
 // a list item's test subject may sit on its row
 const item = (subj: string) => (q(subj).closest('button') || q(subj).querySelector('button') || q(subj)) as HTMLButtonElement;
 const click = (el: HTMLElement) => act(async () => el.click());
+const tooltip = async (anchor: Element) => {
+  await act(async () => {
+    Simulate.mouseOver(anchor);
+    for (let i = 0; i < 50 && !document.querySelector('.euiToolTipPopover'); i++) await new Promise((done) => setTimeout(done, 100));
+  });
+  return document.querySelector('.euiToolTipPopover')!.textContent;
+};
 const header = () => document.querySelector('.euiFlyoutHeader')!;
+const headings = () => Array.from(document.querySelectorAll('.euiFlyoutBody h3')).map((h) => h.firstChild!.textContent);
 const rows = () => Array.from(document.querySelectorAll('.euiFlyoutBody .vmFields dt')).map((d) => d.textContent);
 const value = (title: string) => {
   const at = Array.from(document.querySelectorAll('.euiFlyoutBody .vmFields dt')).find((d) => d.textContent === title)!;
@@ -58,50 +67,104 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-describe('Protect, in the header', () => {
-  it('is there on every tab, and its card is gone', () => {
+describe('Criticality, in the header', () => {
+  const arrow = () => q('vmCriticality').querySelector('.euiButtonContent--iconRight svg');
+
+  it('is there on every tab, with a down arrow', () => {
     for (const tab of Object.keys(DRAWER_TABS) as DrawerTab[]) {
       show(device, tab);
-      expect(header().contains(q('vmProtect'))).toBe(true);
-      expect(q('vmProtect').textContent).toBe('Protect');
-      expect(q('vmProtect').querySelector('svg')).not.toBeNull();
-      expect(document.querySelector('.euiFlyoutBody')!.textContent).not.toContain('Protect');
+      expect(header().contains(q('vmCriticality'))).toBe(true);
+      expect(q('vmCriticality').textContent).toBe('Criticality');
+      expect(arrow()).not.toBeNull();
+      expect(document.body.textContent).not.toMatch(/protect/i);
     }
   });
 
-  it('its popover sets a level, as before, and closes', async () => {
+  it('its popover explains the levels, highest first, and sets one', async () => {
     show(device);
-    await click(q('vmProtect'));
-    expect(['low', 'moderate', 'high'].map((l) => item(`vmProtect-${l}`).textContent)).toEqual(['Low', 'Moderate', 'High']);
-    expect(item('vmUnprotect').disabled).toBe(true);
-    await click(item('vmProtect-high'));
+    await click(q('vmCriticality'));
+    const menu = q('vmCriticalityMenu');
+    expect(menu.querySelector('.euiPopoverTitle')!.textContent).toContain('Asset criticality');
+    expect(menu.textContent).toContain("Raises this device's OVSS score and makes it a target on Attack paths.");
+    expect(Array.from(menu.querySelectorAll('.euiListGroupItem')).map((i) => i.textContent)).toEqual([
+      'HighSevere impact. Core network, database, domain controller.',
+      'ModerateSerious impact. A department switch or file server.',
+      'LowSmall impact. A test PC or a printer.',
+    ]);
+    expect(menu.querySelector('.euiListGroupItem-isActive')).toBeNull();
+    expect(q('vmCriticalityUnmark')).toBeNull();
+    expect(menu.querySelector('hr')).toBeNull();
+    expect(await tooltip(menu.querySelector('.euiPopoverTitle .euiToolTipAnchor')!)).toBe(
+      'The levels are the FIPS 199 impact levels. Their OVSS weights, used in the Dependency factor: High 1.0, Moderate 0.5, Low 0.25.'
+    );
+    await click(item('vmCriticality-high'));
     expect(mockPost).toHaveBeenCalledWith('/api/vulnmapper/targets', {
       body: JSON.stringify({ id: device.node_id, importance: 'high' }),
     });
     expect(mockReload).toHaveBeenCalledTimes(3);
-    expect(q('vmProtect').getAttribute('aria-label')).toBe('Protect this asset');
   });
 
   it.each([
     ['high', 'High', 'danger'],
     ['moderate', 'Moderate', 'warning'],
     ['low', 'Low', 'text'],
-  ])('shows a set level: %s', async (importance, label, colour) => {
+  ])('shows and ticks a set level, and unmarks it: %s', async (importance, label, colour) => {
     mockData.targets = [{ id: device.node_id, importance }];
     show(device);
-    expect(q('vmProtect').textContent).toBe(label);
-    expect(q('vmProtect').className).toContain(`euiButton--${colour}`);
-    await click(q('vmProtect'));
-    await click(item('vmUnprotect'));
+    expect(q('vmCriticality').textContent).toBe(`Criticality: ${label}`);
+    expect(q('vmCriticality').className).toContain(`euiButton--${colour}`);
+    expect(arrow()).not.toBeNull();
+    await click(q('vmCriticality'));
+    const active = q('vmCriticalityMenu').querySelectorAll('.euiListGroupItem-isActive');
+    expect(active.length).toBe(1);
+    expect(active[0].textContent).toMatch(new RegExp(`^${label}`));
+    expect(q('vmCriticalityMenu').querySelector('hr')).not.toBeNull();
+    await click(item('vmCriticalityUnmark'));
     expect(JSON.parse(mockPost.mock.calls[0][1].body)).toEqual({ id: device.node_id, importance: null });
   });
 
   it('stays open with the reason when it cannot save', async () => {
     mockPost.mockRejectedValue({ body: { message: 'A scan is running' } });
     show(device);
-    await click(q('vmProtect'));
-    await click(item('vmProtect-low'));
-    expect(q('vmProtectError').textContent).toBe('A scan is running');
+    await click(q('vmCriticality'));
+    await click(item('vmCriticality-low'));
+    expect(q('vmCriticalityError').textContent).toBe('A scan is running');
+  });
+});
+
+describe('a device NVD does not list', () => {
+  const unlisted = {
+    ...device, node_tier: null, risk_score: null, top_cves: [], ovss_status: 'Unassessed', ovss_reason: 'keyword match returned 0 CVEs',
+    cve_lookup: { status: 'ok', match: 'keyword', product: 'HP Comware 5.20.99', cpe: null, source: 'nvd', fetched_at: null, stale: false, total: 0 },
+  };
+  const LINE = "NVD doesn't list HP Comware 5.20.99, so CVEs can't be checked for this firmware.";
+  const TIP = 'Keyword match returned 0 CVEs; NVD has no CPE for this version.';
+
+  it('the header: a badge, a line and the technical reason in the tooltip', async () => {
+    show(unlisted);
+    expect(q('vmDetailRisk').textContent).toBe('No CVE data');
+    expect(q('vmUnscoredReason').textContent).toBe(LINE);
+    expect(await tooltip(q('vmDetailRisk').querySelector('.euiToolTipAnchor')!)).toBe(TIP);
+  });
+
+  it('the Vulnerabilities tab says the same', () => {
+    show(unlisted, 'vulnerabilities');
+    expect(q('vmOvss').textContent).toContain('No CVE data');
+    expect(q('vmNoCveList').textContent).toContain(LINE);
+  });
+
+  it('the report says the same', async () => {
+    const none = { critical: 0, high: 0, medium: 0, low: 0, unknown: 0 };
+    const report: any = {
+      node: unlisted, name: 'sw', managed: true, onPath: false, level: 'none', cves: [], tiers: {},
+      counts: { total: 0, confirmed: none, potential: none },
+    };
+    act(() => {
+      ReactDOM.render(<AssetBlock report={report} cap={10} expandAll={false} />, root);
+    });
+    expect(q('vmAssetOvss').textContent).toMatch(/^No CVE data, exposure/);
+    expect(root.querySelector('.vmNoCves')!.textContent).toBe(LINE);
+    expect(await tooltip(q('vmAssetOvss').querySelector('.euiToolTipAnchor')!)).toBe(TIP);
   });
 });
 
@@ -121,15 +184,22 @@ describe('the rest of the header', () => {
 });
 
 describe('the Overview tab', () => {
-  it('a device: At a glance first, Firmware for its OS, no tier', () => {
+  it('a device: Ports first, Firmware for its OS, no tier', () => {
     show(device);
-    expect(Array.from(document.querySelectorAll('.euiFlyoutBody h3')).map((h) => h.textContent)).toEqual(['At a glance', 'Ports']);
+    expect(headings()).toEqual(['Ports', 'Device info']);
     expect(rows()).toContain('Firmware');
     expect(rows()).not.toContain('OS');
     expect(rows()).not.toContain('Tier');
     expect(value('Firmware')).toBe('12.2(58)SE2');
     show({ ...device, firmware: null });
     expect(value('Firmware')).toBe('Unknown');
+  });
+
+  it('without ports Device info comes first', () => {
+    show({ ...device, ports: [], port_status: {} });
+    expect(headings()).toEqual(['Device info', 'Ports']);
+    show(host);
+    expect(headings()).toEqual(['Device info']);
   });
 
   it('a host keeps its OS', () => {

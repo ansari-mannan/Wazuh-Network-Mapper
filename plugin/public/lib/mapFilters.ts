@@ -97,7 +97,7 @@ const GROUPS: Array<Fixed & { id: FilterId; label?: (value: string) => string }>
   },
   { id: 'os', title: 'OS family', labels: { windows: 'Windows', linux: 'Linux', macos: 'macOS', other: 'Other', unknown: 'Unknown' } },
   { id: 'status', title: 'Status', labels: { up: 'Up', offline: 'Offline', discovered: 'Discovered' } },
-  { id: 'tier', title: 'Risk tier', labels: { p0: 'P0', p1: 'P1', p2: 'P2', p3: 'P3', unassessed: 'Unassessed' }, onlyWhenSet: true },
+  { id: 'tier', title: 'Risk tier', labels: { p0: 'P0', p1: 'P1', p2: 'P2', p3: 'P3', unassessed: 'No CVE data' }, onlyWhenSet: true },
   { id: 'agent', title: 'Wazuh agent', labels: { managed: 'Managed', unmanaged: 'Unmanaged' }, onlyWhenSet: true },
   { id: 'state', title: 'Endpoint status', labels: {}, label: (v) => v.replace(/_/g, ' '), onlyWhenSet: true },
   { id: 'finding', title: 'Configuration finding', labels: { high: 'High', medium: 'Medium', low: 'Low', advisory: 'Advisory' }, onlyWhenSet: true },

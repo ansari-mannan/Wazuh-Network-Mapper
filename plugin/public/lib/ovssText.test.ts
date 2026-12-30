@@ -1,16 +1,31 @@
-import { conflictText, cvssSourceText, epssText, exposureText, ovssLine, threatFeedWarning, tierReason } from './ovssText';
+import { conflictText, cvssSourceText, epssText, exposureText, ovssLine, threatFeedWarning, tierReason, unassessedReason } from './ovssText';
 
 describe('ovssLine', () => {
   it('names the tier and score of an assessed node', () => {
     expect(ovssLine({ risk_score: 6.125, node_tier: 'P1', ovss_status: 'assessed' })).toBe('P1, OVSS 6.125');
   });
 
-  it('says why a node has no score, and that Unassessed is not clean', () => {
+  it('says why a node has no score, and that no CVE data is not a clean result', () => {
     expect(ovssLine({ risk_score: null, ovss_status: 'Unrated' })).toMatch(/^Unrated/);
     expect(ovssLine({ risk_score: null, ovss_status: 'Unassessed', ovss_reason: 'cpe match returned 0 CVEs' })).toBe(
-      'Unassessed: cpe match returned 0 CVEs'
+      'No CVE data'
     );
     expect(ovssLine({ risk_score: 7.6 })).toMatch(/before OVSS/);
+  });
+});
+
+describe('unassessedReason', () => {
+  const lookup = { status: 'ok' as const, match: 'keyword' as const, product: 'HP', cpe: null, source: 'nvd' as const, fetched_at: null, stale: false, total: 0 };
+  const why = (ovss_reason: string, cve_lookup?: any) => unassessedReason({ ovss_status: 'Unassessed', ovss_reason, cve_lookup });
+
+  it('gives the scanner\'s reason, and says when NVD has no CPE', () => {
+    expect(why('keyword match returned 0 CVEs', lookup)).toBe('Keyword match returned 0 CVEs; NVD has no CPE for this version.');
+    expect(why('no findings returned', { ...lookup, status: 'unverified', match: 'cpe', total: null })).toBe(
+      'No findings returned; NVD has no CPE for this version.'
+    );
+    expect(why('cpe match returned 0 CVEs', { ...lookup, match: 'cpe' })).toBe('CPE match returned 0 CVEs.');
+    expect(why('')).toBe('No findings returned.');
+    expect(unassessedReason({ ovss_status: 'assessed' })).toBe('');
   });
 });
 

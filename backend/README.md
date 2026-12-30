@@ -505,7 +505,7 @@ Every constant is in one block at the top of `scoring/ovss.py`.
   with `exposure_flag: "exposure_unknown"` when the attack-path engine could
   not place it in a VLAN.
 - **Dependency**: the larger of the share of the other nodes that depend on it
-  (the attack-path engine's dependants) and its FIPS 199 importance in
+  (the attack-path engine's dependants) and its criticality (FIPS 199) in
   `targets.json` (high 1.0, moderate 0.5, low 0.25, unmarked 0).
 - **Tiers**: P0 at 6.75 and above, P1 at 4.5, P2 at 2.5, else P3, taken from
   the score as written (3 decimals). Then, on the tier only and in order: a
@@ -520,7 +520,8 @@ else `potential`) and `conflict`. Each node gains `risk_score` (its OVSS),
 `node_tier`, `ovss_hist` (findings per tier), `ovss_status` (`assessed`,
 `Unrated`, or `Unassessed` with `ovss_reason`: "cpe match returned 0 CVEs" or
 "no findings returned"), `exposure`, `exposure_flag`, `dependency`,
-`importance`, `kev_count` and `max_cvss`. Unassessed is not clean.
+`importance`, `kev_count` and `max_cvss`. Unassessed is not clean; the
+dashboard shows it as "No CVE data".
 
 **Threat feeds.** CISA's KEV catalogue (JSON) and FIRST's EPSS daily scores
 (CSV) are downloaded at most once a day and kept beside `nvd-cache.json`
@@ -594,7 +595,7 @@ calls OVSS makes, and they carry no credential.
 ### Attack paths
 
 The exposure-path stage answers one question: if one place on the network were
-already in an attacker's hands, which of the owner's important assets could be
+already in an attacker's hands, which of the owner's critical assets could be
 reached, and how easily? It reads only the graph (and `vulnerabilities.json` and
 `targets.json` when present), never the network, and writes `attack_paths.json`
 beside the graph. The graph gains no fields.
@@ -673,7 +674,7 @@ asset is marked):
 python -m vulnmapper.scoring.rescore --graph data/graph.json
 ```
 
-An asset's importance is an OVSS input, so this rescores `graph.json` and
+An asset's criticality is an OVSS input, so this rescores `graph.json` and
 `vulnerabilities.json` with the threat feeds and CVE records cached beside
 them, then recomputes `attack_paths.json`, writing all three atomically. It
 never downloads (a cache older than a day is used as it is) and keeps

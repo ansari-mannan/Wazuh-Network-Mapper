@@ -612,7 +612,7 @@ def run_attack_paths(scan: "ScanContext") -> StageResult:
     log.info("wrote attack paths to %s", scan.paths_out)
     c = document["metadata"]["counts"]
     return StageResult(note=f"{plural(c['routes'], 'route')} to "
-                            f"{plural(c['targets_present'], 'protected asset')}")
+                            f"{plural(c['targets_present'], 'critical asset')}")
 
 
 def build_parser() -> argparse.ArgumentParser:

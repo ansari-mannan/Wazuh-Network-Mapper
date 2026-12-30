@@ -223,7 +223,7 @@ export function SummaryPanels({ graph }: { graph: GraphResponse }) {
               {risk.unassessed > 0 && (
                 <>
                   {' '}
-                  <MapCount value={risk.unassessed} what="Unassessed assets" filters={{ tier: ['unassessed'] }} /> Unassessed: nothing
+                  <MapCount value={risk.unassessed} what="assets with no CVE data" filters={{ tier: ['unassessed'] }} /> with no CVE data: nothing
                   was found or looked up, which is not clean.
                 </>
               )}

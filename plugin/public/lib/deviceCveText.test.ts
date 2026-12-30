@@ -68,10 +68,13 @@ describe('unscoredReason', () => {
       'NVD could not be reached and nothing was cached; it will be looked up again on the next scan.'
     );
     expect(unscoredReason(dev(at({ status: 'unverified' })))).toBe(
-      'NVD does not list Cisco IOS 12.2(55)SE12, so the lookup could not be confirmed.'
+      "NVD doesn't list Cisco IOS 12.2(55)SE12, so CVEs can't be checked for this firmware."
     );
     expect(unscoredReason(dev(at({ match: 'keyword', product: 'HP Comware 5.20.99 Release 1107', total: 0 })))).toBe(
-      'NVD has no exact identifier for HP Comware 5.20.99 Release 1107, and no NVD entry names this product line and version.'
+      "NVD doesn't list HP Comware 5.20.99 Release 1107, so CVEs can't be checked for this firmware."
+    );
+    expect(unscoredReason({ kind: 'endpoint', cve_lookup: at({ status: 'unverified', product: 'OpenSSH 8.2p1' }) })).toBe(
+      "NVD doesn't list OpenSSH 8.2p1, so CVEs can't be checked for this software."
     );
   });
 

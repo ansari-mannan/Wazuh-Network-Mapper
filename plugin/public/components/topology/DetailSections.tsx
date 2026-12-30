@@ -17,10 +17,11 @@ import {
 import { CveLookup, CveSummary, CVE, DeviceNode, GraphEdge, GraphNode, NodeLiveness } from '../../../common';
 import { formatSeen, livenessMethod } from '../../lib/livenessText';
 import { osvText, potentialText, staleText } from '../../lib/deviceCveText';
-import { conflictText, cvssSourceText, epssText, exposureText, ovssLine } from '../../lib/ovssText';
+import { conflictText, cvssSourceText, epssText, exposureText } from '../../lib/ovssText';
 import { RISK_META, riskLevel, RiskLevel, TIER_META, TIERS } from '../../lib/risk';
 import { portsText } from '../../lib/portText';
 import { Faceplate } from '../device/Faceplate';
+import { OvssLine } from '../layout/TierReason';
 import { RouteEntry } from './highlight';
 
 const EMPTY = '—';
@@ -78,12 +79,12 @@ export function RiskSummary({ node, summary }: { node: GraphNode; summary: CveSu
         className="vmFields"
         data-test-subj="vmOvss"
         listItems={fields([
-          ['OVSS', ovssLine(node)],
+          ['OVSS', <OvssLine node={node} />],
           ...((node.ovss_status
             ? [
                 ['Exposure', exposureText(node.exposure, node.exposure_flag)],
                 ['Dependency', node.dependency],
-                ['Importance', node.importance ? node.importance : 'not marked'],
+                ['Criticality', node.importance ? node.importance : 'not marked'],
                 ['KEV CVEs', node.kev_count],
               ]
             : []) as Array<[string, ReactNode]>),
@@ -322,6 +323,10 @@ export function OpenPorts({ node }: { node: GraphNode }) {
 }
 
 // The front panel by default; "Show as list" gives the plain port_status list.
+/** Whether a scan reported any port of this device. */
+export const hasPorts = (node: DeviceNode): boolean =>
+  Object.keys(node.port_status || {}).length > 0 || (node.ports || []).length > 0;
+
 export function DevicePorts({
   node,
   edges = [],
@@ -337,7 +342,7 @@ export function DevicePorts({
 }) {
   const [asList, setAsList] = useState(false);
   const ports = node.port_status ? Object.entries(node.port_status) : [];
-  const hasPanel = ports.length > 0 || (node.ports || []).length > 0;
+  const hasPanel = hasPorts(node);
   return (
     <Section title="Ports" count={ports.length}>
       {hasPanel && (

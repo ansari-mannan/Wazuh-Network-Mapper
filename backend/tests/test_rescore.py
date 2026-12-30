@@ -1,4 +1,4 @@
-"""Rescoring after a protected asset is marked: OVSS sees the new importance,
+"""Rescoring after a critical asset is marked: OVSS sees the new importance,
 the routes are recomputed, and nothing is downloaded or rescanned."""
 
 import offline  # noqa: F401  (no test reaches the internet)

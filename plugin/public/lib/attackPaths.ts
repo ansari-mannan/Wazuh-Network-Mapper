@@ -13,7 +13,7 @@ import {
 import { subnet24 } from '../components/topology/layout';
 
 // Which page-level state to show. 'absent' = no file yet (run a scan); the
-// engine's 'no_targets' = nothing marked to protect; 'ok' = show the routes.
+// engine's 'no_targets' = no critical asset; 'ok' = show the routes.
 export type PageState = 'absent' | 'no_targets' | 'ok';
 
 export function pageState(doc: Pick<AttackPathsDoc, 'metadata'> | null): PageState {
@@ -50,9 +50,9 @@ export const IMPORTANCE_RANK: Record<Importance, number> = { high: 0, moderate: 
 
 // Importance badge colour, from OUI's semantic names (not new colours).
 export const IMPORTANCE_META: Record<Importance, { label: string; color: string }> = {
-  high: { label: 'High importance', color: 'danger' },
-  moderate: { label: 'Moderate importance', color: 'warning' },
-  low: { label: 'Low importance', color: 'hollow' },
+  high: { label: 'High criticality', color: 'danger' },
+  moderate: { label: 'Moderate criticality', color: 'warning' },
+  low: { label: 'Low criticality', color: 'hollow' },
 };
 
 // The importance choices a control offers, least to most, and their short labels.
